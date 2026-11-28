@@ -128,15 +128,47 @@ These IDs are public, not credentials. The widget uses **specific** mapping with
 
 Every reviewed PR must link an issue in its description. The workflow reads the PR body from the event and accepts `#123`, `owner/repo#123`, or a full GitHub issue URL outside fenced code, inline code and HTML comments. A missing or empty description returns `reject` with `review-rules/pr-issue-link.md` before content review; editing the description reruns the check. This is a deterministic check inside the advisory workflow, so it adds no required branch-protection status and remains skipped for fork and Dependabot PRs. Local runs without `PR_BODY` skip the check.
 
-For DeepSeek, configure secret `AI_API_KEY`, variable `AI_PROVIDER=deepseek`, and `AI_MODEL` with an available model (for example `deepseek-flash`). Leave `AI_BASE_URL` unset to use `https://api.deepseek.com`. The adapter uses the [documented JSON Output mode](https://api-docs.deepseek.com/guides/json_mode/).
+For DeepSeek, configure secret `AI_API_KEY`, variable `AI_PROVIDER=deepseek`, and `AI_MODEL` with an available model (for example `deepseek-flash`). Leave `AI_BASE_URL` unset to use `https://api.deepseek.com`. The adapter explicitly enables [thinking mode](https://api-docs.deepseek.com/guides/thinking_mode) with a larger output budget and request timeout, and uses [JSON Output](https://api-docs.deepseek.com/guides/json_mode/) for the final review object.
 
 Customize `.github/ai-review.json` with `prompt` (review instructions) and `skills` (repository-relative Markdown paths, including `SKILL.md`). The default skill is `.github/review-skills/technical-writing.md`. Variable `AI_REVIEW_CONFIG` optionally selects another config. Skills are read as instructions, not executed; referenced files are not recursively loaded. Skill paths must resolve inside the checkout. Config is strictly validated; total guidance is capped at 32,000 characters. The fixed JSON contract takes precedence. Config and skills are loaded from the trusted base checkout, so PR edits take effect after merging. Suggestions are returned in Chinese as separate JSON array entries.
 
 OpenAI-compatible providers must implement chat completions and JSON response format; Anthropic uses its Messages API adapter. Provider/model availability, account billing and article-sharing approval are the repository owner's responsibility.
 
-The reviewer checks the base/head diff, changed MDX, sibling translations and explicitly imported interactive modules (including a local `.ts` model). Component-only edits directly referenced by an article also trigger review. Import discovery is deliberately bounded, not a whole-program dependency analyzer; indirect dependency changes may need a small related article change to trigger review. Responses must match exactly `{"结论":"ac" | "reject","建议":["review-rules/evidence.md：file:line — issue and concrete fix"]}`. Strict validation rejects unknown keys, invalid verdicts, empty suggestion strings and rejection without suggestions. The validated JSON is posted in the PR conversation comment. Verdicts are advisory; they do not approve, close or merge PRs. The reviewer caps total supplied text at about 75,000 characters and each file at 18,000, marks incomplete context, retries transient API failures, and sets request timeouts. Large changes should be split into smaller PRs. AI technical assessments remain fallible.
+The reviewer checks the base/head diff, changed MDX, sibling translations and explicitly imported interactive modules (including a local `.ts` model). Component-only edits directly referenced by an article also trigger review. Import discovery is deliberately bounded, not a whole-program dependency analyzer; indirect dependency changes may need a small related article change to trigger review.
 
-One bot-authored comment is updated by a stable marker instead of repeatedly posting; the same content is written to the Actions summary and `ai-review.md` before contacting GitHub. If querying, creating or updating the comment fails, the generated review is retained and the summary marks comment publication as failed. The error handler does not attempt another comment. Missing API credentials explicitly report a skipped review. API/configuration/invalid-output failures explicitly report unavailable review and fail the advisory step; job-level `continue-on-error` leaves deterministic CI independent. Diagnostics distinguish model requests, response validation, and GitHub comment queries, creation and updates. HTTP failures report the status and a validated GitHub Request ID when available; network failures use the fixed `network_error` category. Logs omit tokens, URLs, request/response bodies and article content. Findings redact the API key. Do not store credentials in content files.
+Before calling the model, the trusted script computes authoritative facts for each supplied file: exact head line count and supplied range, TLDR unit counts against the 120-unit limit, whether images/tables/formulas/code are present, whether the article discusses experiments, and which review rules apply. The model cannot make a rule applicable merely by asking for it. An article without images does not trigger `image.md`; an article without tables does not trigger `table.md`; an explicitly decision-only article is not forced into an ablation review.
+
+Responses must match exactly:
+
+```json
+{
+  "结论": "ac",
+  "主结论": "The article's one-sentence thesis.",
+  "问题": [
+    {
+      "severity": "advisory",
+      "rule": "review-rules/evidence.md",
+      "file": "content/blog/example/zh.mdx",
+      "line": 12,
+      "endLine": 12,
+      "action": "rewrite",
+      "scope": "section",
+      "issue": "The claim is not supported.",
+      "fix": "Cite the result or narrow the conclusion."
+    }
+  ]
+}
+```
+
+`severity` is `blocking` or `advisory` in the common output schema. Model content findings are normalized to `advisory` with an `ac` verdict; only deterministic checks such as a missing issue link or an incomplete/overlong article can produce `blocking` and `reject`. If the model returns `reject` or blocking severity, the script downgrades it and records the adjustment instead of letting sampling noise block the PR. The script rejects unknown rules, files that were not supplied, line numbers outside the supplied range, and verdict/severity mismatches. It removes findings for inapplicable rules and false TLDR-length claims based on the computed count. If the same range receives opposing `add` and `remove` instructions, a deterministic merge keeps one direction and records the decision in a `归并` array.
+
+The reviewer reads the previous bot comment before the model call and supplies it as fallible continuity context. The model must recheck prior issues against the current HEAD rather than inventing a new direction on every synchronize event. Temperature is set to `0` where the provider honors it. DeepSeek thinking mode is explicitly enabled, so its higher token budget includes reasoning before the final JSON; model requests get up to seven minutes while GitHub API requests keep the shorter timeout.
+
+Every article must be supplied in full. A source file above 18,000 characters, or an article that cannot fit in the remaining total context budget, produces a deterministic blocking finding under `review-rules/article-length.md`. The reviewer does not call the model or downgrade to a partial article review. This keeps length and scope discipline as an authoring requirement rather than hiding it behind a smaller review window. Diff or interactive-dependency context can still be bounded, but every issue must stay inside supplied head lines. Invalid JSON, schema failures, or contract failures receive one repair retry with validation feedback. Verdicts are advisory; they do not approve, close or merge PRs. AI technical assessments remain fallible.
+
+One bot-authored comment is updated by a stable marker instead of repeatedly posting; the same content is written to the Actions summary and `ai-review.md` before contacting GitHub. If querying, creating or updating the comment fails, the generated review is retained and the summary marks comment publication as failed. Missing API credentials explicitly report a skipped review. Model requests, invalid model output, configuration failures, and GitHub comment operations have separate diagnostics. Invalid output is reported as `category=invalid_model_output` with the failure reason and `attempts=2`; it is distinct from a model request or review-unavailable failure. HTTP failures report the status and a validated GitHub Request ID when available; network failures use the fixed `network_error` category. Logs omit tokens, URLs, request/response bodies and article content. Findings redact the API key. Do not store credentials in content files.
+
+The regression suite includes fixtures for a 115-unit TLDR, an inapplicable image/table finding, advisory-only acceptance, overlong articles rejected without a model call, out-of-range lines, conflicting add/remove instructions, repeated normalization of a 22-item review, five sampled reviews that cannot turn wording changes into blocking findings, and invalid-output repair. These tests cover the deterministic invariants without spending model tokens.
 
 **Trust boundary:** this workflow checks out and executes the trusted **base commit** reviewer, reads PR files using `git show`, and never executes PR MDX or components with an LLM secret. It does not use `pull_request_target`. Fork and Dependabot PRs explicitly skip secret-backed review and still run deterministic checks. Changes to the reviewer itself take effect after merging. Bootstrap this system on the production branch before expecting its first review run. As with any repository secret, only grant write access to trusted collaborators who can change workflows.
 
@@ -220,16 +252,30 @@ Each Markdown file in the root `review-rules/` directory defines one rule. Files
 | Language and notation    | Are terms consistent, do formulas and symbols convey their physical meaning, and are claims and limits stated directly?                             | [Terminology](review-rules/terminology.md), [Notation](review-rules/notation.md), [Direct writing](review-rules/direct-writing.md), [Academic expression](review-rules/academic-expression.md) |
 | Evidence and experiments | Do claims have support, do ablations isolate the claimed effect, and can readers rerun those experiments from the information provided?             | [Evidence](review-rules/evidence.md), [Ablation](review-rules/ablation.md), [Reproducible ablation](review-rules/reproducible-ablation.md)                                                     |
 | Figures and tables       | Do figures and tables serve a purpose, and is their text legible at the rendered size?                                                              | [Images](review-rules/image.md), [Tables](review-rules/table.md)                                                                                                                               |
+| Reviewability            | Is every article small enough to be supplied and reviewed in full?                                                                                  | [Article length](review-rules/article-length.md)                                                                                                                                               |
 
 Use the most specific rule for each issue. Use Opening when the first three paragraphs fail to establish the topic or main point. Use Overall idea first when details precede the explanation readers need to follow them. A formula whose symbols are defined but whose terms are never connected to real quantities belongs under Notation. For an attribution claim, use Ablation if the comparison fails to isolate the factor. Use Reproducible experiment when the code/data/environment boundary or launch path is missing, and Reproducible ablation when the missing detail is specific to comparing variants. A table with unclear units belongs under Tables. A claim that exceeds the evidence in that table belongs under Evidence.
 
-Every suggestion must use `review-rules/<filename>.md：具体建议`, with the full-width colon and a nonempty description. Validation rejects missing or unknown rule paths and empty descriptions. For example:
+`review-rules/pr-issue-link.md` and `review-rules/article-length.md` are deterministic, script-only rules. They are not sent to the content model. All other rule files are available only when the file facts make them applicable.
+
+Each model finding must name one supplied rule and provide a concrete `issue` and `fix`, with a head line inside the supplied range. For example:
 
 ```json
 {
-  "结论": "reject",
-  "建议": [
-    "review-rules/evidence.md：content/blog/example/zh.mdx:12，将单一工作负载的结果推广到所有场景；请补充测试条件并收窄结论。"
+  "结论": "ac",
+  "主结论": "该文给出一个受约束的选型判断。",
+  "问题": [
+    {
+      "severity": "advisory",
+      "rule": "review-rules/evidence.md",
+      "file": "content/blog/example/zh.mdx",
+      "line": 12,
+      "endLine": 12,
+      "action": "rewrite",
+      "scope": "section",
+      "issue": "将单一工作负载的结果推广到所有场景。",
+      "fix": "补充测试条件并收窄结论。"
+    }
   ]
 }
 ```

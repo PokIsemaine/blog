@@ -130,15 +130,30 @@ test("AI review uses scoped context, retries transient errors, redacts keys and 
     const mock = join(dir, "mock.mjs");
     await writeFile(
       mock,
-      `import {writeFileSync} from 'node:fs';
+      `import {appendFileSync,writeFileSync} from 'node:fs';
 let calls=0;
+const article='content/blog/post/en.mdx';
+const finding=(overrides={})=>({severity:'blocking',rule:'review-rules/correctness.md',file:article,line:1,endLine:1,action:'rewrite',scope:'section',issue:'Leak '+process.env.AI_API_KEY+' and clarify the claim.',fix:'Clarify the claim.',...overrides});
+const valid=(advisory=false)=>advisory
+ ? {结论:'ac',主结论:'The article makes one bounded claim.',问题:[finding({severity:'advisory',issue:'Optional wording change.',fix:'Tighten the sentence.'})]}
+ : {结论:'reject',主结论:'The article makes one bounded claim.',问题:[finding()]};
+const invalid=()=>{
+ if(process.env.INVALID_RESPONSE)return {结论:'approve',主结论:'bad',问题:'invalid'};
+ if(process.env.INVALID_RULE==='missing')return {结论:'reject',主结论:'x',问题:[finding({rule:'review-rules/missing.md'})]};
+ if(process.env.INVALID_RULE==='line')return {结论:'reject',主结论:'x',问题:[finding({line:99,endLine:99})]};
+ return valid();
+};
 globalThis.fetch=async (url,init)=>{
  if(url.includes('/chat/completions')){
   if(process.env.GITHUB_FAILURE==='model')return new Response('secret model body',{status:401});
-  calls++;if(calls===1)return new Response('',{status:429,headers:{'retry-after':'0.001'}});
+  calls++;
+  appendFileSync('model-calls.log',String(calls)+'\\n');
+  if(calls===1)return new Response('',{status:429,headers:{'retry-after':'0.001'}});
   if(process.env.AI_PROVIDER==='deepseek' && url!=='https://api.deepseek.com/chat/completions')throw Error('Wrong DeepSeek endpoint');
   writeFileSync('context.json',init.body);
-  return Response.json({choices:[{message:{content:JSON.stringify(process.env.INVALID_RESPONSE ? {结论:'approve',建议:'invalid'} : {结论:'reject',建议:[(process.env.INVALID_RULE==='missing' ? 'review-rules/missing.md' : 'review-rules/correctness.md')+'：'+(process.env.INVALID_RULE==='empty'?'':'content/blog/post/en.mdx:1 Leak '+process.env.AI_API_KEY+' Clarify the claim.')]})}}]});
+  if(process.env.INVALID_RESPONSE || process.env.INVALID_RULE==='missing' || process.env.INVALID_RULE==='line')return Response.json({choices:[{message:{content:JSON.stringify(invalid())}}]});
+  if(process.env.RETRY_ONCE && calls===2)return Response.json({choices:[{message:{content:JSON.stringify({结论:'approve'})}}]});
+  return Response.json({choices:[{message:{content:JSON.stringify(valid(Boolean(process.env.ADVISORY_RESPONSE)))}}]});
  }
  if(process.env.GITHUB_FAILURE==='network')throw Error(process.env.GITHUB_TOKEN+' '+process.env.AI_API_KEY+' private article');
  if(process.env.GITHUB_FAILURE==='query')return new Response('github secret response body',{status:503,headers:{'x-github-request-id':'query-request-123','retry-after':'0.001'}});
@@ -148,7 +163,7 @@ globalThis.fetch=async (url,init)=>{
   writeFileSync('posted.json',init.body);return Response.json({});
  }
  if(process.env.GITHUB_FAILURE==='create')return Response.json([]);
- return Response.json([{id:42,user:{login:'github-actions[bot]'},body:'<!-- systems-notebook-ai-review --> old'}]);
+ return Response.json([{id:42,user:{login:'github-actions[bot]'},body:'<!-- systems-notebook-ai-review -->\\nAdvisory AI review · abcdef1\\n\\n\`\`\`json\\n{"结论":"reject","建议":["previous conclusion"]}\\n\`\`\`'}]);
 };`,
     );
     const env = {
@@ -177,14 +192,16 @@ globalThis.fetch=async (url,init)=>{
     assert.ok(context.includes("CUSTOM_PROMPT"));
     assert.ok(context.includes("CUSTOM_SKILL"));
     assert.ok(context.includes("RULE_SENTINEL"));
+    assert.ok(context.includes("previous conclusion"));
     assert.ok(!context.includes("UNRELATED_SENTINEL"));
     const posted = await readFile(join(dir, "posted.json"), "utf8");
     assert.ok(posted.includes("[REDACTED]"));
     assert.ok(!posted.includes("fake-test-key"));
     const comment = JSON.parse(posted).body;
     const review = JSON.parse(comment.split("```json\n")[1].split("\n```")[0]);
-    assert.equal(review.结论, "reject");
-    assert.equal(review.建议.length, 1);
+    assert.equal(review.结论, "ac");
+    assert.equal(review.问题.length, 1);
+    assert.equal(review.问题[0].severity, "advisory");
     await rm(join(dir, "context.json"), { force: true });
     result = spawnSync(
       process.execPath,
@@ -206,6 +223,7 @@ globalThis.fetch=async (url,init)=>{
     ).body;
     assert.ok(issueComment.includes("review-rules/pr-issue-link.md"));
     assert.ok(issueComment.includes('"结论": "reject"'));
+    assert.ok(issueComment.includes('"问题"'));
     result = spawnSync(
       process.execPath,
       ["--import", tsx, "--import", pathToFileURL(mock).href, runner],
@@ -216,6 +234,22 @@ globalThis.fetch=async (url,init)=>{
       },
     );
     assert.equal(result.status, 0, result.stderr);
+    const deepseekPayload = JSON.parse(
+      await readFile(join(dir, "context.json"), "utf8"),
+    );
+    assert.equal(deepseekPayload.thinking?.type, "enabled");
+    assert.equal(deepseekPayload.max_tokens, 16000);
+    result = spawnSync(
+      process.execPath,
+      ["--import", tsx, "--import", pathToFileURL(mock).href, runner],
+      { cwd: dir, env: { ...env, ADVISORY_RESPONSE: "1" }, encoding: "utf8" },
+    );
+    assert.equal(result.status, 0, result.stderr);
+    const advisoryComment = JSON.parse(
+      await readFile(join(dir, "posted.json"), "utf8"),
+    ).body;
+    assert.ok(advisoryComment.includes('"结论": "ac"'));
+    assert.ok(advisoryComment.includes('"severity": "advisory"'));
     result = spawnSync(
       process.execPath,
       ["--import", tsx, "--import", pathToFileURL(mock).href, runner],
@@ -224,11 +258,23 @@ globalThis.fetch=async (url,init)=>{
     assert.equal(result.status, 1);
     assert.ok(
       (await readFile(join(dir, "ai-review.md"), "utf8")).includes(
-        "unavailable",
+        "invalid after one schema-repair retry",
       ),
     );
-    assert.match(result.stderr, /response validation/);
-    for (const invalid of ["missing", "empty"]) {
+    assert.match(result.stderr, /category=invalid_model_output/);
+    assert.match(result.stderr, /attempts=2/);
+    await writeFile(join(dir, "model-calls.log"), "");
+    result = spawnSync(
+      process.execPath,
+      ["--import", tsx, "--import", pathToFileURL(mock).href, runner],
+      { cwd: dir, env: { ...env, RETRY_ONCE: "1" }, encoding: "utf8" },
+    );
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(
+      (await readFile(join(dir, "model-calls.log"), "utf8")).trim(),
+      "1\n2\n3",
+    );
+    for (const invalid of ["missing", "line"]) {
       result = spawnSync(
         process.execPath,
         ["--import", tsx, "--import", pathToFileURL(mock).href, runner],
@@ -237,7 +283,7 @@ globalThis.fetch=async (url,init)=>{
       assert.equal(
         result.status,
         1,
-        "Reject unknown or empty rule suggestions",
+        "Reject unknown rules and out-of-range findings",
       );
     }
     await writeFile(
@@ -316,6 +362,33 @@ globalThis.fetch=async (url,init)=>{
         );
       }
     }
+    await writeFile(join(dir, "content/blog/post/en.mdx"), "x".repeat(18001));
+    git("add", ".");
+    git("commit", "--quiet", "-m", "overlong article");
+    const longHead = git("rev-parse", "HEAD");
+    await rm(join(dir, "context.json"), { force: true });
+    await writeFile(join(dir, "model-calls.log"), "");
+    result = spawnSync(
+      process.execPath,
+      ["--import", tsx, "--import", pathToFileURL(mock).href, runner],
+      {
+        cwd: dir,
+        env: { ...env, BASE_SHA: head, HEAD_SHA: longHead },
+        encoding: "utf8",
+      },
+    );
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(await readFile(join(dir, "model-calls.log"), "utf8"), "");
+    assert.equal(
+      await readFile(join(dir, "context.json"), "utf8").catch(() => null),
+      null,
+      "An overlong article must fail deterministically without a model call",
+    );
+    const lengthComment = JSON.parse(
+      await readFile(join(dir, "posted.json"), "utf8"),
+    ).body;
+    assert.ok(lengthComment.includes("review-rules/article-length.md"));
+    assert.ok(lengthComment.includes('"结论": "reject"'));
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
