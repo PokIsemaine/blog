@@ -21,6 +21,7 @@ description: "Write, revise, translate, or publish articles for this bilingual M
 2. `review-rules/` 下的全部规则。
 3. 已有文章（若有）的 frontmatter、标题层级、TLDR、链接和图片写法；优先参考同类型文章。
 4. 需要改元数据或组件时，再读 `src/lib/schema.ts`、`src/components/blog/mdx.tsx` 和 `scripts/validate-content.ts`。
+5. 如果文章报告实验、基准、消融或数据分析，再读 `.agents/skills/reproducible-experiment/SKILL.md`。
 
 ### 选题质量门
 
@@ -42,6 +43,7 @@ description: "Write, revise, translate, or publish articles for this bilingual M
 - 目标读者与阅读目标
 - 一个主结论
 - 支撑结论的证据、来源和不确定性
+- 实验文章的独立代码仓库、数据与结果版本、复现等级和一键或本地入口
 - 文章类型与范围（哪些内容不写）
 - 是否需要 TLDR、图表、交互组件或代码
 
@@ -78,6 +80,7 @@ tags: [...]
 - 这一轮**不要创建 `en.mdx`**，也不要先写英文再翻译成中文。
 - 先写清楚问题、主结论和证据链，再补细节；不要让调研笔记原样进入正文。
 - 关键事实、数字、版本和引文要么有来源，要么明确标注不确定。
+- 报告实验时，遵守 `reproducible-experiment` 契约：实验代码和环境留在独立仓库，博客只引用不可变产物并展示必要数据；写清复现等级、运行入口、预期输出和限制。
 - TLDR 用中文写，放在第一节之前；在正文主结论和证据稳定后回填，不要先写一个无法被正文支撑的摘要。TLDR 最多 120 个语义单位（每个英文/数字词或中日韩字符计 1），由 `npm run validate` 检查。
 - 遵守 `review-rules/`：前三段建立主题，先整体后细节，段首句点题，句间逻辑连续，术语统一，单一主结论，TLDR 自包含，表格和图片服务于论点。
 - 公式先用文字说明计算或断言什么，并逐项解释各项对应的实际机制；变量和符号交代实际含义、单位或量纲、取值范围与方向，不接受只做符号替换的定义。
@@ -106,6 +109,7 @@ npm run build
 
 - 草稿路径
 - 文章的主要结论和结构
+- 实验文章的外部实验仓库、结果版本、复现等级和未验证的限制
 - 尚未解决的问题或缺失来源
 - 下一步建议（修改中文稿 / 翻译英文）
 
