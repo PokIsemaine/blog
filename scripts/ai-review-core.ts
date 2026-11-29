@@ -433,6 +433,7 @@ function sanitizeScope(
 
 const rulePriority: Record<string, number> = {
   "review-rules/original-contribution.md": 95,
+  "review-rules/title-slug-alignment.md": 92,
   "review-rules/evidence.md": 90,
   "review-rules/single-conclusion.md": 85,
   "review-rules/summary.md": 80,
