@@ -89,7 +89,26 @@ test("decision-only articles do not force image or ablation rules", () => {
   assert.equal(ruleApplicability("review-rules/image.md", facts), false);
   assert.equal(ruleApplicability("review-rules/table.md", facts), true);
   assert.equal(ruleApplicability("review-rules/ablation.md", facts), false);
+  assert.equal(
+    ruleApplicability("review-rules/experiment-order.md", facts),
+    false,
+  );
   assert.equal(ruleApplicability("review-rules/notation.md", facts), true);
+});
+
+test("data-backed experimental articles enable experiment-order checks", () => {
+  const source = [
+    "实验显示完整方案相对 baseline 将吞吐提升 20%。",
+    "消融实验去掉了缓存层，用于隔离该组件的贡献。",
+  ].join("\n");
+  const facts = inspectReviewFile(articleFile, source);
+  assert.equal(facts.hasExperimentSignals, true);
+  assert.equal(facts.hasDataClaims, true);
+  assert.equal(facts.declaresNoExperiment, false);
+  assert.equal(
+    ruleApplicability("review-rules/experiment-order.md", facts),
+    true,
+  );
 });
 
 test("partial article coverage is blocking instead of a partial review", () => {
