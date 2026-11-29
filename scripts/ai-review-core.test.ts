@@ -18,6 +18,7 @@ import {
 const articleFile = "content/blog/example/zh.mdx";
 const rules = [
   "review-rules/title-slug-alignment.md",
+  "review-rules/workload-specificity.md",
   "review-rules/summary.md",
   "review-rules/terminology.md",
   "review-rules/image.md",
@@ -118,6 +119,21 @@ test("title, slug, and thesis alignment applies to every MDX article", () => {
   assert.equal(
     ruleApplicability(
       "review-rules/title-slug-alignment.md",
+      inspectReviewFile("content/blog/example/model.ts", "export const x = 1;"),
+    ),
+    false,
+  );
+});
+
+test("workload specificity applies to every MDX article", () => {
+  const facts = inspectReviewFile(articleFile, "一段正文。");
+  assert.equal(
+    ruleApplicability("review-rules/workload-specificity.md", facts),
+    true,
+  );
+  assert.equal(
+    ruleApplicability(
+      "review-rules/workload-specificity.md",
       inspectReviewFile("content/blog/example/model.ts", "export const x = 1;"),
     ),
     false,
