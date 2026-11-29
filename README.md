@@ -47,13 +47,15 @@ The default authoring sequence is:
 
 1. Read this section, the TL;DR and authoring-feature sections below, and every rule in `review-rules/`. Check an existing article for frontmatter and MDX conventions.
 2. Pass the topic-quality gate before choosing a stable slug or drafting. A topic must add an original contribution beyond summarizing existing material. It must also produce information gain: readers should be able to make a technical decision under stated constraints or gain a new, evidence-backed conclusion. The gate is binary: both checks must pass. If either fails, refine the question or gather evidence instead of drafting.
-3. Confirm the stable slug, audience, one main conclusion, evidence, and scope before drafting.
+3. Confirm the stable slug, audience, one main conclusion, evidence, and scope before drafting. Fill the one-page six-part idea flow in [the writing template](.agents/skills/blog-writing/references/article-flow-template.md), then discuss that high-level flow with the author. Do not expand detailed sections or draft until the author confirms it.
 4. Create only `content/blog/<stable-id>/zh.mdx` with `lang: zh` and `status: draft`.
 5. Run the validation checks, open the rendered draft in the local site, and get author feedback on the Chinese draft.
 6. After the Chinese draft is settled, create `en.mdx` with the same slug and translate by meaning.
 7. Publish only with explicit approval.
 
 Do not create Chinese and English drafts in one pass. If the author explicitly asks for English-first drafting, follow that request.
+
+The default flow is: concrete application scenario, problem with existing approaches, key insight, method, experiments or evidence, and conclusion. It is a planning and reverse-outline checklist, not a requirement to use those exact headings. Selection-style articles may replace method and experiments with a decision framework and supporting evidence, but may not skip the problem, insight, evidence, or boundary conditions.
 
 Experiment-backed articles follow `.agents/skills/reproducible-experiment/SKILL.md`: runnable code, environment definitions, and raw results live in a separate experiment repository. The blog keeps the article, display figures or tables, small derived data snapshots, and links to immutable code, data, and result versions. Prefer a runnable notebook opened in Colab or Kaggle, pinned to an immutable commit; a Hugging Face Space is better treated as an interactive demo than as the full experiment runner. State whether the entry demonstrates, smoke-tests, or fully reproduces the result and disclose login, hardware, time, cost, and persistence limits. Keep the full image digest, host, kernel, disk, network, workload and measurement protocol in the experiment repository's `REPRODUCE.md` or `results/manifest.json`; the article only needs enough detail to judge feasibility, cost, and whether the result applies.
 
@@ -189,7 +191,7 @@ The webpack build is explicit. On the tested Windows export, Next's client-route
 - `src/components/interactive/`: browser demos and reusable models.
 - `scripts/`: content/export validation, tests, AI review.
 - `.github/workflows/`: deterministic CI, advisory review, Pages deployment.
-- `.agents/skills/`: repository-scoped Codex workflows, including blog drafting, interactive experiment figures, reproducible experiment delivery, and knowledge-gap issue capture.
+- `.agents/skills/`: repository-scoped Codex workflows, including blog drafting and its article-flow template, interactive experiment figures, reproducible experiment delivery, and knowledge-gap issue capture.
 
 See `VERIFICATION.md` for the checks performed and external setup still outstanding.
 
