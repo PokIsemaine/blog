@@ -9,7 +9,7 @@ The default sequence is:
 1. Read the authoring sections of `README.md` and every `review-rules/*.md` file.
 2. Pass the topic-quality gate: require an original contribution beyond summary, plus information gain that supports a technical decision or an evidence-backed conclusion.
 3. For experiment-backed articles, confirm the external experiment repository, immutable code/data/result references, reproduction level, and one-click or manual entry before drafting. Keep full environment, parameter, command, and raw-log details in that repository; the article summarizes only decision-relevant setup and analysis conclusions. Order experiments as core end-to-end, ablation, scalability, then sensitivity analysis; omit inapplicable categories rather than inventing them.
-4. Confirm the slug, audience, one main conclusion, evidence, and scope; fill the one-page six-part flow in `.agents/skills/blog-writing/references/article-flow-template.md`, then discuss it with the user. Do not expand details or draft until the user confirms the idea flow.
+4. Confirm the slug, audience, one main conclusion, evidence, and scope; fill the one-page six-part flow in `.agents/skills/blog-writing/references/article-flow-template.md`, then discuss it with the user. Keep the problem framing at the task-and-constraint level and discuss existing implementations in the background. Do not expand details or draft until the user confirms the idea flow.
 5. Create only `content/blog/<slug>/zh.mdx` with `lang: zh` and `status: draft`.
 6. Validate the Chinese draft and stop for review.
 7. After the Chinese draft is settled, create `en.mdx` and validate again.
