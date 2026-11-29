@@ -7,6 +7,7 @@ import {
   extractTldrBlocks,
   TLDR_MAX_UNITS,
 } from "../src/lib/tldr-length";
+import { validateAnimatedImages } from "./gif-policy";
 export async function validateContent(root = "content/blog") {
   let count = 0;
   const seen = new Set<string>();
@@ -36,6 +37,7 @@ export async function validateContent(root = "content/blog") {
             `${path}: TLDR is ${units} semantic units; maximum is ${TLDR_MAX_UNITS}`,
           );
       }
+      await validateAnimatedImages(source, path);
       if (seen.has(key)) throw new Error(`Duplicate ${key}`);
       seen.add(key);
       count++;

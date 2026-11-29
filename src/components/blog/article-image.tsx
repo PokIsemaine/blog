@@ -10,6 +10,7 @@ export function ArticleImage({
   alt = "",
   width,
   height,
+  loading = "lazy",
   ...props
 }: Props) {
   const image = typeof src === "object" && "src" in src ? src : undefined;
@@ -21,7 +22,7 @@ export function ArticleImage({
       width={width ?? image?.width}
       height={height ?? image?.height}
       src={path ? withBase(path) : undefined}
-      loading="lazy"
+      loading={loading}
     />
   );
 }

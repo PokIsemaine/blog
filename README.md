@@ -97,6 +97,30 @@ Use `##` and `###` headings for the generated table of contents; the page templa
 
 Use root-relative site links such as `[another article](/en/blog/database-index/)`; the article renderer prefixes the configured repository base path. Use `SiteLink` in React components. For static assets in `public/`, use `withBase('/asset.svg')` from `src/components/blog/site-link.tsx` rather than hardcoding a domain or repository name. Markdown images in MDX use `ArticleImage`, which applies `withBase` automatically. Avoid relative image URLs, runtime Next image optimization, remote build-time fonts, and server features.
 
+### Animated GIFs
+
+Use `AnimatedImage` for a short, repeating process whose meaning survives in a single frame:
+
+```mdx
+<AnimatedImage
+  src="/fixtures/gif-loop.gif"
+  poster="/fixtures/gif-loop-poster.png"
+  alt="令牌从 x₀ 进入，经过前奏、四次核心复用和收尾后输出 x₄；高亮从第 1 次移到第 4 次"
+  width={640}
+  height={360}
+  loading="eager"
+  caption="同一组权重被重复应用四次；两帧只移动高亮位置。"
+/>
+```
+
+Put the GIF and its poster under `public/`, reference both with root-relative paths, and declare the GIF's real `width` and `height`. The poster is the first frame and is what `prefers-reduced-motion: reduce` shows. The first frame must explain the full process without waiting for the animation; `alt` must describe the motion and the final state rather than say “GIF”.
+
+`npm run validate` enforces the default budget: an animated GIF must be at most 960 px wide and 2 MiB. A larger or longer animation should become an MP4/WebM with controls, or a sequence of static figures. Use `loading="eager"` only when the figure is near the top of the article; otherwise keep the default lazy loading. Check the rendered result at a 390 px viewport before publishing; image labels should remain close to body-text size.
+
+GIF is only for a simple loop that needs no interaction. Use an SVG or HTML embed when the figure needs direct labels, responsive layout, selectable text, or controls. Use video when playback control, scrubbing, or a longer/high-motion sequence matters; a GIF cannot pause or seek. Do not force annotations or interaction into the GIF itself.
+
+The repository keeps a real two-frame fixture at `public/fixtures/gif-loop.gif` and its source frames under `scripts/fixtures/gif-loop/`. `npm run build && npm run test:export` verifies that the asset survives export byte-for-byte, still has two frames, and that a published page keeps both the GIF and reduced-motion poster references.
+
 Published pages use `/en/blog/<slug>/` and `/zh/blog/<slug>/`. The language switcher appears only when a published translation exists; otherwise it explains its absence. Root uses a static HTML refresh to `/en/`, with an ordinary link as fallback; no middleware or server redirect is required. Article markup has a language attribute. Canonical and alternate URLs include the configured origin and base path; unpublished translations have no alternate link.
 
 ## GitHub Pages setup

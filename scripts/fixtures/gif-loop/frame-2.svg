@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0 0L8 4L0 8Z" fill="#60706c"/>
+    </marker>
+  </defs>
+  <rect width="640" height="360" fill="#f8f9f5"/>
+  <text x="32" y="43" font-family="Noto Sans CJK SC, sans-serif" font-size="40" font-weight="700" fill="#192d2a">共享权重，4 次复用</text>
+  <line x1="32" y1="57" x2="608" y2="57" stroke="#dce3da" stroke-width="2"/>
+  <rect x="218" y="72" width="204" height="40" rx="20" fill="#192d2a"/>
+  <text x="320" y="100" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="28" font-weight="700" fill="#ffffff">同一组权重 W</text>
+  <line x1="320" y1="112" x2="320" y2="126" stroke="#146b52" stroke-width="3" marker-end="url(#arrow)"/>
+
+  <rect x="16" y="170" width="88" height="64" rx="10" fill="#ffffff" stroke="#60706c" stroke-width="2"/>
+  <text x="60" y="213" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="36" font-weight="700" fill="#192d2a">x₀</text>
+  <rect x="120" y="170" width="92" height="64" rx="10" fill="#ffffff" stroke="#60706c" stroke-width="2"/>
+  <text x="166" y="211" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="30" font-weight="700" fill="#192d2a">前奏</text>
+
+  <rect x="228" y="122" width="184" height="170" rx="14" fill="#ecf2e8" stroke="#146b52" stroke-width="2"/>
+  <text x="320" y="147" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="30" font-weight="700" fill="#146b52">core ×4</text>
+  <rect x="242" y="156" width="156" height="30" rx="6" fill="#ffffff" stroke="#d0dfca" stroke-width="1.5"/>
+  <text x="320" y="178" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="30" font-weight="700" fill="#192d2a">1</text>
+  <rect x="242" y="190" width="156" height="30" rx="6" fill="#ffffff" stroke="#d0dfca" stroke-width="1.5"/>
+  <text x="320" y="212" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="30" font-weight="700" fill="#192d2a">2</text>
+  <rect x="242" y="224" width="156" height="30" rx="6" fill="#ffffff" stroke="#d0dfca" stroke-width="1.5"/>
+  <text x="320" y="246" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="30" font-weight="700" fill="#192d2a">3</text>
+  <rect x="242" y="258" width="156" height="30" rx="6" fill="#146b52"/>
+  <text x="320" y="280" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="30" font-weight="700" fill="#ffffff">4</text>
+  <circle cx="252" cy="273" r="7" fill="#f2b84b"/>
+
+  <rect x="428" y="170" width="84" height="64" rx="10" fill="#ffffff" stroke="#60706c" stroke-width="2"/>
+  <text x="470" y="211" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="30" font-weight="700" fill="#192d2a">收尾</text>
+  <rect x="528" y="170" width="96" height="64" rx="10" fill="#f2b84b" stroke="#8b5a00" stroke-width="2"/>
+  <text x="576" y="213" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="36" font-weight="700" fill="#192d2a">x₄</text>
+
+  <line x1="104" y1="202" x2="118" y2="202" stroke="#60706c" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="212" y1="202" x2="226" y2="202" stroke="#60706c" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="412" y1="202" x2="426" y2="202" stroke="#60706c" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="512" y1="202" x2="526" y2="202" stroke="#60706c" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <text x="320" y="332" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="32" font-weight="700" fill="#146b52">第 4 / 4 次复用</text>
+</svg>

@@ -201,6 +201,21 @@ aside a {
   max-width: 100%;
   height: auto;
 }
+.prose .animated-image {
+  margin: 32px 0;
+}
+.prose .animated-image picture {
+  display: block;
+}
+.prose .animated-image figcaption {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.prose table {
+  min-width: 720px;
+}
 
 button,
 input {
@@ -347,6 +362,9 @@ nav {
   }
   .reading {
     display: block;
+  }
+  .prose table {
+    min-width: 680px;
   }
 }
 
