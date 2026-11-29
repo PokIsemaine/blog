@@ -310,6 +310,7 @@ export function ruleApplicability(ruleId: string, facts: ReviewFileFacts) {
       return facts.hasTables;
     case "review-rules/ablation.md":
     case "review-rules/reproducible-ablation.md":
+    case "review-rules/experiment-order.md":
       return (
         facts.hasExperimentSignals &&
         facts.hasDataClaims &&
@@ -437,6 +438,7 @@ const rulePriority: Record<string, number> = {
   "review-rules/high-level-idea.md": 72,
   "review-rules/paragraph-intent.md": 68,
   "review-rules/terminology.md": 64,
+  "review-rules/experiment-order.md": 62,
   "review-rules/ablation.md": 60,
   "review-rules/reproducible-ablation.md": 58,
   "review-rules/notation.md": 54,
