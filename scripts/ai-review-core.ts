@@ -435,6 +435,7 @@ const rulePriority: Record<string, number> = {
   "review-rules/original-contribution.md": 95,
   "review-rules/title-slug-alignment.md": 92,
   "review-rules/evidence.md": 90,
+  "review-rules/workload-specificity.md": 88,
   "review-rules/single-conclusion.md": 85,
   "review-rules/summary.md": 80,
   "review-rules/problem-section.md": 76,
