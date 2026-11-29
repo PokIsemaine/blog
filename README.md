@@ -61,6 +61,8 @@ Experiment-backed articles follow `.agents/skills/reproducible-experiment/SKILL.
 
 For database, storage, network, distributed, compiler, runtime, or OS experiments, fix the host and workload instead of assuming a notebook is representative: record the kernel, CPU, memory, disk, NIC, isolation, mount options, topology, workload generator, warm-up, and repetitions. Use a pinned container or VM for system measurements; Colab and free Spaces are appropriate for userspace logic checks or demos, not for system-performance claims.
 
+To revise expression without changing facts, evidence, scope, or the main argument, follow `.agents/skills/content-expression-ablation/SKILL.md`. It treats expression as removable layers and keeps only ablations that pass fidelity and comprehension checks. For a controlled comparison, use the experiment protocol in `.agents/skills/content-expression-ablation/references/experiment-workflow.md`.
+
 An article lives at `content/blog/<stable-id>/{zh,en}.mdx`, where both files use the **same slug**. A slug is both URL identity and discussion identity: treat it as permanent. No requirement couples publication status across languages.
 
 ```mdx

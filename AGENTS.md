@@ -16,3 +16,9 @@ The default sequence is:
 8. Publish only with explicit approval.
 
 Do not create bilingual drafts in one pass. Do not translate before the Chinese draft is settled.
+
+## Content expression ablation
+
+When the user asks to ablate, compress, or compare the expression of an existing draft without changing its facts or argument, follow `.agents/skills/content-expression-ablation/SKILL.md`. This is separate from experimental ablation in `review-rules/ablation.md`.
+
+For a controlled content-expression experiment, read `.agents/skills/content-expression-ablation/references/experiment-workflow.md` before defining conditions, running comparisons, or making empirical claims about readability.
