@@ -3,11 +3,13 @@ import { Tabs, Tab } from "fumadocs-ui/components/tabs";
 import { Steps, Step } from "fumadocs-ui/components/steps";
 import { Accordion, Accordions } from "fumadocs-ui/components/accordion";
 import { ArticleImage } from "./article-image";
+import { AnimatedImage } from "./animated-image";
 import Link from "./site-link";
 export const mdxComponents = {
   ...defaultComponents,
   a: Link,
   img: ArticleImage,
+  AnimatedImage,
   Tabs,
   Tab,
   Steps,
