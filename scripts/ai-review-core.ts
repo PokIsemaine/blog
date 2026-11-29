@@ -263,14 +263,14 @@ export function inspectReviewFile(
   );
   const visible = prose(source);
   const declaresNoExperiment =
-    /(没有|未|不做|不含|不是|并非|not|no|without)[^。！？.!?\n]{0,40}(实验|测试|基准|消融|benchmark|experiment|ablation|measurement)/i.test(
+    /(?:本文|本篇文章|这篇文章|本篇|作者|我|this (?:article|post)|we|our (?:article|post))[^。！？.!?\n]{0,40}(?:没有|未|不做|不含|不是|并非|not|no|without|do not|don't|did not|have not|has not)[^。！？.!?\n]{0,40}(实验|实测|测试|基准|消融|benchmark|experiment|ablation|measurement)/i.test(
       visible,
     ) ||
     /(决策建议|选型建议|不是[^。！？.!?\n]{0,20}(性能|收益|基准)[^。！？.!?\n]{0,20}结论)/i.test(
       visible,
     );
   const hasExperimentSignals =
-    /(实验|消融|ablation|experiment|benchmark|评测|测量|measured|随机种子|对照组|baseline)/i.test(
+    /(实验|实测|消融|ablation|experiment|benchmark|评测|测量|measurement|measured|随机种子|对照组|baseline)/i.test(
       visible,
     ) && !declaresNoExperiment;
   return {
@@ -308,6 +308,8 @@ export function ruleApplicability(ruleId: string, facts: ReviewFileFacts) {
       return facts.hasImages;
     case "review-rules/table.md":
       return facts.hasTables;
+    case "review-rules/experiment-description.md":
+      return facts.hasExperimentSignals && !facts.declaresNoExperiment;
     case "review-rules/ablation.md":
     case "review-rules/reproducible-ablation.md":
       return (
@@ -436,6 +438,7 @@ const rulePriority: Record<string, number> = {
   "review-rules/opening.md": 75,
   "review-rules/high-level-idea.md": 72,
   "review-rules/paragraph-intent.md": 68,
+  "review-rules/experiment-description.md": 66,
   "review-rules/terminology.md": 64,
   "review-rules/ablation.md": 60,
   "review-rules/reproducible-ablation.md": 58,

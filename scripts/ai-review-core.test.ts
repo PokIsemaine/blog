@@ -89,7 +89,35 @@ test("decision-only articles do not force image or ablation rules", () => {
   assert.equal(ruleApplicability("review-rules/image.md", facts), false);
   assert.equal(ruleApplicability("review-rules/table.md", facts), true);
   assert.equal(ruleApplicability("review-rules/ablation.md", facts), false);
+  assert.equal(
+    ruleApplicability("review-rules/experiment-description.md", facts),
+    false,
+  );
   assert.equal(ruleApplicability("review-rules/notation.md", facts), true);
+});
+
+test("experiment-description checks apply to experiment-backed articles", () => {
+  const source = [
+    "实测固定一个公开模型文件，比较 Xet 与 Git LFS 的冷下载和范围读。",
+    "结果显示小范围读更慢，大范围读开始占优。这是单次观察，不是重复基准测试。",
+  ].join("\n");
+  const facts = inspectReviewFile(articleFile, source);
+  assert.equal(facts.hasExperimentSignals, true);
+  assert.equal(facts.declaresNoExperiment, false);
+  assert.equal(
+    ruleApplicability("review-rules/experiment-description.md", facts),
+    true,
+  );
+
+  const noMeasurement = inspectReviewFile(
+    articleFile,
+    "本文没有实测，只给出采用建议。",
+  );
+  assert.equal(noMeasurement.declaresNoExperiment, true);
+  assert.equal(
+    ruleApplicability("review-rules/experiment-description.md", noMeasurement),
+    false,
+  );
 });
 
 test("partial article coverage is blocking instead of a partial review", () => {
