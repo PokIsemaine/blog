@@ -88,6 +88,10 @@ test("decision-only articles do not force image or ablation rules", () => {
   assert.equal(facts.declaresNoExperiment, true);
   assert.equal(ruleApplicability("review-rules/image.md", facts), false);
   assert.equal(ruleApplicability("review-rules/table.md", facts), true);
+  assert.equal(
+    ruleApplicability("review-rules/problem-section.md", facts),
+    true,
+  );
   assert.equal(ruleApplicability("review-rules/ablation.md", facts), false);
   assert.equal(
     ruleApplicability("review-rules/experiment-description.md", facts),
