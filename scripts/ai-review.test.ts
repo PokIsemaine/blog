@@ -178,6 +178,7 @@ globalThis.fetch=async (url,init)=>{
       PR_BODY: "Closes #3",
       BASE_SHA: base,
       HEAD_SHA: head,
+      GITHUB_ACTIONS: "",
       GITHUB_STEP_SUMMARY: join(dir, "summary.md"),
     };
     let result = spawnSync(
@@ -254,6 +255,22 @@ globalThis.fetch=async (url,init)=>{
       process.execPath,
       ["--import", tsx, "--import", pathToFileURL(mock).href, runner],
       { cwd: dir, env: { ...env, INVALID_RESPONSE: "1" }, encoding: "utf8" },
+    );
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(
+      await readFile(join(dir, "ai-review.md"), "utf8"),
+      /本地 AI review 未完成，仅警告/,
+    );
+    assert.match(result.stderr, /category=invalid_model_output/);
+    assert.match(result.stderr, /attempts=2/);
+    result = spawnSync(
+      process.execPath,
+      ["--import", tsx, "--import", pathToFileURL(mock).href, runner],
+      {
+        cwd: dir,
+        env: { ...env, GITHUB_ACTIONS: "true", INVALID_RESPONSE: "1" },
+        encoding: "utf8",
+      },
     );
     assert.equal(result.status, 1);
     assert.ok(
