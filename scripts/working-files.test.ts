@@ -8,6 +8,7 @@ import { validateContent } from "./validate-content";
 const article = `---
 title: Working Files
 description: Validate article working files.
+type: argument
 slug: working-files
 lang: en
 status: draft

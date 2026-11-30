@@ -6,6 +6,7 @@ import {
   articleCoverageIssues,
   blockingFingerprint,
   deterministicReview,
+  extractPreviousReview,
   inspectReviewFile,
   normalizeReview,
   ruleApplicability,
@@ -51,7 +52,7 @@ function review(
 ): ReviewResponse {
   return {
     结论: conclusion,
-    主结论: "文章给出一个有约束的技术判断。",
+    文章主线: "文章给出一个有约束的技术判断。",
     问题: issues,
   };
 }
@@ -177,6 +178,277 @@ test("data-backed experimental articles enable experiment-order checks", () => {
     ruleApplicability("review-rules/experiment-order.md", facts),
     true,
   );
+});
+
+test("practice articles use practice-report and evaluation rules without forcing ablation", () => {
+  const source = [
+    "---",
+    "title: Practice",
+    "type: practice",
+    "---",
+    "",
+    "我们在 8 张 A100 的 spot 实例上部署 vLLM，冷启动耗时 4 分 12 秒，单次部署成本 3.2 美元。",
+    "这次只记录一次运行，没有做对照实验。",
+  ].join("\n");
+  const facts = inspectReviewFile(articleFile, source);
+  assert.equal(facts.articleType, "practice");
+  assert.equal(
+    ruleApplicability("review-rules/practice-report.md", facts),
+    true,
+  );
+  assert.equal(
+    ruleApplicability("review-rules/title-slug-alignment.md", facts),
+    true,
+  );
+  assert.equal(ruleApplicability("review-rules/ablation.md", facts), false);
+  assert.equal(
+    ruleApplicability("review-rules/experiment-order.md", facts),
+    false,
+  );
+  assert.equal(
+    ruleApplicability("review-rules/reproducible-experiment.md", facts),
+    true,
+  );
+  assert.equal(
+    ruleApplicability("review-rules/experiment-description.md", facts),
+    true,
+  );
+
+  const argumentFacts = inspectReviewFile(
+    articleFile,
+    source.replace("type: practice", "type: argument"),
+  );
+  assert.equal(argumentFacts.articleType, "argument");
+  assert.equal(
+    ruleApplicability("review-rules/practice-report.md", argumentFacts),
+    false,
+  );
+  assert.equal(
+    ruleApplicability("review-rules/experiment-order.md", argumentFacts),
+    true,
+  );
+});
+
+test("practice articles without evaluation results only get practice-report", () => {
+  const source = [
+    "---",
+    "title: Practice",
+    "type: practice",
+    "---",
+    "",
+    "本文记录一次部署计划，这次没有做实验，也没有可核验的评测结果。",
+  ].join("\n");
+  const facts = inspectReviewFile(articleFile, source);
+  assert.equal(facts.articleType, "practice");
+  assert.equal(
+    ruleApplicability("review-rules/practice-report.md", facts),
+    true,
+  );
+  assert.equal(
+    ruleApplicability("review-rules/reproducible-experiment.md", facts),
+    false,
+  );
+  assert.equal(
+    ruleApplicability("review-rules/experiment-description.md", facts),
+    false,
+  );
+  assert.equal(ruleApplicability("review-rules/ablation.md", facts), false);
+});
+
+test("practice articles with a controlled comparison still get experiment checks", () => {
+  const source = [
+    "---",
+    "title: Practice",
+    "type: practice",
+    "---",
+    "",
+    "我们用消融实验对比了两种缓存配置，吞吐提升 20%。",
+  ].join("\n");
+  const facts = inspectReviewFile(articleFile, source);
+  assert.equal(facts.articleType, "practice");
+  assert.equal(facts.hasControlledComparison, true);
+  assert.equal(facts.hasDataClaims, true);
+  assert.equal(
+    ruleApplicability("review-rules/experiment-order.md", facts),
+    true,
+  );
+  assert.equal(ruleApplicability("review-rules/ablation.md", facts), true);
+  assert.equal(
+    ruleApplicability("review-rules/reproducible-experiment.md", facts),
+    true,
+  );
+  assert.equal(
+    ruleApplicability("review-rules/experiment-description.md", facts),
+    true,
+  );
+});
+
+test("practice articles that explicitly skip ablation do not get experiment checks", () => {
+  const source = [
+    "---",
+    "title: Practice",
+    "type: practice",
+    "---",
+    "",
+    "这次部署观察了冷启动耗时和单次成本；这次没有做消融实验，也没有对照组。",
+  ].join("\n");
+  const facts = inspectReviewFile(articleFile, source);
+  assert.equal(facts.articleType, "practice");
+  assert.equal(facts.hasControlledComparison, false);
+  assert.equal(ruleApplicability("review-rules/ablation.md", facts), false);
+  assert.equal(
+    ruleApplicability("review-rules/experiment-order.md", facts),
+    false,
+  );
+});
+
+test("practice evaluation with no ablation still gets reproducibility and description rules", () => {
+  const source = [
+    "---",
+    "title: Practice",
+    "type: practice",
+    "---",
+    "",
+    "我们在 8 张 A100 上评测 vLLM，吞吐提升 20%，单次成本 3.2 美元。本文没有做消融实验。",
+  ].join("\n");
+  const facts = inspectReviewFile(articleFile, source);
+  assert.equal(facts.articleType, "practice");
+  assert.equal(facts.declaresNoExperiment, false);
+  assert.equal(facts.hasExperimentSignals, true);
+  assert.equal(facts.hasControlledComparison, false);
+  assert.equal(
+    ruleApplicability("review-rules/reproducible-experiment.md", facts),
+    true,
+  );
+  assert.equal(
+    ruleApplicability("review-rules/experiment-description.md", facts),
+    true,
+  );
+  assert.equal(ruleApplicability("review-rules/ablation.md", facts), false);
+});
+
+test("practice evaluation with repeated runs is not forced into ablation", () => {
+  const source = [
+    "---",
+    "title: Practice",
+    "type: practice",
+    "---",
+    "",
+    "我们在 8 张 A100 上评测 vLLM，重复运行 5 次，固定随机种子，吞吐中位数 1200 token/s。",
+  ].join("\n");
+  const facts = inspectReviewFile(articleFile, source);
+  assert.equal(facts.articleType, "practice");
+  assert.equal(facts.hasControlledComparison, false);
+  assert.equal(ruleApplicability("review-rules/ablation.md", facts), false);
+  assert.equal(
+    ruleApplicability("review-rules/experiment-order.md", facts),
+    false,
+  );
+  assert.equal(
+    ruleApplicability("review-rules/reproducible-experiment.md", facts),
+    true,
+  );
+});
+
+test("practice evaluation is not disabled by a statement that no controlled experiment was run", () => {
+  const source = [
+    "---",
+    "title: Practice",
+    "type: practice",
+    "---",
+    "",
+    "本文没有做受控实验，只做了一次工程评测：在 8 张 A100 上，吞吐提升 20%。",
+  ].join("\n");
+  const facts = inspectReviewFile(articleFile, source);
+  assert.equal(facts.articleType, "practice");
+  assert.equal(facts.declaresNoExperiment, true);
+  assert.equal(
+    ruleApplicability("review-rules/reproducible-experiment.md", facts),
+    true,
+  );
+  assert.equal(
+    ruleApplicability("review-rules/experiment-description.md", facts),
+    true,
+  );
+});
+
+test("practice articles with an explicit attribution claim get controlled-experiment checks", () => {
+  const source = [
+    "---",
+    "title: Practice",
+    "type: practice",
+    "---",
+    "",
+    "因为新的缓存配置，吞吐提升 20%。",
+  ].join("\n");
+  const facts = inspectReviewFile(articleFile, source);
+  assert.equal(facts.articleType, "practice");
+  assert.equal(facts.hasControlledComparison, false);
+  assert.equal(facts.hasAttributionClaim, true);
+  assert.equal(facts.hasDataClaims, true);
+  assert.equal(ruleApplicability("review-rules/ablation.md", facts), true);
+  assert.equal(
+    ruleApplicability("review-rules/experiment-order.md", facts),
+    true,
+  );
+});
+
+test("english practice evaluation results get reproducibility rules", () => {
+  const source = [
+    "---",
+    "title: Practice",
+    "type: practice",
+    "---",
+    "",
+    "We cut cold start from 5 minutes to 3 minutes on 8 A100 workers.",
+  ].join("\n");
+  const facts = inspectReviewFile(articleFile, source);
+  assert.equal(facts.articleType, "practice");
+  assert.equal(facts.hasDataClaims, true);
+  assert.equal(
+    ruleApplicability("review-rules/reproducible-experiment.md", facts),
+    true,
+  );
+  assert.equal(
+    ruleApplicability("review-rules/experiment-description.md", facts),
+    true,
+  );
+  assert.equal(ruleApplicability("review-rules/ablation.md", facts), false);
+});
+
+test("english practice attribution claims get controlled-experiment checks", () => {
+  const source = [
+    "---",
+    "title: Practice",
+    "type: practice",
+    "---",
+    "",
+    "Because of the new cache configuration, throughput improved by 20%.",
+  ].join("\n");
+  const facts = inspectReviewFile(articleFile, source);
+  assert.equal(facts.articleType, "practice");
+  assert.equal(facts.hasAttributionClaim, true);
+  assert.equal(facts.hasDataClaims, true);
+  assert.equal(ruleApplicability("review-rules/ablation.md", facts), true);
+  assert.equal(
+    ruleApplicability("review-rules/experiment-order.md", facts),
+    true,
+  );
+});
+
+test("english practice change wording is treated as attribution", () => {
+  const source = [
+    "---",
+    "title: Practice",
+    "type: practice",
+    "---",
+    "",
+    "The new cache configuration improved throughput by 20%.",
+  ].join("\n");
+  const facts = inspectReviewFile(articleFile, source);
+  assert.equal(facts.articleType, "practice");
+  assert.equal(facts.hasAttributionClaim, true);
+  assert.equal(ruleApplicability("review-rules/ablation.md", facts), true);
 });
 
 test("partial article coverage is blocking instead of a partial review", () => {
@@ -324,6 +596,28 @@ test("bounded ancillary context sanitizes whole-article assertions", () => {
     /全文/,
   );
   assert.deepEqual(normalized.adjusted, ["问题 1: 审查范围已收窄"]);
+});
+
+test("previous reviews use only 文章主线", () => {
+  const reviewBody = (payload: object) =>
+    [
+      "Advisory AI review · abcdef1",
+      "```json",
+      JSON.stringify(payload),
+      "```",
+    ].join("\n");
+  assert.equal(
+    extractPreviousReview(
+      reviewBody({ 结论: "ac", 文章主线: "当前主线", 问题: [] }),
+    )?.文章主线,
+    "当前主线",
+  );
+  assert.equal(
+    extractPreviousReview(
+      reviewBody({ 结论: "ac", 主结论: "旧字段不再读取", 问题: [] }),
+    )?.文章主线,
+    undefined,
+  );
 });
 
 test("findings outside supplied lines are a hard contract failure", () => {

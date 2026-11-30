@@ -4,6 +4,7 @@ import {
   extractTldrBlocks,
   TLDR_MAX_UNITS,
 } from "../src/lib/tldr-length";
+import { frontmatter } from "../src/lib/frontmatter";
 
 export const PR_DESCRIPTION_FILE = "PR_DESCRIPTION";
 export const ARTICLE_LENGTH_RULE = "review-rules/article-length.md";
@@ -51,7 +52,7 @@ export const reviewIssueSchema = z
 export const reviewResponseSchema = z
   .strictObject({
     结论: z.enum(["ac", "reject"]),
-    主结论: z.string().trim().min(1).max(600),
+    文章主线: z.string().trim().min(1).max(600),
     问题: z.array(reviewIssueSchema).max(50),
   })
   .refine(
@@ -91,6 +92,9 @@ export interface ReviewFileFacts {
   hasExperimentSignals: boolean;
   hasDataClaims: boolean;
   declaresNoExperiment: boolean;
+  articleType: "argument" | "practice";
+  hasControlledComparison: boolean;
+  hasAttributionClaim: boolean;
 }
 
 export interface ReviewContext {
@@ -110,7 +114,7 @@ export interface ReviewMerge {
 
 export interface NormalizedReview {
   conclusion: ReviewResponse["结论"];
-  mainConclusion: string;
+  mainLine: string;
   issues: ReviewIssue[];
   merges: ReviewMerge[];
   filtered: string[];
@@ -193,7 +197,7 @@ export function deterministicReview(issues: ReviewIssue[]): NormalizedReview {
     conclusion: issues.some((issue) => issue.severity === "blocking")
       ? "reject"
       : "ac",
-    mainConclusion: "文章没有完整进入评审上下文，因此本次不能给出通过结论。",
+    mainLine: "文章没有完整进入评审上下文，因此本次不能给出通过结论。",
     issues: [...issues].sort(
       (left, right) =>
         Number(right.severity === "blocking") -
@@ -214,6 +218,19 @@ const prose = (source: string) =>
     .replace(/```[\s\S]*?```/g, " ")
     .replace(/~~~[\s\S]*?~~~/g, " ")
     .replace(/`[^`\n]*`/g, " ");
+
+function articleType(source: string): "argument" | "practice" {
+  try {
+    const data = frontmatter(source);
+    if (data && typeof data === "object" && "type" in data)
+      return (data as { type?: unknown }).type === "practice"
+        ? "practice"
+        : "argument";
+  } catch {
+    // Malformed frontmatter is a validation error; review falls back to argument.
+  }
+  return "argument";
+}
 
 function lineAt(source: string, index: number) {
   return source.slice(0, index).split("\n").length;
@@ -262,9 +279,13 @@ export function inspectReviewFile(
     Math.max(1, suppliedEndLine ?? lineCount),
   );
   const visible = prose(source);
+  const experimentScope = visible.replace(
+    /(?:消融|ablation)\s*(?:实验|experiment)?/gi,
+    " ",
+  );
   const declaresNoExperiment =
-    /(?:本文|本篇文章|这篇文章|本篇|作者|我|this (?:article|post)|we|our (?:article|post))[^。！？.!?\n]{0,40}(?:没有|未|不做|不含|不是|并非|not|no|without|do not|don't|did not|have not|has not)[^。！？.!?\n]{0,40}(实验|实测|测试|基准|消融|benchmark|experiment|ablation|measurement)/i.test(
-      visible,
+    /(?:本文|本篇文章|这篇文章|本篇|作者|我|this (?:article|post)|we|our (?:article|post))[^。！？.!?\n]{0,40}(?:没有|未|不做|不含|不是|并非|not|no|without|do not|don't|did not|have not|has not)[^。！？.!?\n]{0,40}(实验|实测|测试|基准|benchmark|experiment|measurement)/i.test(
+      experimentScope,
     ) ||
     /(决策建议|选型建议|不是[^。！？.!?\n]{0,20}(性能|收益|基准)[^。！？.!?\n]{0,20}结论)/i.test(
       visible,
@@ -273,6 +294,22 @@ export function inspectReviewFile(
     /(实验|实测|消融|ablation|experiment|benchmark|评测|测量|measurement|measured|随机种子|对照组|baseline)/i.test(
       visible,
     ) && !declaresNoExperiment;
+  const declaresNoControlledComparison =
+    /(?:没有|未|不做|不含|并非|不是|no|not|without)[^。！？.!?\n]{0,20}(?:消融|ablation|对照组|控制变量|A\/B|controlled|baseline|受控)/i.test(
+      visible,
+    );
+  const hasControlledComparison =
+    /(消融|ablation|对照组|控制变量|A\/B\s*(?:测试|test)|controlled\s+(?:experiment|comparison)|baseline\s+comparison)/i.test(
+      visible,
+    ) && !declaresNoControlledComparison;
+  const changePattern =
+    "(?:提升|提高|降低|减少|增加|下降|更快|更慢|节省|成本|吞吐|延迟|faster|slower|lower|higher|reduc(?:e|ed)|increas(?:e|ed)|improv(?:e|ed)|cut|drop|sav(?:e|ed)|cost|throughput|latency)";
+  const hasAttributionClaim = new RegExp(
+    `(?:因为|由于|归因于|得益于|because of|due to|thanks to|attributed to|caused by)[^。！？.!?\\n]{0,60}${changePattern}` +
+      `|(?:导致|带来|使|led to|resulted in|caused|drove)[^。！？.!?\\n]{0,40}${changePattern}` +
+      `|(?:the|this|our)\\s+(?:[a-z][a-z-]*\\s+){0,3}(?:change|configuration|optimization|migration|upgrade|fix|switch|approach|implementation)\\b[^。！？.!?\\n]{0,40}\\b(?:improved|reduced|increased|cut|dropped|lowered|raised|sped up|slowed down)\\b`,
+    "i",
+  ).test(visible);
   return {
     file,
     included: true,
@@ -293,16 +330,39 @@ export function inspectReviewFile(
     hasExperimentSignals,
     hasDataClaims:
       /\d/.test(visible) &&
-      /(提升|提高|降低|减少|加速|节省|收益|成本|吞吐|延迟|准确率|throughput|latency|accuracy|improve|reduce|increase|save)/i.test(
+      /(提升|提高|降低|减少|加速|节省|收益|成本|吞吐|延迟|准确率|错误率|内存|耗时|faster|slower|lower|higher|cut|drop|reduc(?:e|ed|es|ing)|increas(?:e|ed|es|ing)|improv(?:e|ed|es|ing)|sav(?:e|ed|es|ing)|costs?|throughput|latency|accuracy|error rate|memory|runtime|p50|p95|p99)/i.test(
         visible,
       ),
     declaresNoExperiment,
+    articleType: articleType(source),
+    hasControlledComparison,
+    hasAttributionClaim,
   };
 }
+
+const PRACTICE_EVALUATION_RULES = new Set([
+  "review-rules/experiment-description.md",
+  "review-rules/reproducible-experiment.md",
+]);
+
+const PRACTICE_CONTROLLED_RULES = new Set([
+  "review-rules/ablation.md",
+  "review-rules/reproducible-ablation.md",
+  "review-rules/experiment-order.md",
+]);
 
 export function ruleApplicability(ruleId: string, facts: ReviewFileFacts) {
   if (SCRIPT_ONLY_RULE_IDS.has(ruleId)) return false;
   if (!facts.file.endsWith(".mdx")) return false;
+  if (ruleId === "review-rules/practice-report.md")
+    return facts.articleType === "practice";
+  if (facts.articleType === "practice" && PRACTICE_EVALUATION_RULES.has(ruleId))
+    return facts.hasExperimentSignals || facts.hasDataClaims;
+  if (facts.articleType === "practice" && PRACTICE_CONTROLLED_RULES.has(ruleId))
+    return (
+      (facts.hasControlledComparison || facts.hasAttributionClaim) &&
+      facts.hasDataClaims
+    );
   switch (ruleId) {
     case "review-rules/image.md":
       return facts.hasImages;
@@ -360,6 +420,9 @@ export function reviewFactsForPrompt(
       hasExperimentSignals: facts.hasExperimentSignals,
       hasDataClaims: facts.hasDataClaims,
       declaresNoExperiment: facts.declaresNoExperiment,
+      articleType: facts.articleType,
+      hasControlledComparison: facts.hasControlledComparison,
+      hasAttributionClaim: facts.hasAttributionClaim,
       applicableRules: ruleIds.filter((ruleId) =>
         ruleApplicability(ruleId, facts),
       ),
@@ -514,7 +577,7 @@ function resolveConflicts(issues: ReviewIssue[]) {
         kept: issueLabel(winner.issue),
         dropped: dropped.map(({ issue }) => issueLabel(issue)),
         reason:
-          "同一声明范围同时出现 add 与 remove；按严重级别、规则对主结论的优先级，并在同分时优先删减，保留一条可执行的修改方向。",
+          "同一声明范围同时出现 add 与 remove；按严重级别、规则对文章主线的优先级，并在同分时优先删减，保留一条可执行的修改方向。",
       });
     }
   }
@@ -607,14 +670,13 @@ export function normalizeReview(
     adjusted.push(
       `模型结论已从 ${review.结论} 调整为 ${conclusion}；内容审查不单独阻塞`,
     );
-  const mainConclusion = context.contentComplete
-    ? review.主结论
-    : review.主结论.replace(globalClaimPattern, "已提供的正文片段");
-  if (mainConclusion !== review.主结论)
-    adjusted.push("主结论中的审查范围已收窄");
+  const mainLine = context.contentComplete
+    ? review.文章主线
+    : review.文章主线.replace(globalClaimPattern, "已提供的正文片段");
+  if (mainLine !== review.文章主线) adjusted.push("文章主线中的审查范围已收窄");
   return {
     conclusion,
-    mainConclusion,
+    mainLine,
     issues,
     merges: conflictFree.merges,
     filtered,
@@ -646,7 +708,7 @@ export function extractPreviousReview(body: string) {
     if (!parsed || typeof parsed !== "object") return undefined;
     const review = parsed as {
       结论?: unknown;
-      主结论?: unknown;
+      文章主线?: unknown;
       问题?: unknown;
       建议?: unknown;
     };
@@ -656,9 +718,9 @@ export function extractPreviousReview(body: string) {
         review.结论 === "ac" || review.结论 === "reject"
           ? review.结论
           : undefined,
-      主结论:
-        typeof review.主结论 === "string"
-          ? review.主结论.slice(0, 600)
+      文章主线:
+        typeof review.文章主线 === "string"
+          ? review.文章主线.slice(0, 600)
           : undefined,
       问题: Array.isArray(review.问题) ? review.问题.slice(0, 30) : undefined,
       建议: Array.isArray(review.建议)

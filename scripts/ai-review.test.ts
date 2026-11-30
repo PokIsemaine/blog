@@ -135,12 +135,12 @@ let calls=0;
 const article='content/blog/post/en.mdx';
 const finding=(overrides={})=>({severity:'blocking',rule:'review-rules/correctness.md',file:article,line:1,endLine:1,action:'rewrite',scope:'section',issue:'Leak '+process.env.AI_API_KEY+' and clarify the claim.',fix:'Clarify the claim.',...overrides});
 const valid=(advisory=false)=>advisory
- ? {结论:'ac',主结论:'The article makes one bounded claim.',问题:[finding({severity:'advisory',issue:'Optional wording change.',fix:'Tighten the sentence.'})]}
- : {结论:'reject',主结论:'The article makes one bounded claim.',问题:[finding()]};
+ ? {结论:'ac',文章主线:'The article makes one bounded claim.',问题:[finding({severity:'advisory',issue:'Optional wording change.',fix:'Tighten the sentence.'})]}
+ : {结论:'reject',文章主线:'The article makes one bounded claim.',问题:[finding()]};
 const invalid=()=>{
- if(process.env.INVALID_RESPONSE)return {结论:'approve',主结论:'bad',问题:'invalid'};
- if(process.env.INVALID_RULE==='missing')return {结论:'reject',主结论:'x',问题:[finding({rule:'review-rules/missing.md'})]};
- if(process.env.INVALID_RULE==='line')return {结论:'reject',主结论:'x',问题:[finding({line:99,endLine:99})]};
+ if(process.env.INVALID_RESPONSE)return {结论:'approve',文章主线:'bad',问题:'invalid'};
+ if(process.env.INVALID_RULE==='missing')return {结论:'reject',文章主线:'x',问题:[finding({rule:'review-rules/missing.md'})]};
+ if(process.env.INVALID_RULE==='line')return {结论:'reject',文章主线:'x',问题:[finding({line:99,endLine:99})]};
  return valid();
 };
 globalThis.fetch=async (url,init)=>{

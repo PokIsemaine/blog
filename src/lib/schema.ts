@@ -2,6 +2,7 @@ import { z } from "zod";
 export const articleSchema = z.object({
   title: z.string().min(1),
   description: z.string().min(1),
+  type: z.enum(["argument", "practice"]),
   slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
   lang: z.enum(["en", "zh"]),
   status: z.enum(["draft", "published"]),

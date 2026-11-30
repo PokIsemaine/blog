@@ -4,6 +4,7 @@ import { articleSchema } from "../src/lib/schema";
 const valid = {
   title: "Title",
   description: "Summary",
+  type: "argument",
   slug: "a-post",
   lang: "en",
   status: "published",
@@ -15,6 +16,8 @@ test("rejects ambiguous identifiers, unsupported locales, missing status and imp
     { slug: "../escape" },
     { lang: "fr" },
     { status: undefined },
+    { type: undefined },
+    { type: "tutorial" },
     { date: "2026-02-30" },
     { title: "" },
   ])

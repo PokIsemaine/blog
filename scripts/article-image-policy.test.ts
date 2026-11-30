@@ -86,6 +86,7 @@ test("content validation rejects article images outside the repository", async (
     `---
 title: "图片校验"
 description: "验证正文图片来自仓库。"
+type: argument
 slug: example
 lang: zh
 status: draft
