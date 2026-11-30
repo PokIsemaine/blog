@@ -108,6 +108,8 @@ Use `##` and `###` headings for the generated table of contents; the page templa
 
 Use root-relative site links such as `[another article](/en/blog/database-index/)`; the article renderer prefixes the configured repository base path. Use `SiteLink` in React components. For static assets in `public/`, use `withBase('/asset.svg')` from `src/components/blog/site-link.tsx` rather than hardcoding a domain or repository name. Markdown images in MDX use `ArticleImage`, which applies `withBase` automatically. Avoid relative image URLs, runtime Next image optimization, remote build-time fonts, and server features.
 
+Article figures must also be repository assets. When research or a reference contains a useful figure, place a copy under `public/blog-assets/<stable-slug>/` and reference it from MDX with a root-relative path such as `/blog-assets/<stable-slug>/architecture.png`. Do not hotlink a remote image. Record the original URL, author, license and any crop, translation or redrawing in `discussion.md`, and identify the source and modification in the caption. If the license or access terms do not allow a local copy, redraw the diagram from verifiable facts, link to the original in prose, or omit the figure. `npm run validate` rejects remote or relative article image sources and missing or empty local files.
+
 ### Animated GIFs
 
 Use `AnimatedImage` for a short, repeating process whose meaning survives in a single frame:
