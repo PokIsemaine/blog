@@ -26,6 +26,7 @@ test("validateContent accepts the limit and rejects longer TLDRs", async (t) => 
   const article = (body: string) => `---
 title: Length Test
 description: Test the TLDR limit.
+type: argument
 slug: length-test
 lang: en
 status: draft
