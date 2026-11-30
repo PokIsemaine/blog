@@ -47,13 +47,24 @@ The default authoring sequence is:
 
 1. Read this section, the TL;DR and authoring-feature sections below, and every rule in `review-rules/`. Check an existing article for frontmatter and MDX conventions.
 2. Pass the topic-quality gate before choosing a stable slug or drafting. A topic must add an original contribution beyond summarizing existing material. It must also produce information gain: readers should be able to make a technical decision under stated constraints or gain a new, evidence-backed conclusion. The gate is binary: both checks must pass. If either fails, refine the question or gather evidence instead of drafting.
-3. Confirm a working title with a supported strong judgment or concrete benefit, a stable slug, audience, one main conclusion, evidence, and scope before drafting. The title, slug, and thesis must identify the same topic and scope. Define the concrete application scenario and workload, including its scale, access pattern, data distribution, and the data or source showing that it is representative. Fill the one-page six-part idea flow in [the writing template](.agents/skills/blog-writing/references/article-flow-template.md), then discuss that high-level flow with the author. Do not expand detailed sections or draft until the author confirms it.
-4. Create only `content/blog/<stable-id>/zh.mdx` with `lang: zh` and `status: draft`.
-5. Run the validation checks, open the rendered draft in the local site, and get author feedback on the Chinese draft.
-6. After the Chinese draft is settled, create `en.mdx` with the same slug and translate by meaning.
-7. Publish only with explicit approval.
+3. Create `content/blog/<stable-slug>/discussion.md` from [the discussion template](.agents/skills/blog-writing/references/discussion-log-template.md). Capture questions, hypotheses, sources, counterexamples, alternatives, and rejected directions there. During this phase, do not edit `zh.mdx` or `en.mdx`.
+4. Distill the discussion into `flow.md` using [the article flow template](.agents/skills/blog-writing/references/article-flow-template.md). It must include a working title with a supported strong judgment or concrete benefit, a stable slug, audience, one main conclusion, evidence, scope, a concrete application scenario and workload, a discussion-to-body selection table, and a claim-evidence map. The title, slug, and thesis must identify the same topic and scope. Discuss the flow with the author and do not draft the body until the author confirms it.
+5. Create only `content/blog/<stable-slug>/zh.mdx` with `lang: zh` and `status: draft`. Write it from the selected core and supporting items in `flow.md`, following [the body template](.agents/skills/blog-writing/references/body-writing-template.md). Secondary discussion material stays out of the body or is compressed into a single contextual sentence.
+6. Run the validation checks, open the rendered draft in the local site, and get author feedback on the Chinese draft.
+7. After the Chinese draft is settled, create `en.mdx` with the same slug and translate by meaning.
+8. Publish only with explicit approval.
 
 Do not create Chinese and English drafts in one pass. If the author explicitly asks for English-first drafting, follow that request.
+
+The authoring workflow has three layers inside each article directory:
+
+```text
+discussion.md   messy working discussion: questions, sources, hypotheses, alternatives, rejected material
+flow.md         confirmed thinking flow: one main conclusion, six-part argument, claim-evidence map, body selection
+zh.mdx/en.mdx   publishable body: only core and supporting content selected from the flow
+```
+
+`discussion.md` and `flow.md` are non-publishable working files. The content collection only compiles `.mdx`, validation ignores these two `.md` files, and AI review only reviews changed article `.mdx` files. Do not edit the body during discussion. When the argument changes, update the flow and reconfirm it before changing the body.
 
 The default flow is: concrete application scenario with a defined workload, problem with existing approaches, key insight, method, experiments or evidence, and conclusion. The workload must state the scale, access pattern, and data distribution that bound the conclusion, with data or a verifiable source when the article claims it represents a broader scenario. The flow is a planning and reverse-outline checklist, not a requirement to use those exact headings. Selection-style articles may replace method and experiments with a decision framework and supporting evidence, but may not skip the problem, insight, evidence, or boundary conditions.
 
@@ -69,7 +80,7 @@ For database, storage, network, distributed, compiler, runtime, or OS experiment
 
 To revise expression without changing facts, evidence, scope, or the main argument, follow `.agents/skills/content-expression-ablation/SKILL.md`. It treats expression as removable layers and keeps only ablations that pass fidelity and comprehension checks. For a controlled comparison, use the experiment protocol in `.agents/skills/content-expression-ablation/references/experiment-workflow.md`.
 
-An article lives at `content/blog/<stable-id>/{zh,en}.mdx`, where both files use the **same slug**. A slug is both URL identity and discussion identity: treat it as permanent. No requirement couples publication status across languages.
+An article lives at `content/blog/<stable-id>/`, with the publishable bodies in `{zh,en}.mdx`. Both bodies use the **same slug**. A slug is both URL identity and discussion identity: treat it as permanent. No requirement couples publication status across languages.
 
 ```mdx
 ---
@@ -216,6 +227,8 @@ The webpack build is explicit. On the tested Windows export, Next's client-route
 
 ## Layout
 
+- `content/blog/<id>/`: article working files and published bodies.
+- `content/blog/<id>/discussion.md` and `flow.md`: non-publishable discussion and confirmed thinking flow.
 - `content/blog/<id>/{en,zh}.mdx`: content and language-specific metadata.
 - `source.config.ts`, `src/lib/schema.ts`: Fumadocs collection and shared schema.
 - `src/app/`: statically generated language lists and article pages.
@@ -223,7 +236,7 @@ The webpack build is explicit. On the tested Windows export, Next's client-route
 - `src/components/interactive/`: browser demos and reusable models.
 - `scripts/`: content/export validation, tests, AI review.
 - `.github/workflows/`: deterministic CI, advisory review, Pages deployment.
-- `.agents/skills/`: repository-scoped Codex workflows, including blog drafting and its article-flow template, interactive experiment figures, reproducible experiment delivery, and knowledge-gap issue capture.
+- `.agents/skills/`: repository-scoped Codex workflows, including blog drafting and its discussion, flow, and body templates; interactive experiment figures; reproducible experiment delivery; and knowledge-gap issue capture.
 
 See `VERIFICATION.md` for the checks performed and external setup still outstanding.
 
