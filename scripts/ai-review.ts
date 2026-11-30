@@ -35,6 +35,7 @@ import {
 const env = process.env;
 const marker = "<!-- systems-notebook-ai-review -->";
 const modelRequestTimeoutMs = 420000;
+const runningInGitHubActions = env.GITHUB_ACTIONS === "true";
 const configSchema = z.strictObject({
   prompt: z.string().max(16000).default(""),
   skills: z.array(z.string().min(1)).max(10).default([]),
@@ -753,9 +754,18 @@ function diagnostic(error: unknown) {
   return "stage=review setup";
 }
 
+function isLocalModelOutputWarning(error: unknown) {
+  return (
+    error instanceof ValidationFailure &&
+    error.reason !== "contract" &&
+    !runningInGitHubActions
+  );
+}
+
 try {
   await run();
 } catch (error) {
+  const localModelOutputWarning = isLocalModelOutputWarning(error);
   if (
     error instanceof RequestFailure &&
     error.operation.startsWith("GitHub ")
@@ -766,10 +776,16 @@ try {
   } else {
     const report =
       error instanceof ValidationFailure
-        ? "AI review unavailable: model output remained invalid after one schema-repair retry. Deterministic checks remain required."
+        ? localModelOutputWarning
+          ? "本地 AI review 未完成，仅警告：模型输出在 1 次修复重试后仍不合法。确定性检查仍需单独运行，本次结果不能视为通过。"
+          : "AI review unavailable: model output remained invalid after one schema-repair retry. Deterministic checks remain required."
         : "AI review unavailable: model request, configuration, context, or response validation failed. Deterministic checks remain required.";
     await writeReport(report).catch(() => {});
   }
-  console.error(`AI review failed: ${diagnostic(error)}`);
-  process.exitCode = 1;
+  if (localModelOutputWarning) {
+    console.warn(`AI review warning: ${diagnostic(error)}`);
+  } else {
+    console.error(`AI review failed: ${diagnostic(error)}`);
+    process.exitCode = 1;
+  }
 }

@@ -7,7 +7,11 @@ import {
   extractTldrBlocks,
   TLDR_MAX_UNITS,
 } from "../src/lib/tldr-length";
+import { validateArticleImages } from "./article-image-policy";
 import { validateAnimatedImages } from "./gif-policy";
+
+const workingFiles = new Set(["discussion.md", "flow.md"]);
+
 export async function validateContent(root = "content/blog") {
   let count = 0;
   const seen = new Set<string>();
@@ -15,6 +19,7 @@ export async function validateContent(root = "content/blog") {
     if (dir.name === ".gitkeep") continue;
     if (!dir.isDirectory()) throw new Error(`Unexpected file: ${dir.name}`);
     for (const file of await readdir(`${root}/${dir.name}`)) {
+      if (workingFiles.has(file)) continue;
       if (!file.endsWith(".mdx")) throw new Error(`Unexpected file: ${file}`);
       const path = `${root}/${dir.name}/${file}`;
       const source = await readFile(path, "utf8");
@@ -38,6 +43,7 @@ export async function validateContent(root = "content/blog") {
           );
       }
       await validateAnimatedImages(source, path);
+      await validateArticleImages(source, path);
       if (seen.has(key)) throw new Error(`Duplicate ${key}`);
       seen.add(key);
       count++;
