@@ -84,6 +84,10 @@ To revise expression without changing facts, evidence, scope, or the main argume
 
 An article lives at `content/blog/<stable-id>/`, with the publishable bodies in `{zh,en}.mdx`. Both bodies use the **same slug**. A slug is both URL identity and discussion identity: treat it as permanent. No requirement couples publication status across languages.
 
+Article-specific data snapshots can live under `content/blog/<stable-id>/data/`.
+Content validation and export tests ignore that directory; components can import
+the JSON directly at build time.
+
 ```mdx
 ---
 title: "缓冲池如何工作"

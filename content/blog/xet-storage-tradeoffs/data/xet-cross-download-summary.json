@@ -1,0 +1,45 @@
+{
+  "experiment": "cross-version-download-v1",
+  "fixture": {
+    "edit_bytes": 16777216,
+    "edit_region_bytes": 2097152,
+    "edit_regions": 8,
+    "new_path": "versions/v2.bin",
+    "old_path": "versions/v1.bin",
+    "size": 1073741824
+  },
+  "downloaded": {
+    "initial": {
+      "lfs": {
+        "median_transfer_bytes": 1073741824,
+        "median_wall_ms": 43586.757
+      },
+      "xet": {
+        "median_transfer_bytes": 1074098169,
+        "median_wall_ms": 51250.337499999994
+      }
+    },
+    "new-first": {
+      "lfs": {
+        "median_transfer_bytes": 1073741824,
+        "median_wall_ms": 47079.863
+      },
+      "xet": {
+        "median_transfer_bytes": 1074098041,
+        "median_wall_ms": 44752.0835
+      }
+    },
+    "updated": {
+      "lfs": {
+        "median_transfer_bytes": 1073741824,
+        "median_wall_ms": 47469.625
+      },
+      "xet": {
+        "median_transfer_bytes": 1074098041,
+        "median_wall_ms": 46837.5975
+      }
+    }
+  },
+  "run_id": "20261201T154101Z-9f2c2c63-cross",
+  "validation_passed": true
+}

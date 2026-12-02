@@ -217,6 +217,155 @@ aside a {
   min-width: 720px;
 }
 
+.article-figure {
+  margin: 30px 0;
+}
+.article-figure__viewport {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.article-figure img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+.article-figure figcaption {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.prose table th,
+.prose table td {
+  border-inline-start: 0;
+}
+
+.xet-data-table th,
+.xet-data-table td {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.xet-data-table th:first-child,
+.xet-data-table td:first-child {
+  text-align: left;
+}
+
+.xet-data-table .xet-key-column {
+  font-weight: 700;
+}
+
+.xet-data-table th.xet-key-column {
+  color: var(--accent);
+}
+
+.xet-data-table .xet-advantage {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  font-weight: 800;
+}
+
+.xet-data-table .xet-negative {
+  color: #9a4f00;
+  background: color-mix(in srgb, #9a4f00 9%, transparent);
+  font-weight: 700;
+}
+
+.dark .xet-data-table .xet-negative {
+  color: #f1b56b;
+}
+
+.xet-data-table .xet-total-row td {
+  border-top: 2px solid var(--accent);
+}
+
+@media (max-width: 700px) {
+  .prose table {
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .prose table th,
+  .prose table td {
+    white-space: nowrap;
+  }
+
+  .dedup-table > div {
+    overflow: visible;
+  }
+
+  .dedup-table table {
+    display: block;
+    width: 100%;
+  }
+
+  .dedup-table thead {
+    display: none;
+  }
+
+  .dedup-table tbody {
+    display: block;
+  }
+
+  .dedup-table tr {
+    display: block;
+    border: 1px solid #d7e0dc;
+    border-radius: 8px;
+    padding: 8px 12px;
+    margin-bottom: 12px;
+  }
+
+  .dedup-table td {
+    display: block;
+    border: 0;
+    padding: 4px 0;
+    white-space: normal;
+    text-align: left;
+    word-break: break-word;
+  }
+
+  .dedup-table td::before {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+
+  .dedup-table td:nth-child(1)::before {
+    content: "层级";
+  }
+  .dedup-table td:nth-child(2)::before {
+    content: "复用范围";
+  }
+  .dedup-table td:nth-child(3)::before {
+    content: "状态或索引";
+  }
+  .dedup-table td:nth-child(4)::before {
+    content: "查询成本";
+  }
+  .dedup-table td:nth-child(5)::before {
+    content: "隔离成本";
+  }
+
+  .dedup-table td:nth-child(1) {
+    font-weight: 600;
+    font-size: 15px;
+  }
+
+  .dedup-table td:nth-child(1)::before {
+    font-weight: 400;
+    font-size: 12px;
+  }
+
+  .article-figure img {
+    width: 720px;
+    max-width: none;
+    margin: 0;
+  }
+}
+
 button,
 input {
   font: inherit;
@@ -364,7 +513,8 @@ nav {
     display: block;
   }
   .prose table {
-    min-width: 680px;
+    width: 100%;
+    min-width: 0;
   }
 }
 

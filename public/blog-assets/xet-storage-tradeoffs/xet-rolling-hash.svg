@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="430" viewBox="0 0 800 430" role="img" aria-labelledby="title desc">
+  <title id="title">滚动哈希窗口右移一格</title>
+  <desc id="desc">用 8 字节窗口和 8 位寄存器示例说明滚动哈希：读入 A 到 H 后，A 的权重是 128；再读入 I 时，A 的累计权重变成 256，在 8 位寄存器里归零。切点由高 16 位是否为零决定，并受最小和最大块长约束。</desc>
+  <rect width="800" height="430" fill="#ffffff"/>
+  <defs>
+    <marker id="arrow-blue" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#2563eb"/>
+    </marker>
+  </defs>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+    <text x="24" y="44" font-size="30" font-weight="700" fill="#111827">滚动哈希：窗口右移一格</text>
+    <text x="24" y="70" font-size="14" fill="#6b7280">窗口长 8 字节；每读 1 字节右移 1 格。Xet 用 64 字节。</text>
+
+    <text x="24" y="134" font-size="15" fill="#4b5563">当前窗口：A–H</text>
+    <g>
+      <g font-size="12" fill="#6b7280" text-anchor="middle">
+        <text x="180" y="104">128</text>
+        <text x="240" y="104">64</text>
+        <text x="300" y="104">32</text>
+        <text x="360" y="104">16</text>
+        <text x="420" y="104">8</text>
+        <text x="480" y="104">4</text>
+        <text x="540" y="104">2</text>
+        <text x="600" y="104">1</text>
+      </g>
+      <g fill="#eef4fb" stroke="#bfd3ea">
+        <rect x="150" y="112" width="60" height="40"/>
+        <rect x="210" y="112" width="60" height="40"/>
+        <rect x="270" y="112" width="60" height="40"/>
+        <rect x="330" y="112" width="60" height="40"/>
+        <rect x="390" y="112" width="60" height="40"/>
+        <rect x="450" y="112" width="60" height="40"/>
+        <rect x="510" y="112" width="60" height="40"/>
+        <rect x="570" y="112" width="60" height="40"/>
+      </g>
+      <g font-size="18" font-weight="700" fill="#1f2937" text-anchor="middle">
+        <text x="180" y="139">A</text>
+        <text x="240" y="139">B</text>
+        <text x="300" y="139">C</text>
+        <text x="360" y="139">D</text>
+        <text x="420" y="139">E</text>
+        <text x="480" y="139">F</text>
+        <text x="540" y="139">G</text>
+        <text x="600" y="139">H</text>
+      </g>
+    </g>
+
+    <line x1="650" y1="132" x2="650" y2="186" stroke="#2563eb" stroke-width="2" marker-end="url(#arrow-blue)"/>
+    <text x="660" y="158" font-size="14" fill="#2563eb">再读 I，窗口右移</text>
+
+    <text x="24" y="196" font-size="15" fill="#4b5563">右移后：B–I</text>
+    <g>
+      <g fill="#eef8f1" stroke="#b8dfc5">
+        <rect x="150" y="204" width="60" height="40"/>
+        <rect x="210" y="204" width="60" height="40"/>
+        <rect x="270" y="204" width="60" height="40"/>
+        <rect x="330" y="204" width="60" height="40"/>
+        <rect x="390" y="204" width="60" height="40"/>
+        <rect x="450" y="204" width="60" height="40"/>
+        <rect x="510" y="204" width="60" height="40"/>
+        <rect x="570" y="204" width="60" height="40"/>
+      </g>
+      <g font-size="18" font-weight="700" fill="#1f2937" text-anchor="middle">
+        <text x="180" y="231">B</text>
+        <text x="240" y="231">C</text>
+        <text x="300" y="231">D</text>
+        <text x="360" y="231">E</text>
+        <text x="420" y="231">F</text>
+        <text x="480" y="231">G</text>
+        <text x="540" y="231">H</text>
+        <text x="600" y="231">I</text>
+      </g>
+      <rect x="84" y="204" width="56" height="40" fill="#fde8dc" stroke="#dc5a3a" stroke-dasharray="4 3"/>
+      <text x="112" y="231" font-size="18" font-weight="700" fill="#dc5a3a" text-anchor="middle">A</text>
+      <text x="84" y="262" font-size="13" fill="#dc5a3a">A 的贡献 ×256 → 0</text>
+    </g>
+
+    <text x="24" y="300" font-size="18" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#111827">h = (h &lt;&lt; 1) + TABLE[b]</text>
+    <text x="24" y="324" font-size="14" fill="#6b7280">左移 = 旧贡献 ×2；再读 64 字节后，最早字节离开 64 位寄存器。</text>
+
+    <rect x="24" y="340" width="752" height="58" rx="10" fill="#f3f4f6" stroke="#d1d5db"/>
+    <text x="42" y="364" font-size="16" font-weight="700" fill="#374151">切点条件</text>
+    <text x="132" y="364" font-size="15" fill="#4b5563">h 的高 16 位 == 0 → 切</text>
+    <text x="42" y="386" font-size="14" fill="#4b5563">最小 8 KiB · 最大 128 KiB · 平均 64 KiB</text>
+  </g>
+</svg>

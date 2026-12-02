@@ -1,0 +1,201 @@
+---
+title: "Hugging Face Xet：三版上传累计少传约 65%，默认客户端下载不复用块"
+description: "Git Large File Storage（Git LFS）按文件保存大文件，修改一小段也要重传整个版本。Hugging Face 的 Xet 保留文件语义，把复用单位下沉到块，再用对象聚合和索引控制成本。实验显示三版连续上传累计少传约 65%，但 1 GiB 文件下载旧版后再下载更新版，仍要重新取回 1,024.34 MiB。"
+type: argument
+slug: xet-storage-tradeoffs
+lang: zh
+status: published
+date: "2026-12-02"
+tags: [Storage, Xet, Hugging Face, CDC, Content addressing]
+---
+
+import { TLDR } from "@/components/blog/tldr";
+import { XetE2eTable, XetUploadTable } from "@/components/blog/xet-e2e-table";
+import { ScrollableFigure } from "@/components/blog/scrollable-figure";
+
+<TLDR>
+  {
+    "Git Large File Storage（Git LFS）按文件复用，小改也重传整版。Xet 用块级去重、对象聚合和索引换局部复用。64 MiB 与 1 GiB 三版上传都少传约 65%，收益从第二版开始；但 1 GiB 文件下载旧版后再下载更新版仍传输 1,024.34 MiB。"
+  }
+</TLDR>
+
+模型、数据集和 checkpoint 仓库会反复发布相似版本，单个文件常有数 GB，后一版往往只改一小段。按文件复用的存储仍把每次修改当成完整新文件，上传和下载都要重复整份内容。
+
+这类文件在 Hub 上规模很大。Hugging Face 在 [2024 年的博客](https://huggingface.co/blog/from-files-to-chunks)中披露，Hub 已有超过 30 PB 的模型、数据集和 Space 存放在 Git Large File Storage（Git LFS）仓库；单个模型文件常达数 GB，Parquet 和 CSV 平均 200 到 300 MB，Safetensors 约 1 GB。
+
+本文用 1 GiB 文件、三版上传和一次 v1→v2 下载检验 Xet。它保留文件入口，内部改按块复用：收益主要在相似版本上传，代价在首版固定开销，以及下载更新版本时无法复用已下载块。
+
+## 问题：大数据版本化的成本
+
+问题的根源是单文件大小和版本数量在同时增长。本文考察模型微调、训练 checkpoint 和量化版本：一次只改文件的一小部分，但用户仍要拿到完整新版本。如果系统只能以整个文件判断新旧，重复内容就无法复用，每次小改都要重传和保存整份数据。数据越大、版本越相似，浪费越明显。
+
+所以真正的问题是：系统能否在不改变现有文件访问方式的前提下，识别文件内部的重复，让未变化的部分不必重复传输和保存。
+
+## 背景：版本化需求与文件级复用
+
+版本管理要让每次训练定位到确定的数据版本，并满足复现、数据血缘和权限要求。Apple 的机器学习数据平台 MLdp 在 [SIGMOD 2019 论文](https://dl.acm.org/doi/10.1145/3299869.3314050)中列出了这些需求；落到 Hub 这样的仓库上，版本入口仍是文件，存储和传输却要处理文件内部的重复。
+
+Git LFS 是 Hub 上大文件的旧路径。它把整个文件当作复用单位：改一小段也要生成完整的新文件对象并上传。它用 LFS pointer（指针文件）把真实字节放到远端，客户端通过 [batch API](https://github.com/git-lfs/git-lfs/blob/main/docs/api/batch.md) 申请上传或下载；虽然支持 HTTP range，复用和存储单位仍是整个文件。
+
+<ScrollableFigure
+  src="/blog-assets/xet-storage-tradeoffs/git-lfs-file-level.svg"
+  alt="Git LFS 的 v1 和 v2 各自指向 LFS 远端一个完整文件对象；v2 只改 1 MiB 仍生成完整对象 B，对象 A 继续保留。"
+  width={800}
+  height={430}
+  caption="图 1：Git LFS 的文件级复用。Git 提交只保存 pointer；pointer 指向 LFS 远端的一个完整文件对象。v2 只改 1 MiB，仍生成完整对象 B；对象 A 继续保留。橙色改动区域已放大，不按比例。"
+/>
+
+这类负载在 Hub 上并不边缘。[2025 年的数据](https://huggingface.co/blog/from-chunks-to-blocks)显示，Hub 已有约 45 PB 数据和 200 万仓库，其中 3.5 PB 是 GGUF，多数是其他模型的量化版本；一个包含 29 个量化版本的测试仓库去重后从 191 GB 降到约 97 GB。
+
+## Xet 如何解决
+
+Xet 保留文件入口，把“判断新旧”的单位从整个文件下沉到块，让相似版本之间只处理变化的部分。它来自 XetHub，Hugging Face 正在用它[迁移 Hub 上的 Git LFS 数据](https://huggingface.co/docs/hub/xet/index)。
+
+### 文件、对象、块与索引
+
+要理解 Xet 改的是哪一层，先区分文件、对象和块；索引把三者连起来，记录文件如何由块和对象组成。
+
+- **文件级：命名和版本入口。** 一个路径、一次提交或一个 Git 引用（ref，如分支或标签）指向哪个完整文件。它简单、元数据少，但文件内部没有复用。
+- **对象级：存储和传输单位。** 这里的对象指不可变存储单元，不是编程语言里的对象。它可以是一个文件，也可以是一组块聚合后的容器。对象越大，元数据越少，但对象边界不一定等于文件边界：一个对象可以装多个文件的内容，也可以只覆盖一个文件的一部分。
+- **块级：文件内部的复用单位。** 文件被切成块，块哈希用于身份和复用。按内容边界切分的做法叫内容定义分块（content-defined chunking，CDC）。块级能只上传变化的部分，但必须用独立索引记录文件到块的映射。
+- **索引：文件范围到块、块到对象的映射。** 文件不直接保存块列表；索引记录每个文件范围由哪些块组成，以及每个块落在哪个对象里。没有索引，块无法还原成文件。
+
+以 1 GiB 的 `model.safetensors`、v2 改动 1 MiB 为例（见图 2）。文件级只看到 `v1/model.safetensors` 变成 `v2/model.safetensors`，整个文件是一个新版本。对象级决定替换单位：一个文件一个对象时是整个 1 GiB；把很多块装进多个对象时，替换单位由对象边界决定。块级决定复用粒度：固定 64 KiB 时，1 MiB 修改约涉及 16 个块；CDC 下主要影响编辑位置附近的块。索引记录这些块和对象如何对应。
+
+<ScrollableFigure
+  src="/blog-assets/xet-storage-tradeoffs/xet-chunk-object-index.svg"
+  alt="两个文件版本 v1 和 v2 由块组成；v2 复用对象 A 的 c1、c2 和对象 B 的 c4、c5，只把新块 c3'、c6' 放进对象 C；索引记录文件范围到块、块到对象的映射。"
+  width={800}
+  height={470}
+  caption="图 2：文件是命名和版本入口；块是复用单位；对象把块打包存储和传输；索引记录文件范围到块、块到对象的映射。图为示意，块数已简化；对象边界不等于文件边界。"
+/>
+
+### 上传：切块、去重、聚合、索引、提交
+
+上传时先切块并计算块哈希，再查会话、本地缓存或全局索引。命中块复用已有对象；未命中块写进 xorb（连续新块聚合成的对象）并上传。随后提交索引，ref 或 LFS pointer 指向它。只有未命中块和新索引离开客户端。图 3 同时画出了命中和未命中路径。
+
+<ScrollableFigure
+  src="/blog-assets/xet-storage-tradeoffs/xet-upload-download.svg"
+  alt="Xet 上传时切块并把块哈希去重分成命中和未命中：命中块复用已有 xorb，未命中块写入新 xorb 并上传；两条路径汇合到索引，下载时按索引映射范围并重建文件"
+  width={800}
+  height={650}
+  caption="图 3：Xet 的上传与下载路径。上传去重后分成命中与未命中：命中块复用已有 xorb，未命中块写入新 xorb 并上传；两条路径在索引处汇合。下载按索引把请求范围映射到对象和块。"
+/>
+
+#### 切块：CDC 如何选择边界
+
+最直接的做法是固定分块：从文件开头起，每 64 KiB 切一刀。它简单，块大小固定，索引也好写。问题是插入或删除几个字节会让插入点后的边界全部错位，后续块都变成新内容，去重只能复用编辑点之前的部分。
+
+CDC 换一种切法：不再按绝对位置切，而是逐字节扫描文件，维护一个“最近一段内容的指纹”，指纹满足条件时就在当前位置切一刀。边界由内容决定，插入或删除只影响附近的一小段。
+
+<ScrollableFigure
+  src="/blog-assets/xet-storage-tradeoffs/xet-cdc-boundaries.svg"
+  alt="插入三个字节后，固定分块的下游块全部变化；CDC 主要影响插入点附近的块，下游块仍可复用。"
+  width={800}
+  height={330}
+  caption="图 4：同样插入 3 字节，固定分块会让插入点后的块边界全部错位，CDC 主要影响插入点附近的块。绿色表示可复用，橙色表示新内容；小刻度是切点。"
+/>
+
+CDC 对局部覆盖和插入最有利；纯追加时尾部可能多出少量唯一字节，旧前缀仍可复用。代价是块长不固定、索引和重建更复杂。块越小，复用越细，但块数、索引条目和请求数一起上升。
+
+CDC 用滚动哈希计算这个边界指纹。Xet 用 64 位 Gear 哈希：每块开始时 `h = 0`，之后每读一个字节 `b`，执行 `h = (h << 1) + TABLE[b]`；`b` 是当前字节的取值（0–255）。`TABLE` 是一张固定的 256 项 64 位常数表。`h` 是无符号 64 位整数，加法按 2 的 64 次方取模。左移让旧贡献每步乘 2，所以 64 步后最早字节的贡献被截断，`h` 只由最近 64 字节决定。
+
+<ScrollableFigure
+  src="/blog-assets/xet-storage-tradeoffs/xet-rolling-hash.svg"
+  alt="滚动哈希窗口每右移一格，最早字节的贡献最终被移出。当前窗口是 A 到 H，A 的权重是 128；再读 I 后窗口变成 B 到 I，A 的累计权重变成 256，在 8 位里归零。"
+  width={800}
+  height={430}
+  caption="图 5：用连续字节的占位名 A–I 和 8 字节窗口展示滚动哈希。当前窗口是 A–H，A 最早读入，权重是 128；再读 I 后窗口变成 B–I，A 被挤出，累计权重超过 8 位后归零。Xet 使用 64 字节窗口和 64 位哈希，原理相同。滚动哈希只用于选切点。"
+/>
+
+以 Xet 的公开参数为例：前 8 KiB 不切，到 128 KiB 强制切。8 KiB 之后，只要 `h` 的高 16 位全为 0 就切。若把高 16 位视为近似均匀，单字节命中概率约为 1/65536，未计上下限时的期望间隔约为 64 KiB。上下限把实际块长限制在 8–128 KiB，末块除外。
+
+Gear 哈希只负责选择边界，因此可以用较快的非密码学哈希。参数和伪代码见 [CDC 规范](https://huggingface.co/docs/xet/chunking)。
+
+CDC 也可以在格式层前移切点。Parquet 是列式格式，每个 data page 单独压缩。插入或删除一行会让后续行位置移动，压缩后的 page 从编辑点开始整体变化，字节级 CDC 能复用的字节随之减少。Parquet CDC 在 writer 侧、编码和压缩之前对列值流切分，让 page 边界由内容决定。Hugging Face 的 [Parquet CDC 博客](https://huggingface.co/blog/parquet-cdc)给出对照：10 万行 OpenOrca 表插入 1 千行后，上传从 89.8 MB 降到 6.00 MB；删除 4 千行后，从 78.2 MB 降到 7.57 MB。
+
+这是 writer 侧优化，Xet CDC 仍是存储层的字节切块。通用 CDC 不需要格式适配；只有小逻辑修改会让大量后续字节重排，且 writer 能控制 page 或 block 边界时，才值得把切点前移。
+
+#### 去重范围：会话、本地缓存与全局索引
+
+去重发生在切块之后、写入 xorb 之前：内容相同的块得到相同哈希，块哈希就是块的身份。三层去重的复用范围依次扩大：当前上传会话、同一机器跨会话、跨仓库跨用户。覆盖范围越大，可复用的块越多，查询和隔离成本也越高。表 1 比较这三层的状态与成本。
+
+<div className="dedup-table">
+
+| 层级     | 复用范围（由小到大） | 状态或索引            | 查询成本（定性）           | 隔离成本（定性）   |
+| -------- | -------------------- | --------------------- | -------------------------- | ------------------ |
+| 会话内   | 当前上传会话         | 客户端内存状态        | 低，几乎不查共享索引       | 低，不跨客户端     |
+| 本地缓存 | 同一机器跨会话       | 客户端本地缓存        | 中，需处理失效、淘汰和磁盘 | 中，要保护落盘数据 |
+| 全局索引 | 跨仓库、跨用户       | 共享索引 + 密钥化哈希 | 高，需访问共享索引         | 高，权限与租户边界 |
+
+</div>
+
+表 1：三层去重的复用范围与成本（定性）。全局层把本地状态问题变成共享索引和租户边界问题。
+
+全局层不会逐块查询。它只查询首块和哈希末 8 字节对 1024 取模为 0 的关键块，覆盖率约 0.1%；一次查询返回包含该块的索引分片（shard），客户端在分片内完成局部去重。规范建议约每 4 MB 查询一次，让查询次数与块数脱钩。
+
+直接用内容哈希做键会泄露“平台是否见过这段内容”。Xet 用密钥化的 BLAKE3 哈希和仓库权限限制查询与读取；文档把前者称为基于哈希的消息认证码（hash-based message authentication code，HMAC），[源码](https://github.com/huggingface/xet-core/blob/72635ea07e79076686c2d7efbc4928696fc4f223/xet_core_structures/src/merklehash/data_hash.rs#L230-L235)实际调用 `blake3::keyed_hash`。代价是密钥管理。
+
+#### 聚合：为什么不直接存块
+
+块级复用会产生大量块。逐块存对象会让元数据和请求数随块数增长。Xet 把连续新块聚合成 [xorb](https://huggingface.co/docs/xet/xorb)，[上限](https://github.com/huggingface/xet-core/blob/72635ea07e79076686c2d7efbc4928696fc4f223/xet_core_structures/src/xorb_object/constants.rs#L16-L17) 64 MiB，把对象条目数缩小约 1024 倍。xorb 不记录文件边界，文件到块的映射由索引负责。
+
+块保持较小以利复用，对象做大以降低管理成本；代价是小范围读取可能多读。
+
+#### 索引：重建与范围读取的代价
+
+索引把文件范围映射到块和 xorb；记录越细，重建和范围定位越精确，也越依赖客户端与服务端同步维护。Xet 的索引是 [shard](https://huggingface.co/docs/xet/shard)：每个文件的重建记录（reconstruction）按文件顺序列出一组 [term](https://huggingface.co/docs/xet/file-reconstruction)（xorb 哈希 + 块下标范围）。完整下载按 term 拼接；范围读取会读取覆盖该区间的全部 term，只对首、尾 term 做字节级截取。
+
+Hugging Face 的[迁移复盘](https://huggingface.co/blog/xet-on-the-hub)记录过一次读放大：修复前，存储层读取的数据量约为返回字节的 4 倍。补齐块长度元数据后，读取量恢复平衡，GET 延迟下降约 35%。
+
+### 下载：按索引取块并重建
+
+下载从命名空间和索引开始，把请求范围映射到 xorb 和块，再拼回文件字节。原生客户端在本地重建；旧客户端走 LFS bridge（LFS 兼容层），由服务端重建后按文件级 HTTP 返回。区别在于索引解析、对象读取和重建发生在客户端还是服务端。
+
+### 兼容、完整性与生命周期
+
+Xet 保留 Git LFS pointer，并通过 LFS bridge 让旧客户端读取（见[兼容性文档](https://huggingface.co/docs/hub/xet/legacy-git-lfs)），迁移可按仓库进行。索引、垃圾回收和兼容层主要由 Hub 承担。
+
+块和对象不可变，索引和版本引用决定文件能否重建。索引或引用丢失，文件就无法还原；Hub 托管时这项责任在平台侧，用户要确认版本保留和删除语义。
+
+块哈希只验证块身份，不能替代整文件校验。Hub 默认不逐次重算整文件 SHA-256，客户端可显式校验。2025 年的[公开 issue](https://github.com/huggingface/xet-core/issues/604)记录过 macOS 高并发下载后校验不一致，后续修复；问题不是远端对象丢失。
+
+## 实测与边界：上传复用与默认下载
+
+实验先看上传：64 MiB 与 1 GiB 各三个连续版本累计传输多少、耗时多少，节省又落在哪些版本。随后转向下载：客户端先下载 v1，仓库更新到 v2 后再下载 v2。上传用 LFS 做端到端基线，下载用 LFS bridge 做文件级 HTTP 基线。实验只比较 Xet 整体和 LFS；Hub 托管路径不暴露切块参数，不单独测量 CDC、块大小或 xorb 聚合的贡献。实验代码和 64 MiB 上传步骤见固定版本的[实验仓库](https://github.com/PokIsemaine/xet-storage-experiments/tree/9f2c2c63637b086ed95dad671f7f5e386bdbaa1d#reproduce)；1 GiB 上传和更新后下载的展示快照、run ID 与 SHA-256 校验值见[固定快照](https://github.com/PokIsemaine/blog/tree/576c7da98571ba9b2575f8737cbf50bbf63e93ce/content/blog/xet-storage-tradeoffs/data)。
+
+### 上传：64 MiB 与 1 GiB 三版复用
+
+上传实验复刻连续发布微调 checkpoint 的版本形状，并测两个规模。64 MiB 组有 3 个版本，后两版各覆盖 8 个 128 KiB 区域；1 GiB 组放大 16 倍，后两版各覆盖 8 个 2 MiB 区域。后两版各自按固定 seed 从等分候选区域中抽取 8 个不重叠区域，位置不一定连续；这模拟 checkpoint 中多处参数块被改动，而不是一段连续修改。两组都只修改 1.5625% 的内容。文件内容用固定 seed 生成的伪随机字节，首版上传量只比逻辑大小多约 0.1%，基本不可压缩。Xet 和 LFS 分别写入全新的私有仓库，LFS 强制关闭 Xet。
+
+<XetUploadTable kind="scale" lang="zh" />
+
+表 2：同一客户端、同一主机上的 64 MiB 与 1 GiB 三版上传汇总。数值为三版之和；绿色为 Xet 占优，橙色为 Xet 多传或更慢。少传为负表示 Xet 多传，耗时比小于 1 表示 Xet 更快。
+
+两个规模的三版累计都少传约 65%，但比例被首版全量上传摊薄；后两版单版都少传 97% 以上。规模放大 16 倍后，字节节省比例基本不变，Xet 合计耗时比 LFS 少的差值从 3.2 秒扩大到 294.8 秒。
+
+表 3 把两个规模分别拆到每个版本。
+
+<XetUploadTable kind="versions" lang="zh" />
+
+表 3：64 MiB 与 1 GiB 组的逐版本上传量（MiB）、耗时（s）与 Xet/LFS 比例。绿色为 Xet 占优，橙色为 Xet 多传或更慢。LFS 每版上传量等于逻辑大小，全局去重为 0。
+
+逐版本看，首版没有可复用块，Xet 的上传量和耗时都略高于 LFS；第二、三版单版都少传 97% 以上，耗时也低于 LFS。收益从第二版开始，两个规模保持同一形态。
+
+### 更新后下载：仍取回整份文件
+
+下载实验复用 1 GiB 上传组的版本形状：v1 和 v2 都是 1 GiB，v2 覆盖 8 个 2 MiB 区域，共修改 16 MiB，占文件的 1.5625%。Xet 与 LFS bridge 使用相同的一对 v1/v2。第一组在独立客户端环境直接下载 v2；第二组先完整下载 v1，再从同一个客户端目录下载 v2。两次 v2 下载的差别只来自此前是否下载过 v1。表 4 只统计 v2。
+
+<XetE2eTable lang="zh" />
+
+表 4：1 GiB 两版 fixture 的下载。“先下载 v1，再下载 v2”先完整下载并校验 v1，再下载 v2，表中只计 v2。Xet 的传输量是压缩后的 xorb 字节，LFS bridge 是 HTTP body 字节。
+
+直接下载 v2 时，Xet 传输 1,024.34 MiB；先下载 v1 后仍是 1,024.34 MiB，两次的中位传输量完全一致。v2 只改了 16 MiB，Xet 仍取回接近整份 1 GiB。LFS bridge 两次都是 1,024.00 MiB，它本来就不做块级复用。
+
+这里要区分“存储去重”和“下载复用”：去重保证相同块不在服务端重复存储；下载复用还要求客户端手里保留这些块的字节。v2 的重建记录仍引用 v1 已经用过的 xorb，但 `hf_xet` 1.8.0 的 Python 下载组[没有把下载后的块字节留在本地](https://github.com/huggingface/xet-core/blob/72635ea07e79076686c2d7efbc4928696fc4f223/xet_pkg/src/xet_session/file_download_group.rs#L153)。因此 v2 仍要重新请求这些 xorb。服务端存储去重仍然有效，减少的是对象数量，不是这次客户端的传输量。
+
+## 结论
+
+在这组实验里，Xet 的收益出现在跨版本上传：64 MiB 和 1 GiB 三版都少传约 65%。实验只记录客户端本地/会话去重合计，不区分会话内和本地缓存；全局去重为 0。首版要付切块、索引和提交开销，后两版才体现收益。
+
+下载端没有保留已下载块；1 GiB 文件下载旧版后再下载更新版，仍传输 1,024.34 MiB。
