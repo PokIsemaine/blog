@@ -41,6 +41,8 @@ test("PR issue link status distinguishes an unavailable description", () => {
 
 test("PR issue link suggestion points at its review rule", () => {
   assert.ok(
-    issueLinkSuggestion().startsWith("review-rules/pr-issue-link.md："),
+    issueLinkSuggestion().startsWith(
+      "review-rules/06-other/pr-issue-link.md：",
+    ),
   );
 });

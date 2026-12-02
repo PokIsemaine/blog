@@ -1,4 +1,4 @@
-export const issueLinkRule = "review-rules/pr-issue-link.md";
+export const issueLinkRule = "review-rules/06-other/pr-issue-link.md";
 
 export type IssueLinkStatus = "present" | "missing" | "unknown";
 
