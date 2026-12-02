@@ -249,7 +249,7 @@ The webpack build is explicit. On the tested Windows export, Next's client-route
 - `src/components/interactive/`: browser demos and reusable models.
 - `scripts/`: content/export validation, tests, AI review.
 - `.github/workflows/`: deterministic CI, advisory review, Pages deployment.
-- `.agents/skills/`: repository-scoped Codex workflows, including blog drafting and its discussion, flow, and body templates, argument/practice flow branches, interactive experiment figures, reproducible experiment delivery, and knowledge-gap issue capture.
+- `.agents/skills/`: repository-scoped Codex workflows, including blog drafting and its discussion, flow, and body templates, argument/practice flow branches, interactive experiment figures, reproducible experiment delivery, knowledge-gap issue capture, and a bridge to the private shared-skill repository.
 
 See `VERIFICATION.md` for the checks performed and external setup still outstanding.
 
@@ -272,6 +272,18 @@ The summary must be self-contained. For `argument`, state the problem and gap, t
 ## Knowledge-gap issues
 
 The project skill `.agents/skills/knowledge-gap-issue/SKILL.md` turns a durable "I don't understand X" moment into a GitHub issue for later writing. It first distinguishes a concept that belongs in the current article from one that needs a standalone systematic introduction, then checks existing issues and articles for duplicates. Only the standalone case becomes an issue. Invoke it as `$knowledge-gap-issue` or let Codex discover it from the repository.
+
+## Shared skills
+
+Cross-project reusable skills live in the private [`PokIsemaine/myskills`](https://github.com/PokIsemaine/myskills) repository. This public repository keeps only its own authoring workflows and uses `.agents/skills/myskills/SKILL.md` to route research, retrieval, editing, review, and figure work to a local checkout.
+
+Install selected shared skills as symlinks in the local Codex skills directory:
+
+```sh
+scripts/install-myskills-skills.sh research multi-search no-ai-slop
+```
+
+The script resolves the checkout from `$MYSKILLS_HOME`, `../myskills`, or `~/myskills`, verifies its `origin`, and links the requested folders into `${CODEX_HOME:-$HOME/.codex}/skills`. It never copies private skill content into this repository. Use `--dry-run` to preview and `--check` to verify an existing installation. A name owned by a different skill is left untouched unless `--force` is passed.
 
 ## Search
 

@@ -24,3 +24,7 @@ Do not create bilingual drafts in one pass. Do not translate before the Chinese 
 When the user asks to ablate, compress, or compare the expression of an existing draft without changing its facts, argument, or practice spine, follow `.agents/skills/content-expression-ablation/SKILL.md`. This is separate from experimental ablation in `review-rules/ablation.md`.
 
 For a controlled content-expression experiment, read `.agents/skills/content-expression-ablation/references/experiment-workflow.md` before defining conditions, running comparisons, or making empirical claims about readability.
+
+## Shared skills
+
+Cross-project reusable skills live in the private `PokIsemaine/myskills` repository. Read `.agents/skills/myskills/SKILL.md` when a task needs research, multi-source retrieval, line editing, review, or figure work beyond the blog-specific workflow. Import selected skills into the local agent environment with `scripts/install-myskills-skills.sh`; do not copy private skill content into this public repository.
