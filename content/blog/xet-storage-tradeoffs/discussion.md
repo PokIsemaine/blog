@@ -120,6 +120,16 @@
 - 是否进入 flow：否。
 - 替代了哪条旧判断：不把流式接口当成客户端块复用的替代路径。
 
+### 2026-12-02（处理 AI review）
+
+- 问题或触发点：review 指出标题把三版累计节省写成单版收益，修改区域分布不明确，正文重复表格数字，下载原因句过长，以及不能把本地/会话去重写成未拆分的实测结论。
+- 讨论与假设：标题明确写成“三版上传累计”；补上修改区域由固定 seed 抽取且不一定连续；正文只保留趋势；把下载复用与存储去重拆开；去重结论写清只记录客户端本地/会话去重合计。
+- 证据或来源：`xet-upload-summary.json`、`xet-upload-gb-summary.json`、`xet-cross-download-summary.json`、`data/SHA256SUMS`、`data/source.json`，以及 `xet-storage-experiments/src/xet_experiments/upload.py` 的区域抽样逻辑。
+- 暂定结论：按证据修改标题、workload、表格表达、下载因果和去重措辞；不增加复现等级。
+- 第二轮 review：收窄两个规模点上的耗时外推，补充 reconstruction 的中文说明，并让表 3 的 caption 独立可读；复现等级仍按用户要求不写。
+- 是否进入 flow：是。
+- 替代了哪条旧判断：标题不再暗示单版小改就能少传 65%。
+
 ## 资料与证据
 
 | 资料或数据               | 它支持或反驳什么                                   | 适用范围与可信度                    | 链接或本地位置                                                    |
