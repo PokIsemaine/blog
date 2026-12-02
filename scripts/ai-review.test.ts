@@ -9,10 +9,22 @@ import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 const runner = resolve("scripts/ai-review.ts");
 const tsx = pathToFileURL(require.resolve("tsx")).href;
+const reportTemplate = await readFile(
+  "example/review-result-template.md",
+  "utf8",
+);
+async function installReportTemplate(dir: string) {
+  await mkdir(join(dir, "example"), { recursive: true });
+  await writeFile(
+    join(dir, "example/review-result-template.md"),
+    reportTemplate,
+  );
+}
 for (const apiKey of ["fake-test-key", ""]) {
   test(`AI review skips rules/config/docs-only changes without external requests (${apiKey ? "with" : "without"} API key)`, async () => {
     const dir = await mkdtemp(join(tmpdir(), "writing-review-skip-"));
     try {
+      await installReportTemplate(dir);
       const git = (...args: string[]) =>
         execFileSync("git", args, { cwd: dir, encoding: "utf8" }).trim();
       git("init", "--quiet");
@@ -62,6 +74,7 @@ globalThis.fetch = async (url) => {
             BASE_SHA: base,
             HEAD_SHA: head,
             GITHUB_STEP_SUMMARY: join(dir, "summary.md"),
+            GITHUB_OUTPUT: join(dir, "outputs"),
           },
           encoding: "utf8",
           timeout: 30000,
@@ -69,6 +82,14 @@ globalThis.fetch = async (url) => {
       );
       assert.equal(result.status, 0, result.stderr);
       assert.equal(await readFile(join(dir, "requests.log"), "utf8"), "");
+      assert.match(
+        await readFile(join(dir, "outputs"), "utf8"),
+        /review_required=false/,
+      );
+      assert.match(
+        await readFile(join(dir, "outputs"), "utf8"),
+        /status=skipped/,
+      );
       assert.match(
         await readFile(join(dir, "summary.md"), "utf8"),
         /No changed articles or directly dependent articles to review\./,
@@ -81,6 +102,7 @@ globalThis.fetch = async (url) => {
 test("AI review uses scoped context, retries transient errors, redacts keys and updates its own comment", async () => {
   const dir = await mkdtemp(join(tmpdir(), "writing-review-"));
   try {
+    await installReportTemplate(dir);
     const git = (...args: string[]) =>
       execFileSync("git", args, { cwd: dir, encoding: "utf8" }).trim();
     git("init", "--quiet");
@@ -122,27 +144,28 @@ test("AI review uses scoped context, retries transient errors, redacts keys and 
       }),
     );
     await writeFile(join(dir, ".github/review-skills/test.md"), "CUSTOM_SKILL");
-    await mkdir(join(dir, "review-rules"));
+    await mkdir(join(dir, "review-rules/01-article"), { recursive: true });
+    await mkdir(join(dir, "review-rules/05-presentation/figures"), {
+      recursive: true,
+    });
+    await writeFile(join(dir, "review-rules/README.md"), "INDEX_NOT_GUIDANCE");
     await writeFile(
-      join(dir, "review-rules/correctness.md"),
+      join(dir, "review-rules/01-article/correctness.md"),
       "RULE_SENTINEL: Check evidence.",
+    );
+    await writeFile(
+      join(dir, "review-rules/05-presentation/figures/quality.md"),
+      "FIGURE_RULE_SENTINEL: Check figure readability.",
     );
     const mock = join(dir, "mock.mjs");
     await writeFile(
       mock,
       `import {appendFileSync,writeFileSync} from 'node:fs';
 let calls=0;
-const article='content/blog/post/en.mdx';
-const finding=(overrides={})=>({severity:'blocking',rule:'review-rules/correctness.md',file:article,line:1,endLine:1,action:'rewrite',scope:'section',issue:'Leak '+process.env.AI_API_KEY+' and clarify the claim.',fix:'Clarify the claim.',...overrides});
-const valid=(advisory=false)=>advisory
- ? {结论:'ac',文章主线:'The article makes one bounded claim.',问题:[finding({severity:'advisory',issue:'Optional wording change.',fix:'Tighten the sentence.'})]}
- : {结论:'reject',文章主线:'The article makes one bounded claim.',问题:[finding()]};
-const invalid=()=>{
- if(process.env.INVALID_RESPONSE)return {结论:'approve',文章主线:'bad',问题:'invalid'};
- if(process.env.INVALID_RULE==='missing')return {结论:'reject',文章主线:'x',问题:[finding({rule:'review-rules/missing.md'})]};
- if(process.env.INVALID_RULE==='line')return {结论:'reject',文章主线:'x',问题:[finding({line:99,endLine:99})]};
- return valid();
-};
+const valid=()=>['# Review 结果','Review-Status: '+(process.env.REJECT_RESPONSE?'reject':'accept'),'','## 文章核心','The article makes one bounded claim.','','## Flow 检查','章节、段落和句间衔接已核对。','','## 严格禁止项',process.env.REJECT_RESPONSE?'- 【严格禁止】缺少核心证据。':'无。','','## 建议','- 【建议】Leak '+process.env.AI_API_KEY+' and clarify the claim. 修改：Clarify the claim.','','## 待核验与限制','无。'].join('\\n');
+const invalid=()=> process.env.INVALID_STATUS==='duplicate'
+ ? 'Review-Status: accept\\nReview-Status: reject'
+ : process.env.INVALID_STATUS==='unknown' ? 'Review-Status: approved' : 'Review was not completed.';
 globalThis.fetch=async (url,init)=>{
  if(url.includes('/chat/completions')){
   if(process.env.GITHUB_FAILURE==='model')return new Response('secret model body',{status:401});
@@ -151,9 +174,9 @@ globalThis.fetch=async (url,init)=>{
   if(calls===1)return new Response('',{status:429,headers:{'retry-after':'0.001'}});
   if(process.env.AI_PROVIDER==='deepseek' && url!=='https://api.deepseek.com/chat/completions')throw Error('Wrong DeepSeek endpoint');
   writeFileSync('context.json',init.body);
-  if(process.env.INVALID_RESPONSE || process.env.INVALID_RULE==='missing' || process.env.INVALID_RULE==='line')return Response.json({choices:[{message:{content:JSON.stringify(invalid())}}]});
-  if(process.env.RETRY_ONCE && calls===2)return Response.json({choices:[{message:{content:JSON.stringify({结论:'approve'})}}]});
-  return Response.json({choices:[{message:{content:JSON.stringify(valid(Boolean(process.env.ADVISORY_RESPONSE)))}}]});
+  if(process.env.INVALID_RESPONSE || process.env.INVALID_STATUS)return Response.json({choices:[{message:{content:invalid()}}]});
+  if(process.env.RETRY_ONCE && calls===2)return Response.json({choices:[{message:{content:'Review was not completed.'}}]});
+  return Response.json({choices:[{message:{content:valid()}}]});
  }
  if(process.env.GITHUB_FAILURE==='network')throw Error(process.env.GITHUB_TOKEN+' '+process.env.AI_API_KEY+' private article');
  if(process.env.GITHUB_FAILURE==='query')return new Response('github secret response body',{status:503,headers:{'x-github-request-id':'query-request-123','retry-after':'0.001'}});
@@ -180,6 +203,7 @@ globalThis.fetch=async (url,init)=>{
       HEAD_SHA: head,
       GITHUB_ACTIONS: "",
       GITHUB_STEP_SUMMARY: join(dir, "summary.md"),
+      GITHUB_OUTPUT: join(dir, "outputs"),
     };
     let result = spawnSync(
       process.execPath,
@@ -187,22 +211,61 @@ globalThis.fetch=async (url,init)=>{
       { cwd: dir, env, encoding: "utf8" },
     );
     assert.equal(result.status, 0, result.stderr);
+    assert.match(
+      await readFile(join(dir, "outputs"), "utf8"),
+      /review_required=true/,
+    );
+    assert.match(await readFile(join(dir, "outputs"), "utf8"), /status=accept/);
     const context = await readFile(join(dir, "context.json"), "utf8");
     assert.ok(context.includes("local interactive model"));
     assert.ok(context.includes("翻译"));
     assert.ok(context.includes("CUSTOM_PROMPT"));
     assert.ok(context.includes("CUSTOM_SKILL"));
     assert.ok(context.includes("RULE_SENTINEL"));
+    assert.ok(context.includes("FIGURE_RULE_SENTINEL"));
+    assert.ok(!context.includes("INDEX_NOT_GUIDANCE"));
+    assert.ok(
+      context.indexOf("REVIEW RULE review-rules/01-article/correctness.md") <
+        context.indexOf(
+          "REVIEW RULE review-rules/05-presentation/figures/quality.md",
+        ),
+    );
     assert.ok(context.includes("previous conclusion"));
     assert.ok(!context.includes("UNRELATED_SENTINEL"));
     const posted = await readFile(join(dir, "posted.json"), "utf8");
     assert.ok(posted.includes("[REDACTED]"));
     assert.ok(!posted.includes("fake-test-key"));
     const comment = JSON.parse(posted).body;
-    const review = JSON.parse(comment.split("```json\n")[1].split("\n```")[0]);
-    assert.equal(review.结论, "ac");
-    assert.equal(review.问题.length, 1);
-    assert.equal(review.问题[0].severity, "advisory");
+    assert.match(comment, /^Review-Status: accept$/m);
+    assert.match(comment, /## 文章核心/);
+    assert.match(comment, /## 严格禁止项/);
+    assert.doesNotMatch(comment, /```json/);
+    assert.equal(JSON.parse(context).response_format, undefined);
+    for (const scenario of [
+      { REJECT_RESPONSE: "1", expected: "reject" },
+      { AI_API_KEY: "", expected: "incomplete" },
+    ]) {
+      const { expected, ...overrides } = scenario;
+      const response = spawnSync(
+        process.execPath,
+        ["--import", tsx, "--import", pathToFileURL(mock).href, runner],
+        { cwd: dir, env: { ...env, ...overrides }, encoding: "utf8" },
+      );
+      assert.equal(response.status, 0, response.stderr);
+      const report = await readFile(join(dir, "ai-review.md"), "utf8");
+      assert.match(report, new RegExp(`^Review-Status: ${expected}$`, "m"));
+      const check = spawnSync(
+        process.execPath,
+        [
+          "--import",
+          tsx,
+          resolve("scripts/check-ai-review.ts"),
+          join(dir, "ai-review.md"),
+        ],
+        { encoding: "utf8" },
+      );
+      assert.equal(check.status, 1);
+    }
     await rm(join(dir, "context.json"), { force: true });
     result = spawnSync(
       process.execPath,
@@ -222,9 +285,9 @@ globalThis.fetch=async (url,init)=>{
     const issueComment = JSON.parse(
       await readFile(join(dir, "posted.json"), "utf8"),
     ).body;
-    assert.ok(issueComment.includes("review-rules/pr-issue-link.md"));
-    assert.ok(issueComment.includes('"结论": "reject"'));
-    assert.ok(issueComment.includes('"问题"'));
+    assert.ok(issueComment.includes("review-rules/06-other/pr-issue-link.md"));
+    assert.match(issueComment, /^Review-Status: reject$/m);
+    assert.ok(issueComment.includes("## 严格禁止项"));
     result = spawnSync(
       process.execPath,
       ["--import", tsx, "--import", pathToFileURL(mock).href, runner],
@@ -249,8 +312,8 @@ globalThis.fetch=async (url,init)=>{
     const advisoryComment = JSON.parse(
       await readFile(join(dir, "posted.json"), "utf8"),
     ).body;
-    assert.ok(advisoryComment.includes('"结论": "ac"'));
-    assert.ok(advisoryComment.includes('"severity": "advisory"'));
+    assert.match(advisoryComment, /^Review-Status: accept$/m);
+    assert.ok(advisoryComment.includes("【建议】"));
     result = spawnSync(
       process.execPath,
       ["--import", tsx, "--import", pathToFileURL(mock).href, runner],
@@ -275,7 +338,7 @@ globalThis.fetch=async (url,init)=>{
     assert.equal(result.status, 1);
     assert.ok(
       (await readFile(join(dir, "ai-review.md"), "utf8")).includes(
-        "invalid after one schema-repair retry",
+        "invalid after one status-repair retry",
       ),
     );
     assert.match(result.stderr, /category=invalid_model_output/);
@@ -291,16 +354,20 @@ globalThis.fetch=async (url,init)=>{
       (await readFile(join(dir, "model-calls.log"), "utf8")).trim(),
       "1\n2\n3",
     );
-    for (const invalid of ["missing", "line"]) {
+    for (const invalid of ["duplicate", "unknown"]) {
       result = spawnSync(
         process.execPath,
         ["--import", tsx, "--import", pathToFileURL(mock).href, runner],
-        { cwd: dir, env: { ...env, INVALID_RULE: invalid }, encoding: "utf8" },
+        {
+          cwd: dir,
+          env: { ...env, INVALID_STATUS: invalid, GITHUB_ACTIONS: "true" },
+          encoding: "utf8",
+        },
       );
       assert.equal(
         result.status,
         1,
-        "Reject unknown rules and out-of-range findings",
+        "Do not accept ambiguous or unsupported status declarations",
       );
     }
     await writeFile(
@@ -370,7 +437,7 @@ globalThis.fetch=async (url,init)=>{
       );
       const summary = await readFile(join(dir, "summary.md"), "utf8");
       if (failure !== "model") {
-        assert.match(summary, /Advisory AI review/);
+        assert.match(summary, /# Review 结果/);
         assert.match(summary, /comment publication failed/);
         assert.doesNotMatch(summary, /AI review unavailable/);
         assert.match(
@@ -404,8 +471,10 @@ globalThis.fetch=async (url,init)=>{
     const lengthComment = JSON.parse(
       await readFile(join(dir, "posted.json"), "utf8"),
     ).body;
-    assert.ok(lengthComment.includes("review-rules/article-length.md"));
-    assert.ok(lengthComment.includes('"结论": "reject"'));
+    assert.ok(
+      lengthComment.includes("review-rules/06-other/article-length.md"),
+    );
+    assert.match(lengthComment, /^Review-Status: reject$/m);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

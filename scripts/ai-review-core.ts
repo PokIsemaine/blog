@@ -1,4 +1,3 @@
-import { z } from "zod";
 import {
   countTldrUnits,
   extractTldrBlocks,
@@ -7,10 +6,10 @@ import {
 import { frontmatter } from "../src/lib/frontmatter";
 
 export const PR_DESCRIPTION_FILE = "PR_DESCRIPTION";
-export const ARTICLE_LENGTH_RULE = "review-rules/article-length.md";
+export const ARTICLE_LENGTH_RULE = "review-rules/06-other/article-length.md";
 export const ARTICLE_MAX_REVIEW_CHARACTERS = 18000;
 export const SCRIPT_ONLY_RULE_IDS = new Set([
-  "review-rules/pr-issue-link.md",
+  "review-rules/06-other/pr-issue-link.md",
   ARTICLE_LENGTH_RULE,
 ]);
 
@@ -21,53 +20,17 @@ export function isSafeReviewPath(path: string) {
   return reviewPathPattern.test(path) && !path.split("/").includes("..");
 }
 
-const reviewFileSchema = z
-  .string()
-  .max(500)
-  .refine(
-    (value) => value === PR_DESCRIPTION_FILE || isSafeReviewPath(value),
-    "Invalid review file",
-  );
-
-export const reviewIssueSchema = z
-  .strictObject({
-    severity: z.enum(["blocking", "advisory"]),
-    rule: z.string().trim().min(1).max(200),
-    file: reviewFileSchema,
-    line: z.number().int().positive(),
-    endLine: z.number().int().positive().optional(),
-    action: z.enum(["add", "remove", "rewrite"]),
-    scope: z.enum(["article", "section"]),
-    issue: z.string().trim().min(1).max(2000),
-    fix: z.string().trim().min(1).max(2000),
-  })
-  .refine(
-    (value) => value.endLine === undefined || value.endLine >= value.line,
-    {
-      message: "endLine must not precede line",
-      path: ["endLine"],
-    },
-  );
-
-export const reviewResponseSchema = z
-  .strictObject({
-    结论: z.enum(["ac", "reject"]),
-    文章主线: z.string().trim().min(1).max(600),
-    问题: z.array(reviewIssueSchema).max(50),
-  })
-  .refine(
-    (value) =>
-      (value.结论 === "reject") ===
-      value.问题.some((issue) => issue.severity === "blocking"),
-    {
-      message:
-        "Conclusion must be reject exactly when at least one blocking issue exists",
-      path: ["结论"],
-    },
-  );
-
-export type ReviewIssue = z.infer<typeof reviewIssueSchema>;
-export type ReviewResponse = z.infer<typeof reviewResponseSchema>;
+export interface ReviewIssue {
+  severity: "blocking";
+  rule: string;
+  file: string;
+  line: number;
+  endLine?: number;
+  action: "add" | "remove" | "rewrite";
+  scope: "article" | "section";
+  issue: string;
+  fix: string;
+}
 
 export interface TldrFact {
   startLine: number;
@@ -86,6 +49,7 @@ export interface ReviewFileFacts {
   tldr: TldrFact[];
   tldrMalformed: boolean;
   hasImages: boolean;
+  hasInteractiveFigures: boolean;
   hasTables: boolean;
   hasFormulas: boolean;
   hasCode: boolean;
@@ -95,30 +59,6 @@ export interface ReviewFileFacts {
   articleType: "argument" | "practice";
   hasControlledComparison: boolean;
   hasAttributionClaim: boolean;
-}
-
-export interface ReviewContext {
-  ruleIds: string[];
-  files: Map<string, ReviewFileFacts>;
-  contentComplete: boolean;
-}
-
-export interface ReviewMerge {
-  file: string;
-  line: number;
-  endLine: number;
-  kept: string;
-  dropped: string[];
-  reason: string;
-}
-
-export interface NormalizedReview {
-  conclusion: ReviewResponse["结论"];
-  mainLine: string;
-  issues: ReviewIssue[];
-  merges: ReviewMerge[];
-  filtered: string[];
-  adjusted: string[];
 }
 
 export interface ReviewFactsEntry {
@@ -140,12 +80,6 @@ export interface ArticleReviewCoverage {
   lineCount: number;
   included: boolean;
   suppliedEndLine: number;
-}
-
-export class ReviewContractFailure extends Error {
-  constructor(readonly problems: string[]) {
-    super("review contract");
-  }
 }
 
 export function articleCoverageIssues(
@@ -190,26 +124,6 @@ export function articleCoverageIssues(
     });
   }
   return issues;
-}
-
-export function deterministicReview(issues: ReviewIssue[]): NormalizedReview {
-  return {
-    conclusion: issues.some((issue) => issue.severity === "blocking")
-      ? "reject"
-      : "ac",
-    mainLine: "文章没有完整进入评审上下文，因此本次不能给出通过结论。",
-    issues: [...issues].sort(
-      (left, right) =>
-        Number(right.severity === "blocking") -
-          Number(left.severity === "blocking") ||
-        left.file.localeCompare(right.file) ||
-        left.line - right.line ||
-        left.rule.localeCompare(right.rule),
-    ),
-    merges: [],
-    filtered: [],
-    adjusted: [],
-  };
 }
 
 const prose = (source: string) =>
@@ -257,7 +171,7 @@ function extractTldrFacts(source: string) {
 }
 
 function hasMarkdownTable(source: string) {
-  if (/<table\b/i.test(source)) return true;
+  if (/<(?:table|XetE2eTable|XetUploadTable)\b/i.test(source)) return true;
   const lines = source.split("\n");
   return lines.some((line, index) => {
     const next = lines[index + 1] ?? "";
@@ -279,6 +193,15 @@ export function inspectReviewFile(
     Math.max(1, suppliedEndLine ?? lineCount),
   );
   const visible = prose(source);
+  const hasInteractiveFigures = [
+    ...visible.matchAll(
+      /import\s+([^;"']+?)\s+from\s+["']@\/components\/interactive\/[a-zA-Z0-9_/-]+["']/g,
+    ),
+  ].some(([, clause]) =>
+    [...clause.matchAll(/\b[A-Z][a-zA-Z0-9_]*\b/g)].some(([name]) =>
+      new RegExp(`<${name}(?:\\s|/?>)`).test(visible),
+    ),
+  );
   const experimentScope = visible.replace(
     /(?:消融|ablation)\s*(?:实验|experiment)?/gi,
     " ",
@@ -320,7 +243,11 @@ export function inspectReviewFile(
     ...extractTldrFacts(source),
     hasImages:
       /!\[[^\]]*\]\([^)]*\)/.test(visible) ||
-      /<(?:ArticleImage|img|svg|figure)\b/i.test(visible),
+      /<(?:ArticleImage|ScrollableFigure|AnimatedImage|img|svg|figure)\b/i.test(
+        visible,
+      ) ||
+      hasInteractiveFigures,
+    hasInteractiveFigures,
     hasTables: hasMarkdownTable(visible),
     hasFormulas:
       /\\\(|\\\[|\\begin\{(?:equation|align|aligned)|<math\b|\$\$/.test(
@@ -341,20 +268,26 @@ export function inspectReviewFile(
 }
 
 const PRACTICE_EVALUATION_RULES = new Set([
-  "review-rules/experiment-description.md",
-  "review-rules/reproducible-experiment.md",
+  "review-rules/02-section-flow/experiment-description.md",
+  "review-rules/06-other/reproducible-experiment.md",
 ]);
 
 const PRACTICE_CONTROLLED_RULES = new Set([
-  "review-rules/ablation.md",
-  "review-rules/reproducible-ablation.md",
-  "review-rules/experiment-order.md",
+  "review-rules/06-other/ablation.md",
+  "review-rules/06-other/reproducible-ablation.md",
+  "review-rules/02-section-flow/experiment-order.md",
 ]);
 
 export function ruleApplicability(ruleId: string, facts: ReviewFileFacts) {
   if (SCRIPT_ONLY_RULE_IDS.has(ruleId)) return false;
   if (!facts.file.endsWith(".mdx")) return false;
-  if (ruleId === "review-rules/practice-report.md")
+  if (ruleId === "review-rules/05-presentation/figures/interactive-figure.md")
+    return facts.hasInteractiveFigures;
+  if (ruleId.startsWith("review-rules/05-presentation/figures/"))
+    return facts.hasImages;
+  if (ruleId.startsWith("review-rules/05-presentation/tables/"))
+    return facts.hasTables;
+  if (ruleId === "review-rules/01-article/practice-report.md")
     return facts.articleType === "practice";
   if (facts.articleType === "practice" && PRACTICE_EVALUATION_RULES.has(ruleId))
     return facts.hasExperimentSignals || facts.hasDataClaims;
@@ -364,15 +297,11 @@ export function ruleApplicability(ruleId: string, facts: ReviewFileFacts) {
       facts.hasDataClaims
     );
   switch (ruleId) {
-    case "review-rules/image.md":
-      return facts.hasImages;
-    case "review-rules/table.md":
-      return facts.hasTables;
-    case "review-rules/experiment-description.md":
+    case "review-rules/02-section-flow/experiment-description.md":
       return facts.hasExperimentSignals && !facts.declaresNoExperiment;
-    case "review-rules/ablation.md":
-    case "review-rules/reproducible-ablation.md":
-    case "review-rules/experiment-order.md":
+    case "review-rules/06-other/ablation.md":
+    case "review-rules/06-other/reproducible-ablation.md":
+    case "review-rules/02-section-flow/experiment-order.md":
       return (
         facts.hasExperimentSignals &&
         facts.hasDataClaims &&
@@ -414,6 +343,7 @@ export function reviewFactsForPrompt(
         blocks: facts.tldr,
       },
       hasImages: facts.hasImages,
+      hasInteractiveFigures: facts.hasInteractiveFigures,
       hasTables: facts.hasTables,
       hasFormulas: facts.hasFormulas,
       hasCode: facts.hasCode,
@@ -431,306 +361,4 @@ export function reviewFactsForPrompt(
       ),
     })),
   };
-}
-
-function issueRange(issue: ReviewIssue) {
-  return {
-    start: issue.line,
-    end: issue.endLine ?? issue.line,
-  };
-}
-
-function rangesOverlap(
-  left: { start: number; end: number },
-  right: { start: number; end: number },
-) {
-  return left.start <= right.end && right.start <= left.end;
-}
-
-function claimsTldrOverLimit(issue: ReviewIssue) {
-  const text = `${issue.issue} ${issue.fix}`;
-  return (
-    /(TLDR|摘要)[^。\n]{0,60}(?:超过|超出|超限)[^。\n]{0,40}(?:120|语义单位|上限)/i.test(
-      text,
-    ) ||
-    /(?:120|语义单位|上限)[^。\n]{0,40}(?:超过|超出|超限|过长|太长)/i.test(text)
-  );
-}
-
-function tldrLengthClaimIsFalse(issue: ReviewIssue, facts: ReviewFileFacts) {
-  if (issue.rule !== "review-rules/summary.md" || !claimsTldrOverLimit(issue))
-    return false;
-  const range = issueRange(issue);
-  const block =
-    facts.tldr.find((candidate) =>
-      rangesOverlap(range, {
-        start: candidate.startLine,
-        end: candidate.endLine,
-      }),
-    ) ?? (facts.tldr.length === 1 ? facts.tldr[0] : undefined);
-  return block !== undefined && block.units <= block.maximum;
-}
-
-const globalClaimPattern =
-  /(全文|通篇|整篇|全篇|全文中|the\s+(?:entire|whole)\s+(?:article|document)|across\s+the\s+(?:entire|whole)\s+article)/gi;
-
-function sanitizeScope(
-  issue: ReviewIssue,
-  restricted: boolean,
-): { issue: ReviewIssue; adjusted: boolean } {
-  if (!restricted) return { issue, adjusted: false };
-  const scope = "section";
-  const issueText = issue.issue.replace(globalClaimPattern, "已提供的正文片段");
-  const fix = issue.fix.replace(globalClaimPattern, "已提供的正文片段");
-  return {
-    issue: {
-      ...issue,
-      scope,
-      issue: issueText,
-      fix,
-    },
-    adjusted:
-      issue.scope !== scope || issueText !== issue.issue || fix !== issue.fix,
-  };
-}
-
-const rulePriority: Record<string, number> = {
-  "review-rules/original-contribution.md": 95,
-  "review-rules/title-slug-alignment.md": 92,
-  "review-rules/evidence.md": 90,
-  "review-rules/workload-specificity.md": 88,
-  "review-rules/single-conclusion.md": 85,
-  "review-rules/summary.md": 80,
-  "review-rules/problem-section.md": 76,
-  "review-rules/opening.md": 75,
-  "review-rules/high-level-idea.md": 72,
-  "review-rules/paragraph-intent.md": 68,
-  "review-rules/experiment-description.md": 66,
-  "review-rules/terminology.md": 64,
-  "review-rules/experiment-order.md": 62,
-  "review-rules/ablation.md": 60,
-  "review-rules/reproducible-ablation.md": 58,
-  "review-rules/notation.md": 54,
-  "review-rules/table.md": 50,
-  "review-rules/image.md": 46,
-  "review-rules/academic-expression.md": 42,
-  "review-rules/direct-writing.md": 38,
-};
-
-function issuePriority(issue: ReviewIssue) {
-  return (
-    (issue.severity === "blocking" ? 1000 : 0) +
-    (rulePriority[issue.rule] ?? 0) +
-    (issue.action === "remove" ? 1 : 0)
-  );
-}
-
-function issueLabel(issue: ReviewIssue) {
-  return `${issue.rule} / ${issue.action} / ${issue.issue}`;
-}
-
-function resolveConflicts(issues: ReviewIssue[]) {
-  const keep = new Set<number>();
-  const merges: ReviewMerge[] = [];
-  const files = new Set(issues.map((issue) => issue.file));
-  for (const file of files) {
-    const indices = issues
-      .map((issue, index) => ({ issue, index }))
-      .filter(({ issue }) => issue.file === file)
-      .sort(
-        (left, right) =>
-          left.issue.line - right.issue.line ||
-          (left.issue.endLine ?? left.issue.line) -
-            (right.issue.endLine ?? right.issue.line),
-      );
-    const groups: (typeof indices)[] = [];
-    for (const candidate of indices) {
-      const last = groups.at(-1);
-      const lastEnd = last
-        ? Math.max(...last.map(({ issue }) => issue.endLine ?? issue.line))
-        : -1;
-      if (last && candidate.issue.line <= lastEnd) last.push(candidate);
-      else groups.push([candidate]);
-    }
-    for (const group of groups) {
-      const actions = new Set(group.map(({ issue }) => issue.action));
-      if (!actions.has("add") || !actions.has("remove")) {
-        for (const { index } of group) keep.add(index);
-        continue;
-      }
-      const ranked = [...group].sort(
-        (left, right) =>
-          issuePriority(right.issue) - issuePriority(left.issue) ||
-          (left.issue.endLine ?? left.issue.line) -
-            (right.issue.endLine ?? right.issue.line) ||
-          left.issue.rule.localeCompare(right.issue.rule) ||
-          left.issue.issue.localeCompare(right.issue.issue),
-      );
-      const [winner, ...dropped] = ranked;
-      keep.add(winner.index);
-      merges.push({
-        file,
-        line: Math.min(...group.map(({ issue }) => issue.line)),
-        endLine: Math.max(
-          ...group.map(({ issue }) => issue.endLine ?? issue.line),
-        ),
-        kept: issueLabel(winner.issue),
-        dropped: dropped.map(({ issue }) => issueLabel(issue)),
-        reason:
-          "同一声明范围同时出现 add 与 remove；按严重级别、规则对文章主线的优先级，并在同分时优先删减，保留一条可执行的修改方向。",
-      });
-    }
-  }
-  return {
-    issues: issues.filter((_, index) => keep.has(index)),
-    merges,
-  };
-}
-
-export function normalizeReview(
-  review: ReviewResponse,
-  context: ReviewContext,
-): NormalizedReview {
-  const problems: string[] = [];
-  const filtered: string[] = [];
-  const adjusted: string[] = [];
-  const accepted: ReviewIssue[] = [];
-  for (const [index, issue] of review.问题.entries()) {
-    const position = index + 1;
-    if (!context.ruleIds.includes(issue.rule)) {
-      problems.push(`问题 ${position}: 使用了未提供的规则路径`);
-      continue;
-    }
-    const facts = context.files.get(issue.file);
-    if (!facts?.included) {
-      problems.push(`问题 ${position}: 引用了未提供或不存在的文件`);
-      continue;
-    }
-    const endLine = issue.endLine ?? issue.line;
-    if (endLine < issue.line) {
-      problems.push(`问题 ${position}: endLine 早于 line`);
-      continue;
-    }
-    if (
-      issue.line < facts.suppliedStartLine ||
-      endLine > facts.suppliedEndLine
-    ) {
-      problems.push(`问题 ${position}: 行号超出已提供的范围`);
-      continue;
-    }
-    if (!ruleApplicability(issue.rule, facts)) {
-      filtered.push(`问题 ${position}: ${issue.rule} 对该文件不适用`);
-      continue;
-    }
-    if (tldrLengthClaimIsFalse(issue, facts)) {
-      filtered.push(`问题 ${position}: TLDR 计数没有超过 ${TLDR_MAX_UNITS}`);
-      continue;
-    }
-    const narrowed = sanitizeScope(
-      issue,
-      !context.contentComplete || !facts.complete,
-    );
-    if (narrowed.adjusted) adjusted.push(`问题 ${position}: 审查范围已收窄`);
-    accepted.push(narrowed.issue);
-  }
-  if (problems.length) throw new ReviewContractFailure(problems);
-
-  if (accepted.some((issue) => issue.severity === "blocking"))
-    adjusted.push("模型内容问题已降级为 advisory；只有确定性检查可以阻塞");
-  const advisoryOnly = accepted.map((issue) => ({
-    ...issue,
-    severity: "advisory" as const,
-  }));
-
-  const deduplicated = new Map<string, ReviewIssue>();
-  for (const issue of advisoryOnly) {
-    const key = [
-      issue.rule,
-      issue.file,
-      issue.line,
-      issue.endLine ?? issue.line,
-      issue.action,
-    ].join("|");
-    const existing = deduplicated.get(key);
-    if (!existing) deduplicated.set(key, issue);
-  }
-  const conflictFree = resolveConflicts([...deduplicated.values()]);
-  const issues = conflictFree.issues.sort(
-    (left, right) =>
-      Number(right.severity === "blocking") -
-        Number(left.severity === "blocking") ||
-      left.file.localeCompare(right.file) ||
-      left.line - right.line ||
-      (left.endLine ?? left.line) - (right.endLine ?? right.line) ||
-      left.rule.localeCompare(right.rule) ||
-      left.issue.localeCompare(right.issue),
-  );
-  const conclusion = "ac" as const;
-  if (review.结论 !== conclusion)
-    adjusted.push(
-      `模型结论已从 ${review.结论} 调整为 ${conclusion}；内容审查不单独阻塞`,
-    );
-  const mainLine = context.contentComplete
-    ? review.文章主线
-    : review.文章主线.replace(globalClaimPattern, "已提供的正文片段");
-  if (mainLine !== review.文章主线) adjusted.push("文章主线中的审查范围已收窄");
-  return {
-    conclusion,
-    mainLine,
-    issues,
-    merges: conflictFree.merges,
-    filtered,
-    adjusted,
-  };
-}
-
-export function blockingFingerprint(issues: ReviewIssue[]) {
-  return issues
-    .filter((issue) => issue.severity === "blocking")
-    .map((issue) =>
-      [
-        issue.rule,
-        issue.file,
-        issue.line,
-        issue.endLine ?? issue.line,
-        issue.action,
-      ].join("|"),
-    )
-    .sort();
-}
-
-export function extractPreviousReview(body: string) {
-  const revision = /Advisory AI review · ([a-f0-9]{7,40})/i.exec(body)?.[1];
-  const json = /```json\s*([\s\S]*?)```/i.exec(body)?.[1];
-  if (!json) return undefined;
-  try {
-    const parsed: unknown = JSON.parse(json);
-    if (!parsed || typeof parsed !== "object") return undefined;
-    const review = parsed as {
-      结论?: unknown;
-      文章主线?: unknown;
-      问题?: unknown;
-      建议?: unknown;
-    };
-    return {
-      revision,
-      结论:
-        review.结论 === "ac" || review.结论 === "reject"
-          ? review.结论
-          : undefined,
-      文章主线:
-        typeof review.文章主线 === "string"
-          ? review.文章主线.slice(0, 600)
-          : undefined,
-      问题: Array.isArray(review.问题) ? review.问题.slice(0, 30) : undefined,
-      建议: Array.isArray(review.建议)
-        ? review.建议
-            .filter((item): item is string => typeof item === "string")
-            .slice(0, 30)
-            .map((item) => item.slice(0, 800))
-        : undefined,
-    };
-  } catch {
-    return undefined;
-  }
 }

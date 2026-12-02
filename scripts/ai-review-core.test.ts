@@ -4,59 +4,11 @@ import {
   ARTICLE_LENGTH_RULE,
   ARTICLE_MAX_REVIEW_CHARACTERS,
   articleCoverageIssues,
-  blockingFingerprint,
-  deterministicReview,
-  extractPreviousReview,
   inspectReviewFile,
-  normalizeReview,
   ruleApplicability,
-  reviewResponseSchema,
-  ReviewContractFailure,
-  type ReviewIssue,
-  type ReviewResponse,
 } from "./ai-review-core";
 
 const articleFile = "content/blog/example/zh.mdx";
-const rules = [
-  "review-rules/title-slug-alignment.md",
-  "review-rules/workload-specificity.md",
-  "review-rules/summary.md",
-  "review-rules/terminology.md",
-  "review-rules/image.md",
-  "review-rules/table.md",
-  "review-rules/evidence.md",
-  "review-rules/direct-writing.md",
-];
-
-function issue(overrides: Partial<ReviewIssue> = {}): ReviewIssue {
-  const value: ReviewIssue = {
-    severity: "advisory",
-    rule: "review-rules/terminology.md",
-    file: articleFile,
-    line: 2,
-    endLine: 2,
-    action: "rewrite",
-    scope: "section",
-    issue: "术语含义不清。",
-    fix: "在首次出现处补充定义。",
-    ...overrides,
-  };
-  if (overrides.line !== undefined && overrides.endLine === undefined)
-    value.endLine = overrides.line;
-  return value;
-}
-
-function review(
-  issues: ReviewIssue[],
-  conclusion: ReviewResponse["结论"] = "ac",
-): ReviewResponse {
-  return {
-    结论: conclusion,
-    文章主线: "文章给出一个有约束的技术判断。",
-    问题: issues,
-  };
-}
-
 test("deterministic facts expose the exact TLDR count and inapplicable rules", () => {
   const source = [
     "---",
@@ -89,37 +41,126 @@ test("decision-only articles do not force image or ablation rules", () => {
   assert.equal(facts.hasImages, false);
   assert.equal(facts.hasTables, true);
   assert.equal(facts.declaresNoExperiment, true);
-  assert.equal(ruleApplicability("review-rules/image.md", facts), false);
-  assert.equal(ruleApplicability("review-rules/table.md", facts), true);
   assert.equal(
-    ruleApplicability("review-rules/problem-section.md", facts),
-    true,
-  );
-  assert.equal(ruleApplicability("review-rules/ablation.md", facts), false);
-  assert.equal(
-    ruleApplicability("review-rules/experiment-description.md", facts),
+    ruleApplicability("review-rules/05-presentation/figures/image.md", facts),
     false,
   );
   assert.equal(
-    ruleApplicability("review-rules/experiment-order.md", facts),
-    false,
-  );
-  assert.equal(ruleApplicability("review-rules/notation.md", facts), true);
-  assert.equal(
-    ruleApplicability("review-rules/title-slug-alignment.md", facts),
+    ruleApplicability("review-rules/05-presentation/tables/table.md", facts),
     true,
   );
+  assert.equal(
+    ruleApplicability("review-rules/02-section-flow/problem-section.md", facts),
+    true,
+  );
+  assert.equal(
+    ruleApplicability("review-rules/06-other/ablation.md", facts),
+    false,
+  );
+  assert.equal(
+    ruleApplicability(
+      "review-rules/02-section-flow/experiment-description.md",
+      facts,
+    ),
+    false,
+  );
+  assert.equal(
+    ruleApplicability(
+      "review-rules/02-section-flow/experiment-order.md",
+      facts,
+    ),
+    false,
+  );
+  assert.equal(
+    ruleApplicability(
+      "review-rules/05-presentation/sentences/notation.md",
+      facts,
+    ),
+    true,
+  );
+  assert.equal(
+    ruleApplicability("review-rules/01-article/title-slug-alignment.md", facts),
+    true,
+  );
+});
+
+test("presentation subtype rules require their corresponding medium", () => {
+  const text = inspectReviewFile(articleFile, "一段正文。");
+  const image = inspectReviewFile(articleFile, "![结构](/diagram.svg)");
+  const table = inspectReviewFile(
+    articleFile,
+    "| 对象 | 职责 |\n| --- | --- |\n| A | 接收请求 |",
+  );
+  for (const name of [
+    "architecture-diagram",
+    "method-diagram",
+    "experiment-plot",
+  ]) {
+    const rule = `review-rules/05-presentation/figures/${name}.md`;
+    assert.equal(ruleApplicability(rule, text), false);
+    assert.equal(ruleApplicability(rule, table), false);
+    assert.equal(ruleApplicability(rule, image), true);
+  }
+  for (const name of ["experiment-table", "non-data-table"]) {
+    const rule = `review-rules/05-presentation/tables/${name}.md`;
+    assert.equal(ruleApplicability(rule, text), false);
+    assert.equal(ruleApplicability(rule, image), false);
+    assert.equal(ruleApplicability(rule, table), true);
+  }
+});
+
+test("repository image and table wrappers enable their presentation rules", () => {
+  for (const component of ["ScrollableFigure", "AnimatedImage"]) {
+    const facts = inspectReviewFile(
+      articleFile,
+      `<${component} src="/x.svg" />`,
+    );
+    assert.equal(facts.hasImages, true, component);
+    assert.equal(
+      ruleApplicability("review-rules/05-presentation/figures/image.md", facts),
+      true,
+    );
+    assert.equal(facts.hasInteractiveFigures, false);
+  }
+  for (const component of ["XetE2eTable", "XetUploadTable"]) {
+    const facts = inspectReviewFile(articleFile, `<${component} lang="zh" />`);
+    assert.equal(facts.hasTables, true, component);
+    assert.equal(facts.hasImages, false);
+  }
+});
+
+test("only rendered interactive imports enable interactive figure rules", () => {
+  const rule = "review-rules/05-presentation/figures/interactive-figure.md";
+  for (const source of [
+    'import Demo from "@/components/interactive/demo";\n<Demo />',
+    'import { Demo as Chart } from "@/components/interactive/demo";\n<Chart />',
+  ]) {
+    const facts = inspectReviewFile(articleFile, source);
+    assert.equal(facts.hasImages, true);
+    assert.equal(facts.hasInteractiveFigures, true);
+    assert.equal(ruleApplicability(rule, facts), true);
+  }
+  for (const source of [
+    'import Demo from "@/components/interactive/demo";\n正文。',
+    'import Demo from "@/components/interactive/demo";\n```mdx\n<Demo />\n```',
+    'import Demo from "@/components/blog/tldr";\n<Demo />',
+    "![静态图片](/diagram.svg)",
+  ]) {
+    const facts = inspectReviewFile(articleFile, source);
+    assert.equal(facts.hasInteractiveFigures, false);
+    assert.equal(ruleApplicability(rule, facts), false);
+  }
 });
 
 test("title, slug, and thesis alignment applies to every MDX article", () => {
   const facts = inspectReviewFile(articleFile, "一段正文。");
   assert.equal(
-    ruleApplicability("review-rules/title-slug-alignment.md", facts),
+    ruleApplicability("review-rules/01-article/title-slug-alignment.md", facts),
     true,
   );
   assert.equal(
     ruleApplicability(
-      "review-rules/title-slug-alignment.md",
+      "review-rules/01-article/title-slug-alignment.md",
       inspectReviewFile("content/blog/example/model.ts", "export const x = 1;"),
     ),
     false,
@@ -129,12 +170,12 @@ test("title, slug, and thesis alignment applies to every MDX article", () => {
 test("workload specificity applies to every MDX article", () => {
   const facts = inspectReviewFile(articleFile, "一段正文。");
   assert.equal(
-    ruleApplicability("review-rules/workload-specificity.md", facts),
+    ruleApplicability("review-rules/01-article/workload-specificity.md", facts),
     true,
   );
   assert.equal(
     ruleApplicability(
-      "review-rules/workload-specificity.md",
+      "review-rules/01-article/workload-specificity.md",
       inspectReviewFile("content/blog/example/model.ts", "export const x = 1;"),
     ),
     false,
@@ -150,7 +191,10 @@ test("experiment-description checks apply to experiment-backed articles", () => 
   assert.equal(facts.hasExperimentSignals, true);
   assert.equal(facts.declaresNoExperiment, false);
   assert.equal(
-    ruleApplicability("review-rules/experiment-description.md", facts),
+    ruleApplicability(
+      "review-rules/02-section-flow/experiment-description.md",
+      facts,
+    ),
     true,
   );
 
@@ -160,7 +204,10 @@ test("experiment-description checks apply to experiment-backed articles", () => 
   );
   assert.equal(noMeasurement.declaresNoExperiment, true);
   assert.equal(
-    ruleApplicability("review-rules/experiment-description.md", noMeasurement),
+    ruleApplicability(
+      "review-rules/02-section-flow/experiment-description.md",
+      noMeasurement,
+    ),
     false,
   );
 });
@@ -175,7 +222,10 @@ test("data-backed experimental articles enable experiment-order checks", () => {
   assert.equal(facts.hasDataClaims, true);
   assert.equal(facts.declaresNoExperiment, false);
   assert.equal(
-    ruleApplicability("review-rules/experiment-order.md", facts),
+    ruleApplicability(
+      "review-rules/02-section-flow/experiment-order.md",
+      facts,
+    ),
     true,
   );
 });
@@ -193,24 +243,36 @@ test("practice articles use practice-report and evaluation rules without forcing
   const facts = inspectReviewFile(articleFile, source);
   assert.equal(facts.articleType, "practice");
   assert.equal(
-    ruleApplicability("review-rules/practice-report.md", facts),
+    ruleApplicability("review-rules/01-article/practice-report.md", facts),
     true,
   );
   assert.equal(
-    ruleApplicability("review-rules/title-slug-alignment.md", facts),
+    ruleApplicability("review-rules/01-article/title-slug-alignment.md", facts),
     true,
   );
-  assert.equal(ruleApplicability("review-rules/ablation.md", facts), false);
   assert.equal(
-    ruleApplicability("review-rules/experiment-order.md", facts),
+    ruleApplicability("review-rules/06-other/ablation.md", facts),
     false,
   );
   assert.equal(
-    ruleApplicability("review-rules/reproducible-experiment.md", facts),
+    ruleApplicability(
+      "review-rules/02-section-flow/experiment-order.md",
+      facts,
+    ),
+    false,
+  );
+  assert.equal(
+    ruleApplicability(
+      "review-rules/06-other/reproducible-experiment.md",
+      facts,
+    ),
     true,
   );
   assert.equal(
-    ruleApplicability("review-rules/experiment-description.md", facts),
+    ruleApplicability(
+      "review-rules/02-section-flow/experiment-description.md",
+      facts,
+    ),
     true,
   );
 
@@ -220,11 +282,17 @@ test("practice articles use practice-report and evaluation rules without forcing
   );
   assert.equal(argumentFacts.articleType, "argument");
   assert.equal(
-    ruleApplicability("review-rules/practice-report.md", argumentFacts),
+    ruleApplicability(
+      "review-rules/01-article/practice-report.md",
+      argumentFacts,
+    ),
     false,
   );
   assert.equal(
-    ruleApplicability("review-rules/experiment-order.md", argumentFacts),
+    ruleApplicability(
+      "review-rules/02-section-flow/experiment-order.md",
+      argumentFacts,
+    ),
     true,
   );
 });
@@ -241,18 +309,27 @@ test("practice articles without evaluation results only get practice-report", ()
   const facts = inspectReviewFile(articleFile, source);
   assert.equal(facts.articleType, "practice");
   assert.equal(
-    ruleApplicability("review-rules/practice-report.md", facts),
+    ruleApplicability("review-rules/01-article/practice-report.md", facts),
     true,
   );
   assert.equal(
-    ruleApplicability("review-rules/reproducible-experiment.md", facts),
+    ruleApplicability(
+      "review-rules/06-other/reproducible-experiment.md",
+      facts,
+    ),
     false,
   );
   assert.equal(
-    ruleApplicability("review-rules/experiment-description.md", facts),
+    ruleApplicability(
+      "review-rules/02-section-flow/experiment-description.md",
+      facts,
+    ),
     false,
   );
-  assert.equal(ruleApplicability("review-rules/ablation.md", facts), false);
+  assert.equal(
+    ruleApplicability("review-rules/06-other/ablation.md", facts),
+    false,
+  );
 });
 
 test("practice articles with a controlled comparison still get experiment checks", () => {
@@ -269,16 +346,28 @@ test("practice articles with a controlled comparison still get experiment checks
   assert.equal(facts.hasControlledComparison, true);
   assert.equal(facts.hasDataClaims, true);
   assert.equal(
-    ruleApplicability("review-rules/experiment-order.md", facts),
-    true,
-  );
-  assert.equal(ruleApplicability("review-rules/ablation.md", facts), true);
-  assert.equal(
-    ruleApplicability("review-rules/reproducible-experiment.md", facts),
+    ruleApplicability(
+      "review-rules/02-section-flow/experiment-order.md",
+      facts,
+    ),
     true,
   );
   assert.equal(
-    ruleApplicability("review-rules/experiment-description.md", facts),
+    ruleApplicability("review-rules/06-other/ablation.md", facts),
+    true,
+  );
+  assert.equal(
+    ruleApplicability(
+      "review-rules/06-other/reproducible-experiment.md",
+      facts,
+    ),
+    true,
+  );
+  assert.equal(
+    ruleApplicability(
+      "review-rules/02-section-flow/experiment-description.md",
+      facts,
+    ),
     true,
   );
 });
@@ -295,9 +384,15 @@ test("practice articles that explicitly skip ablation do not get experiment chec
   const facts = inspectReviewFile(articleFile, source);
   assert.equal(facts.articleType, "practice");
   assert.equal(facts.hasControlledComparison, false);
-  assert.equal(ruleApplicability("review-rules/ablation.md", facts), false);
   assert.equal(
-    ruleApplicability("review-rules/experiment-order.md", facts),
+    ruleApplicability("review-rules/06-other/ablation.md", facts),
+    false,
+  );
+  assert.equal(
+    ruleApplicability(
+      "review-rules/02-section-flow/experiment-order.md",
+      facts,
+    ),
     false,
   );
 });
@@ -317,14 +412,23 @@ test("practice evaluation with no ablation still gets reproducibility and descri
   assert.equal(facts.hasExperimentSignals, true);
   assert.equal(facts.hasControlledComparison, false);
   assert.equal(
-    ruleApplicability("review-rules/reproducible-experiment.md", facts),
+    ruleApplicability(
+      "review-rules/06-other/reproducible-experiment.md",
+      facts,
+    ),
     true,
   );
   assert.equal(
-    ruleApplicability("review-rules/experiment-description.md", facts),
+    ruleApplicability(
+      "review-rules/02-section-flow/experiment-description.md",
+      facts,
+    ),
     true,
   );
-  assert.equal(ruleApplicability("review-rules/ablation.md", facts), false);
+  assert.equal(
+    ruleApplicability("review-rules/06-other/ablation.md", facts),
+    false,
+  );
 });
 
 test("practice evaluation with repeated runs is not forced into ablation", () => {
@@ -339,13 +443,22 @@ test("practice evaluation with repeated runs is not forced into ablation", () =>
   const facts = inspectReviewFile(articleFile, source);
   assert.equal(facts.articleType, "practice");
   assert.equal(facts.hasControlledComparison, false);
-  assert.equal(ruleApplicability("review-rules/ablation.md", facts), false);
   assert.equal(
-    ruleApplicability("review-rules/experiment-order.md", facts),
+    ruleApplicability("review-rules/06-other/ablation.md", facts),
     false,
   );
   assert.equal(
-    ruleApplicability("review-rules/reproducible-experiment.md", facts),
+    ruleApplicability(
+      "review-rules/02-section-flow/experiment-order.md",
+      facts,
+    ),
+    false,
+  );
+  assert.equal(
+    ruleApplicability(
+      "review-rules/06-other/reproducible-experiment.md",
+      facts,
+    ),
     true,
   );
 });
@@ -363,11 +476,17 @@ test("practice evaluation is not disabled by a statement that no controlled expe
   assert.equal(facts.articleType, "practice");
   assert.equal(facts.declaresNoExperiment, true);
   assert.equal(
-    ruleApplicability("review-rules/reproducible-experiment.md", facts),
+    ruleApplicability(
+      "review-rules/06-other/reproducible-experiment.md",
+      facts,
+    ),
     true,
   );
   assert.equal(
-    ruleApplicability("review-rules/experiment-description.md", facts),
+    ruleApplicability(
+      "review-rules/02-section-flow/experiment-description.md",
+      facts,
+    ),
     true,
   );
 });
@@ -386,9 +505,15 @@ test("practice articles with an explicit attribution claim get controlled-experi
   assert.equal(facts.hasControlledComparison, false);
   assert.equal(facts.hasAttributionClaim, true);
   assert.equal(facts.hasDataClaims, true);
-  assert.equal(ruleApplicability("review-rules/ablation.md", facts), true);
   assert.equal(
-    ruleApplicability("review-rules/experiment-order.md", facts),
+    ruleApplicability("review-rules/06-other/ablation.md", facts),
+    true,
+  );
+  assert.equal(
+    ruleApplicability(
+      "review-rules/02-section-flow/experiment-order.md",
+      facts,
+    ),
     true,
   );
 });
@@ -406,14 +531,23 @@ test("english practice evaluation results get reproducibility rules", () => {
   assert.equal(facts.articleType, "practice");
   assert.equal(facts.hasDataClaims, true);
   assert.equal(
-    ruleApplicability("review-rules/reproducible-experiment.md", facts),
+    ruleApplicability(
+      "review-rules/06-other/reproducible-experiment.md",
+      facts,
+    ),
     true,
   );
   assert.equal(
-    ruleApplicability("review-rules/experiment-description.md", facts),
+    ruleApplicability(
+      "review-rules/02-section-flow/experiment-description.md",
+      facts,
+    ),
     true,
   );
-  assert.equal(ruleApplicability("review-rules/ablation.md", facts), false);
+  assert.equal(
+    ruleApplicability("review-rules/06-other/ablation.md", facts),
+    false,
+  );
 });
 
 test("english practice attribution claims get controlled-experiment checks", () => {
@@ -429,9 +563,15 @@ test("english practice attribution claims get controlled-experiment checks", () 
   assert.equal(facts.articleType, "practice");
   assert.equal(facts.hasAttributionClaim, true);
   assert.equal(facts.hasDataClaims, true);
-  assert.equal(ruleApplicability("review-rules/ablation.md", facts), true);
   assert.equal(
-    ruleApplicability("review-rules/experiment-order.md", facts),
+    ruleApplicability("review-rules/06-other/ablation.md", facts),
+    true,
+  );
+  assert.equal(
+    ruleApplicability(
+      "review-rules/02-section-flow/experiment-order.md",
+      facts,
+    ),
     true,
   );
 });
@@ -448,7 +588,10 @@ test("english practice change wording is treated as attribution", () => {
   const facts = inspectReviewFile(articleFile, source);
   assert.equal(facts.articleType, "practice");
   assert.equal(facts.hasAttributionClaim, true);
-  assert.equal(ruleApplicability("review-rules/ablation.md", facts), true);
+  assert.equal(
+    ruleApplicability("review-rules/06-other/ablation.md", facts),
+    true,
+  );
 });
 
 test("partial article coverage is blocking instead of a partial review", () => {
@@ -477,7 +620,7 @@ test("partial article coverage is blocking instead of a partial review", () => {
   ]);
   assert.equal(contextLimited.length, 1);
   assert.match(contextLimited[0].issue, /只提供了文章第 1-50 行/);
-  assert.equal(deterministicReview(contextLimited).conclusion, "reject");
+  assert.equal(contextLimited[0].severity, "blocking");
   assert.equal(
     articleCoverageIssues([
       {
@@ -490,271 +633,4 @@ test("partial article coverage is blocking instead of a partial review", () => {
     ]).length,
     0,
   );
-});
-
-test("a false TLDR length finding and an image rule on a text-only article are filtered", () => {
-  const source = [
-    "---",
-    "title: Test",
-    "---",
-    "",
-    "<TLDR>",
-    "字".repeat(115),
-    "</TLDR>",
-    "",
-    "一段纯文字说明。",
-    "第二段继续说明。",
-  ].join("\n");
-  const facts = inspectReviewFile(articleFile, source);
-  const normalized = normalizeReview(
-    review(
-      [
-        issue({
-          severity: "blocking",
-          rule: "review-rules/summary.md",
-          line: 5,
-          endLine: 7,
-          action: "remove",
-          issue: "TLDR 超过 120 个语义单位，需要删减。",
-          fix: "压缩到 120 字以内。",
-        }),
-        issue({
-          severity: "blocking",
-          rule: "review-rules/image.md",
-          line: 9,
-          issue: "正文没有图片。",
-          fix: "补一张流程图。",
-        }),
-      ],
-      "reject",
-    ),
-    {
-      ruleIds: rules,
-      files: new Map([[articleFile, facts]]),
-      contentComplete: true,
-    },
-  );
-  assert.equal(normalized.conclusion, "ac");
-  assert.deepEqual(normalized.issues, []);
-  assert.equal(normalized.filtered.length, 2);
-});
-
-test("model content findings are always advisory and cannot reject", () => {
-  const source = Array.from({ length: 20 }, () => "说明。").join("\n");
-  const facts = inspectReviewFile(articleFile, source);
-  const advisory = review([issue()], "ac");
-  assert.equal(reviewResponseSchema.safeParse(advisory).success, true);
-  assert.equal(
-    reviewResponseSchema.safeParse(review([issue()], "reject")).success,
-    false,
-  );
-  assert.equal(
-    reviewResponseSchema.safeParse(
-      review([issue({ severity: "blocking" })], "ac"),
-    ).success,
-    false,
-  );
-  const normalized = normalizeReview(
-    review([issue({ severity: "blocking" })], "reject"),
-    {
-      ruleIds: rules,
-      files: new Map([[articleFile, facts]]),
-      contentComplete: true,
-    },
-  );
-  assert.equal(normalized.conclusion, "ac");
-  assert.equal(normalized.issues[0].severity, "advisory");
-  assert.ok(
-    normalized.adjusted.some((entry) =>
-      entry.includes("模型内容问题已降级为 advisory"),
-    ),
-  );
-});
-
-test("bounded ancillary context sanitizes whole-article assertions", () => {
-  const source = "第一段。\n第二段。\n第三段。";
-  const facts = inspectReviewFile(articleFile, source);
-  const normalized = normalizeReview(
-    review([
-      issue({
-        line: 2,
-        endLine: 2,
-        scope: "article",
-        issue: "全文没有解释这个术语。",
-        fix: "在全文首次出现处补充定义。",
-      }),
-    ]),
-    {
-      ruleIds: rules,
-      files: new Map([[articleFile, facts]]),
-      contentComplete: false,
-    },
-  );
-  assert.equal(normalized.issues[0].scope, "section");
-  assert.doesNotMatch(
-    `${normalized.issues[0].issue} ${normalized.issues[0].fix}`,
-    /全文/,
-  );
-  assert.deepEqual(normalized.adjusted, ["问题 1: 审查范围已收窄"]);
-});
-
-test("previous reviews use only 文章主线", () => {
-  const reviewBody = (payload: object) =>
-    [
-      "Advisory AI review · abcdef1",
-      "```json",
-      JSON.stringify(payload),
-      "```",
-    ].join("\n");
-  assert.equal(
-    extractPreviousReview(
-      reviewBody({ 结论: "ac", 文章主线: "当前主线", 问题: [] }),
-    )?.文章主线,
-    "当前主线",
-  );
-  assert.equal(
-    extractPreviousReview(
-      reviewBody({ 结论: "ac", 主结论: "旧字段不再读取", 问题: [] }),
-    )?.文章主线,
-    undefined,
-  );
-});
-
-test("findings outside supplied lines are a hard contract failure", () => {
-  const source = "第一段。\n第二段。\n第三段。";
-  const facts = inspectReviewFile(articleFile, source, 2);
-  assert.throws(
-    () =>
-      normalizeReview(review([issue({ line: 3, endLine: 3 })]), {
-        ruleIds: rules,
-        files: new Map([[articleFile, facts]]),
-        contentComplete: false,
-      }),
-    (error) =>
-      error instanceof ReviewContractFailure &&
-      error.problems.some((problem) => problem.includes("行号")),
-  );
-});
-
-test("conflicting add/remove instructions are merged with an explicit decision", () => {
-  const source = Array.from({ length: 20 }, () => "说明。").join("\n");
-  const facts = inspectReviewFile(articleFile, source);
-  const normalized = normalizeReview(
-    review(
-      [
-        issue({
-          severity: "blocking",
-          rule: "review-rules/summary.md",
-          line: 10,
-          action: "add",
-          issue: "TLDR 缺少证据边界。",
-          fix: "补一句结果适用范围。",
-        }),
-        issue({
-          severity: "advisory",
-          rule: "review-rules/direct-writing.md",
-          line: 10,
-          action: "remove",
-          issue: "TLDR 的限定语重复。",
-          fix: "删除重复限定。",
-        }),
-      ],
-      "reject",
-    ),
-    {
-      ruleIds: rules,
-      files: new Map([[articleFile, facts]]),
-      contentComplete: true,
-    },
-  );
-  assert.equal(normalized.issues.length, 1);
-  assert.equal(normalized.issues[0].action, "add");
-  assert.equal(normalized.merges.length, 1);
-  assert.equal(normalized.merges[0].dropped.length, 1);
-});
-
-test("a 22-item review is stable across repeated normalization", () => {
-  const source = Array.from({ length: 80 }, () => "说明。").join("\n");
-  const facts = inspectReviewFile(articleFile, source);
-  const findings: ReviewIssue[] = [];
-  for (let index = 0; index < 11; index++) {
-    const line = 10 + index * 3;
-    findings.push(
-      issue({
-        severity: index % 4 === 0 ? "blocking" : "advisory",
-        rule: "review-rules/summary.md",
-        line,
-        action: "add",
-        issue: `补充问题 ${index}。`,
-        fix: `补充修改 ${index}。`,
-      }),
-      issue({
-        rule:
-          index % 2 === 0
-            ? "review-rules/direct-writing.md"
-            : "review-rules/terminology.md",
-        line,
-        action: "remove",
-        issue: `删减问题 ${index}。`,
-        fix: `删减修改 ${index}。`,
-      }),
-    );
-  }
-  assert.equal(findings.length, 22);
-  const context = {
-    ruleIds: rules,
-    files: new Map([[articleFile, facts]]),
-    contentComplete: true,
-  };
-  const baseline = blockingFingerprint(
-    normalizeReview(review(findings, "reject"), context).issues,
-  );
-  for (let run = 0; run < 4; run++) {
-    const normalized = normalizeReview(review(findings, "reject"), context);
-    assert.deepEqual(blockingFingerprint(normalized.issues), baseline);
-    assert.equal(normalized.merges.length, 11);
-    assert.equal(normalized.issues.length, 11);
-  }
-});
-
-test("five sampled reviews never turn model wording into blocking", () => {
-  const source = Array.from({ length: 20 }, () => "说明。").join("\n");
-  const facts = inspectReviewFile(articleFile, source);
-  const context = {
-    ruleIds: rules,
-    files: new Map([[articleFile, facts]]),
-    contentComplete: true,
-  };
-  const fingerprints = Array.from({ length: 5 }, (_, sample) => {
-    const normalized = normalizeReview(
-      review(
-        [
-          issue({
-            severity: "blocking",
-            rule: "review-rules/evidence.md",
-            line: 10,
-            action: "rewrite",
-            issue: `第 ${sample} 次措辞：这一主张没有证据。`,
-            fix: `第 ${sample} 次措辞：补充来源或收窄结论。`,
-          }),
-          ...(sample % 2
-            ? [
-                issue({
-                  rule: "review-rules/image.md",
-                  line: 12,
-                  issue: "建议补图。",
-                  fix: "补一张图。",
-                }),
-              ]
-            : []),
-        ],
-        "reject",
-      ),
-      context,
-    );
-    return blockingFingerprint(normalized.issues);
-  });
-  for (const fingerprint of fingerprints)
-    assert.deepEqual(fingerprint, fingerprints[0]);
-  assert.deepEqual(fingerprints[0], []);
 });
