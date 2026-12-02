@@ -1,0 +1,18 @@
+{
+  "name": "演示假设：同一台设备使用两年，双方自行承担相同耗材",
+  "purchase_price": 20000,
+  "holding_years": 2,
+  "residual_rate": 0.5,
+  "annual_fixed_cost": 1000,
+  "annual_usage": 1200,
+  "variable_cost_per_use": 0.2,
+  "discount_rate": 0,
+  "purchase_transaction_rate": 0,
+  "sale_transaction_rate": 0,
+  "rent_per_period": 450,
+  "periods_per_year": 12,
+  "rental_annual_fixed_cost": 0,
+  "rental_variable_cost_per_use": 0.2,
+  "rental_upfront_cost": 0,
+  "rental_exit_cost": 0
+}
