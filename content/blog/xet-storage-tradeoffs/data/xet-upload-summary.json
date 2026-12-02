@@ -1,0 +1,120 @@
+{
+  "run_id": "20261129T095333Z-9e0a9b8d",
+  "experiment": "private-upload-v1",
+  "fixture": {
+    "base_size": 67108864,
+    "edit_bytes_per_version": 1048576,
+    "edit_region_size": 131072,
+    "edit_regions": 8,
+    "seed": 4530778505430914688,
+    "versions": 3
+  },
+  "harness": {
+    "code_commit": "9e0a9b8da442aa14eb8b2e4956d360587fa8e65d",
+    "code_dirty": false
+  },
+  "comparison": {
+    "lfs_uploaded_bytes": 201326592,
+    "saving_vs_lfs": 0.648808479309082,
+    "xet_over_lfs": 0.35119152069091797,
+    "xet_uploaded_bytes": 70704192
+  },
+  "variants": {
+    "lfs": {
+      "median_wall_ms": 11223.856,
+      "runs": 3,
+      "total_deduped_bytes": 0,
+      "total_logical_bytes": 201326592,
+      "total_new_bytes": 201326592,
+      "total_uploaded_bytes": 201326592,
+      "total_wall_ms": 34583.928,
+      "upload_saving_ratio": 0.0,
+      "versions": [
+        {
+          "deduped_bytes": 0,
+          "deduped_bytes_by_global_dedup": 0,
+          "deduped_bytes_by_local_dedup": 0,
+          "logical_bytes": 67108864,
+          "new_bytes": 67108864,
+          "shard_bytes_uploaded": 0,
+          "uploaded_bytes": 67108864,
+          "version": 0,
+          "wall_ms": 12643.498
+        },
+        {
+          "deduped_bytes": 0,
+          "deduped_bytes_by_global_dedup": 0,
+          "deduped_bytes_by_local_dedup": 0,
+          "logical_bytes": 67108864,
+          "new_bytes": 67108864,
+          "shard_bytes_uploaded": 0,
+          "uploaded_bytes": 67108864,
+          "version": 1,
+          "wall_ms": 11223.856
+        },
+        {
+          "deduped_bytes": 0,
+          "deduped_bytes_by_global_dedup": 0,
+          "deduped_bytes_by_local_dedup": 0,
+          "logical_bytes": 67108864,
+          "new_bytes": 67108864,
+          "shard_bytes_uploaded": 0,
+          "uploaded_bytes": 67108864,
+          "version": 2,
+          "wall_ms": 10716.574
+        }
+      ]
+    },
+    "xet": {
+      "median_wall_ms": 8227.106,
+      "runs": 3,
+      "total_deduped_bytes": 130690064,
+      "total_logical_bytes": 201326592,
+      "total_new_bytes": 70636528,
+      "total_uploaded_bytes": 70704192,
+      "total_wall_ms": 31387.209,
+      "upload_saving_ratio": 0.648808479309082,
+      "versions": [
+        {
+          "deduped_bytes": 0,
+          "deduped_bytes_by_global_dedup": 0,
+          "deduped_bytes_by_local_dedup": 0,
+          "logical_bytes": 67108864,
+          "new_bytes": 67108864,
+          "shard_bytes_uploaded": 51216,
+          "uploaded_bytes": 67168552,
+          "version": 0,
+          "wall_ms": 16779.514
+        },
+        {
+          "deduped_bytes": 65358200,
+          "deduped_bytes_by_global_dedup": 0,
+          "deduped_bytes_by_local_dedup": 65358200,
+          "logical_bytes": 67108864,
+          "new_bytes": 1750664,
+          "shard_bytes_uploaded": 3168,
+          "uploaded_bytes": 1754072,
+          "version": 1,
+          "wall_ms": 8227.106
+        },
+        {
+          "deduped_bytes": 65331864,
+          "deduped_bytes_by_global_dedup": 0,
+          "deduped_bytes_by_local_dedup": 65331864,
+          "logical_bytes": 67108864,
+          "new_bytes": 1777000,
+          "shard_bytes_uploaded": 4368,
+          "uploaded_bytes": 1781568,
+          "version": 2,
+          "wall_ms": 6380.589
+        }
+      ]
+    }
+  },
+  "validation_passed": true,
+  "source": {
+    "repository": "https://github.com/PokIsemaine/xet-storage-experiments",
+    "commit": "9f2c2c63637b086ed95dad671f7f5e386bdbaa1d",
+    "result_url": "https://github.com/PokIsemaine/xet-storage-experiments/tree/9f2c2c63637b086ed95dad671f7f5e386bdbaa1d/results/20261129T095333Z-9e0a9b8d"
+  }
+}

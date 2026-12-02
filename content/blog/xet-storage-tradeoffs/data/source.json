@@ -1,0 +1,26 @@
+{
+  "repository": "https://github.com/PokIsemaine/xet-storage-experiments",
+  "snapshots": [
+    {
+      "file": "xet-upload-summary.json",
+      "experiment": "private-upload-v1",
+      "run_id": "20261129T095333Z-9e0a9b8d",
+      "code_commit": "9e0a9b8da442aa14eb8b2e4956d360587fa8e65d",
+      "result_url": "https://github.com/PokIsemaine/xet-storage-experiments/tree/9f2c2c63637b086ed95dad671f7f5e386bdbaa1d/results/20261129T095333Z-9e0a9b8d"
+    },
+    {
+      "file": "xet-upload-gb-summary.json",
+      "experiment": "private-upload-gb-v1",
+      "run_id": "20261129T112653Z-9f2c2c63",
+      "code_commit": "9f2c2c63637b086ed95dad671f7f5e386bdbaa1d",
+      "result_url": null
+    },
+    {
+      "file": "xet-cross-download-summary.json",
+      "experiment": "cross-version-download-v1",
+      "run_id": "20261201T154101Z-9f2c2c63-cross",
+      "code_commit": "9f2c2c63637b086ed95dad671f7f5e386bdbaa1d",
+      "result_url": null
+    }
+  ]
+}

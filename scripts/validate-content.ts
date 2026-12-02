@@ -18,16 +18,22 @@ export async function validateContent(root = "content/blog") {
   for (const dir of await readdir(root, { withFileTypes: true })) {
     if (dir.name === ".gitkeep") continue;
     if (!dir.isDirectory()) throw new Error(`Unexpected file: ${dir.name}`);
-    for (const file of await readdir(`${root}/${dir.name}`)) {
-      if (workingFiles.has(file)) continue;
-      if (!file.endsWith(".mdx")) throw new Error(`Unexpected file: ${file}`);
-      const path = `${root}/${dir.name}/${file}`;
+    for (const file of await readdir(`${root}/${dir.name}`, {
+      withFileTypes: true,
+    })) {
+      if (workingFiles.has(file.name)) continue;
+      if (file.isDirectory() && file.name === "data") continue;
+      if (file.isDirectory())
+        throw new Error(`Unexpected directory: ${file.name}`);
+      if (!file.name.endsWith(".mdx"))
+        throw new Error(`Unexpected file: ${file.name}`);
+      const path = `${root}/${dir.name}/${file.name}`;
       const source = await readFile(path, "utf8");
       const parsed = articleSchema.safeParse(frontmatter(source));
       if (!parsed.success) throw new Error(`${path}: ${parsed.error.message}`);
       const a = parsed.data,
         key = `${a.slug}/${a.lang}`;
-      if (a.slug !== dir.name || file !== `${a.lang}.mdx`)
+      if (a.slug !== dir.name || file.name !== `${a.lang}.mdx`)
         throw new Error(`${path}: slug/lang must match directory/filename`);
       let tldrBlocks: string[];
       try {

@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="330" viewBox="0 0 800 330" role="img" aria-labelledby="title desc">
+  <title id="title">固定分块与 CDC 的切点差异</title>
+  <desc id="desc">插入三个字节后，固定分块的下游块全部变化；CDC 主要影响插入点附近的块，下游块仍可复用。</desc>
+  <rect width="800" height="330" fill="#ffffff"/>
+  <defs>
+    <marker id="arrow-red" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#dc5a3a"/>
+    </marker>
+    <marker id="arrow-green" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#16a34a"/>
+    </marker>
+  </defs>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+    <text x="24" y="44" font-size="30" font-weight="700" fill="#111827">CDC：切点跟着内容走</text>
+    <text x="24" y="72" font-size="17" fill="#6b7280">插入 3 字节后，固定分块的下游全变；CDC 只影响插入点附近。</text>
+
+    <text x="24" y="116" font-size="21" font-weight="700" fill="#1f2937">固定分块</text>
+    <text x="24" y="140" font-size="15" fill="#6b7280">按绝对偏移切</text>
+
+    <g>
+      <rect x="160" y="100" width="77" height="48" fill="#eef4fb" stroke="#bfd3ea"/>
+      <rect x="237" y="100" width="77" height="48" fill="#eef4fb" stroke="#bfd3ea"/>
+      <rect x="314" y="100" width="77" height="48" fill="#eef4fb" stroke="#bfd3ea"/>
+      <rect x="391" y="100" width="77" height="48" fill="#eef4fb" stroke="#bfd3ea"/>
+      <rect x="468" y="100" width="77" height="48" fill="#fde8dc" stroke="#e2a184"/>
+      <rect x="545" y="100" width="77" height="48" fill="#fde8dc" stroke="#e2a184"/>
+      <rect x="622" y="100" width="77" height="48" fill="#fde8dc" stroke="#e2a184"/>
+      <rect x="699" y="100" width="77" height="48" fill="#fde8dc" stroke="#e2a184"/>
+      <g stroke="#6b7280" stroke-width="1">
+        <line x1="160" y1="96" x2="160" y2="100"/>
+        <line x1="237" y1="96" x2="237" y2="100"/>
+        <line x1="314" y1="96" x2="314" y2="100"/>
+        <line x1="391" y1="96" x2="391" y2="100"/>
+        <line x1="468" y1="96" x2="468" y2="100"/>
+        <line x1="545" y1="96" x2="545" y2="100"/>
+        <line x1="622" y1="96" x2="622" y2="100"/>
+        <line x1="699" y1="96" x2="699" y2="100"/>
+        <line x1="776" y1="96" x2="776" y2="100"/>
+      </g>
+      <line x1="468" y1="94" x2="468" y2="154" stroke="#dc5a3a" stroke-width="4"/>
+      <text x="468" y="94" font-size="13" fill="#dc5a3a" text-anchor="middle">插入 3 B</text>
+      <text x="160" y="172" font-size="15" fill="#dc5a3a">下游 4 个块都变成新内容</text>
+      <path d="M476 160 H770" stroke="#dc5a3a" stroke-width="1.5" marker-end="url(#arrow-red)"/>
+    </g>
+
+    <text x="24" y="220" font-size="21" font-weight="700" fill="#1f2937">CDC</text>
+    <text x="24" y="244" font-size="15" fill="#6b7280">按内容边界切</text>
+
+    <g>
+      <rect x="160" y="204" width="70" height="48" fill="#eef8f1" stroke="#b8dfc5"/>
+      <rect x="230" y="204" width="90" height="48" fill="#eef8f1" stroke="#b8dfc5"/>
+      <rect x="320" y="204" width="55" height="48" fill="#eef8f1" stroke="#b8dfc5"/>
+      <rect x="375" y="204" width="85" height="48" fill="#eef8f1" stroke="#b8dfc5"/>
+      <rect x="460" y="204" width="95" height="48" fill="#fde8dc" stroke="#e2a184"/>
+      <rect x="555" y="204" width="70" height="48" fill="#eef8f1" stroke="#b8dfc5"/>
+      <rect x="625" y="204" width="80" height="48" fill="#eef8f1" stroke="#b8dfc5"/>
+      <rect x="705" y="204" width="71" height="48" fill="#eef8f1" stroke="#b8dfc5"/>
+      <g stroke="#6b7280" stroke-width="1">
+        <line x1="160" y1="200" x2="160" y2="204"/>
+        <line x1="230" y1="200" x2="230" y2="204"/>
+        <line x1="320" y1="200" x2="320" y2="204"/>
+        <line x1="375" y1="200" x2="375" y2="204"/>
+        <line x1="460" y1="200" x2="460" y2="204"/>
+        <line x1="555" y1="200" x2="555" y2="204"/>
+        <line x1="625" y1="200" x2="625" y2="204"/>
+        <line x1="705" y1="200" x2="705" y2="204"/>
+        <line x1="776" y1="200" x2="776" y2="204"/>
+      </g>
+      <line x1="468" y1="198" x2="468" y2="258" stroke="#dc5a3a" stroke-width="4"/>
+      <text x="468" y="192" font-size="14" fill="#dc5a3a" text-anchor="middle">插入 3 B</text>
+      <text x="160" y="276" font-size="15" fill="#16a34a">只影响插入点附近的 1 个块；下游块内容不变</text>
+      <path d="M476 264 H770" stroke="#16a34a" stroke-width="1.5" marker-end="url(#arrow-green)"/>
+    </g>
+
+    <g font-size="13" fill="#6b7280">
+      <rect x="24" y="294" width="12" height="12" fill="#eef8f1" stroke="#b8dfc5"/>
+      <text x="42" y="305">可复用</text>
+      <rect x="110" y="294" width="12" height="12" fill="#fde8dc" stroke="#e2a184"/>
+      <text x="128" y="305">新块</text>
+      <text x="188" y="305">小刻度 = 切点</text>
+    </g>
+  </g>
+</svg>

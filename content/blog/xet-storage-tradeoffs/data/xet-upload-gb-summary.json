@@ -1,0 +1,143 @@
+{
+  "comparison": {
+    "lfs_uploaded_bytes": 3221225472,
+    "saving_vs_lfs": 0.6552724583695333,
+    "xet_over_lfs": 0.34472754163046676,
+    "xet_uploaded_bytes": 1110445138
+  },
+  "experiment": "private-upload-gb-v1",
+  "fixture": {
+    "base_size": 1073741824,
+    "edit_bytes_per_version": 16777216,
+    "edit_region_size": 2097152,
+    "edit_regions": 8,
+    "files": [
+      {
+        "edited_bytes": 0,
+        "index": 0,
+        "path": "versions/v0.bin",
+        "sha256": "6bc14b11382a223e9f456bfaddc4a8ebfd7c26bde154d74cd855e293bf65007a",
+        "size": 1073741824
+      },
+      {
+        "edited_bytes": 16777216,
+        "index": 1,
+        "path": "versions/v1.bin",
+        "sha256": "3189f580a93ebc0916ccf2f1d732c4e37af014e4d6235f9cfc061ad65c5c48cd",
+        "size": 1073741824
+      },
+      {
+        "edited_bytes": 16777216,
+        "index": 2,
+        "path": "versions/v2.bin",
+        "sha256": "16d94914e647bc2075e2d03899031c3c85668288349fe9a92eafbd97e53b3b48",
+        "size": 1073741824
+      }
+    ],
+    "seed": 2026112903,
+    "versions": 3
+  },
+  "harness": {
+    "code_commit": "9f2c2c63637b086ed95dad671f7f5e386bdbaa1d",
+    "code_dirty": false
+  },
+  "run_id": "20261129T112653Z-9f2c2c63",
+  "source": {
+    "commit": "9f2c2c63637b086ed95dad671f7f5e386bdbaa1d",
+    "repository": "https://github.com/PokIsemaine/xet-storage-experiments",
+    "result_url": "https://github.com/PokIsemaine/xet-storage-experiments/tree/9f2c2c63637b086ed95dad671f7f5e386bdbaa1d/results/20261129T112653Z-9f2c2c63"
+  },
+  "validation_passed": true,
+  "variants": {
+    "lfs": {
+      "median_wall_ms": 158739.309,
+      "runs": 3,
+      "total_deduped_bytes": 0,
+      "total_logical_bytes": 3221225472,
+      "total_new_bytes": 3221225472,
+      "total_uploaded_bytes": 3221225472,
+      "total_wall_ms": 481161.157,
+      "upload_saving_ratio": 0.0,
+      "versions": [
+        {
+          "deduped_bytes": 0,
+          "deduped_bytes_by_global_dedup": 0,
+          "deduped_bytes_by_local_dedup": 0,
+          "logical_bytes": 1073741824,
+          "new_bytes": 1073741824,
+          "shard_bytes_uploaded": 0,
+          "uploaded_bytes": 1073741824,
+          "version": 0,
+          "wall_ms": 158739.309
+        },
+        {
+          "deduped_bytes": 0,
+          "deduped_bytes_by_global_dedup": 0,
+          "deduped_bytes_by_local_dedup": 0,
+          "logical_bytes": 1073741824,
+          "new_bytes": 1073741824,
+          "shard_bytes_uploaded": 0,
+          "uploaded_bytes": 1073741824,
+          "version": 1,
+          "wall_ms": 157295.36
+        },
+        {
+          "deduped_bytes": 0,
+          "deduped_bytes_by_global_dedup": 0,
+          "deduped_bytes_by_local_dedup": 0,
+          "logical_bytes": 1073741824,
+          "new_bytes": 1073741824,
+          "shard_bytes_uploaded": 0,
+          "uploaded_bytes": 1073741824,
+          "version": 2,
+          "wall_ms": 165126.488
+        }
+      ]
+    },
+    "xet": {
+      "median_wall_ms": 11277.878,
+      "runs": 3,
+      "total_deduped_bytes": 2112161486,
+      "total_logical_bytes": 3221225472,
+      "total_new_bytes": 1109063986,
+      "total_uploaded_bytes": 1110445138,
+      "total_wall_ms": 186365.27099999998,
+      "upload_saving_ratio": 0.6552724583695333,
+      "versions": [
+        {
+          "deduped_bytes": 0,
+          "deduped_bytes_by_global_dedup": 0,
+          "deduped_bytes_by_local_dedup": 0,
+          "logical_bytes": 1073741824,
+          "new_bytes": 1073741824,
+          "shard_bytes_uploaded": 804960,
+          "uploaded_bytes": 1074680496,
+          "version": 0,
+          "wall_ms": 165111.599
+        },
+        {
+          "deduped_bytes": 1056119911,
+          "deduped_bytes_by_global_dedup": 0,
+          "deduped_bytes_by_local_dedup": 1056119911,
+          "logical_bytes": 1073741824,
+          "new_bytes": 17621913,
+          "shard_bytes_uploaded": 420336,
+          "uploaded_bytes": 18044505,
+          "version": 1,
+          "wall_ms": 11277.878
+        },
+        {
+          "deduped_bytes": 1056041575,
+          "deduped_bytes_by_global_dedup": 0,
+          "deduped_bytes_by_local_dedup": 1056041575,
+          "logical_bytes": 1073741824,
+          "new_bytes": 17700249,
+          "shard_bytes_uploaded": 17760,
+          "uploaded_bytes": 17720137,
+          "version": 2,
+          "wall_ms": 9975.794
+        }
+      ]
+    }
+  }
+}

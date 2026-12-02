@@ -14,8 +14,11 @@ const documents = [];
 for (const dir of (await readdir("content/blog")).filter(
   (name) => name !== ".gitkeep",
 ))
-  for (const file of await readdir(`content/blog/${dir}`)) {
-    const source = await readFile(`content/blog/${dir}/${file}`, "utf8");
+  for (const file of await readdir(`content/blog/${dir}`, {
+    withFileTypes: true,
+  })) {
+    if (!file.isFile() || !file.name.endsWith(".mdx")) continue;
+    const source = await readFile(`content/blog/${dir}/${file.name}`, "utf8");
     const a = articleSchema.parse(frontmatter(source));
     pages.push(a);
     documents.push({ a, source });
