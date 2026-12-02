@@ -165,39 +165,37 @@ Reproduction level: interactive demo / smoke test / full result
 
 文章中的每个实验数字都应能定位到 `runs` 或 `artifacts`。图表生成脚本也属于实验仓库；博客只保存最终图和生成时的输入版本。
 
-## 文章复现块模板
+## 文章入口说明模板
 
 ```mdx
-## 复现实验
+## 实验入口
 
-- 复现等级：快速验证。验证依赖、数据读取和核心路径，不重跑完整性能基准。
 - 固定版本：[实验代码](https://github.com/<owner>/<repo>/tree/<commit>)、[数据](https://huggingface.co/datasets/<owner>/<dataset>/tree/<revision>)。
-- 快速验证：[Colab notebook](https://colab.research.google.com/github/<owner>/<repo>/blob/<commit>/notebooks/<name>.ipynb)，约 2 分钟；本地入口见[实验仓库快速开始](https://github.com/<owner>/<repo>/blob/<commit>/README.md#quick-start)。
-- 完整复现：[完整运行说明](https://github.com/<owner>/<repo>/blob/<commit>/REPRODUCE.md#full-run)，需要 1 × A100 40GB，约 2 小时。
+- 小规模检查：[Colab notebook](https://colab.research.google.com/github/<owner>/<repo>/blob/<commit>/notebooks/<name>.ipynb)，约 2 分钟；本地入口见[实验仓库快速开始](https://github.com/<owner>/<repo>/blob/<commit>/README.md#quick-start)。
+- 完整运行：[完整运行说明](https://github.com/<owner>/<repo>/blob/<commit>/REPRODUCE.md#full-run)，需要 1 × A100 40GB，约 2 小时。
 - 原始结果：[manifest](https://github.com/<owner>/<repo>/releases/download/<tag>/manifest.json)。
 - 范围：当前证据只覆盖这个模型和负载；完整结果依赖付费 GPU。
 ```
 
 模板中的数字和链接必须替换为真实值。运行命令、成功信号、代码 tag 或 commit、数据 revision 和结果编号写在实验仓库的 README、REPRODUCE.md 或 manifest 中；文章只显示描述性链接文字，并让链接目标固定到对应版本。
 
-正文不必写完整的 image digest、CPU 型号、内核参数和所有 workload 参数；把这些放进 `REPRODUCE.md` 和 manifest，正文保留固定版本入口、复现等级和适用范围。
+正文不必写完整的 image digest、CPU 型号、内核参数和所有 workload 参数；把这些放进 `REPRODUCE.md` 和 manifest，正文保留固定版本入口和适用范围。
 
 非模型实验把入口和环境替换为对应的容器或 VM：
 
 ```mdx
-## 复现实验
+## 实验入口
 
-- 复现等级：快速验证。容器验证代码路径和示例负载，不替代同型号主机上的性能测量。
 - 固定版本：[实验代码与结果](https://github.com/<owner>/<repo>/tree/<commit>)、[结果清单](https://github.com/<owner>/<repo>/blob/<commit>/results/manifest.json)。
 - 环境：预构建镜像见[容器入口](https://github.com/<owner>/<repo>/pkgs/container/<image>)；完整 digest、主机、内核、网络配置和运行命令见 [REPRODUCE.md](https://github.com/<owner>/<repo>/blob/<commit>/REPRODUCE.md)。
-- 快速验证：[仓库快速开始](https://github.com/<owner>/<repo>/blob/<commit>/README.md#quick-start)，约 5 分钟。
-- 完整复现：[完整运行说明](https://github.com/<owner>/<repo>/blob/<commit>/REPRODUCE.md#full-run)，约 30 分钟；需要 8 vCPU、32GB、独立 NVMe 实例和 Linux 6.8。
+- 小规模检查：[仓库快速开始](https://github.com/<owner>/<repo>/blob/<commit>/README.md#quick-start)，约 5 分钟。
+- 完整运行：[完整运行说明](https://github.com/<owner>/<repo>/blob/<commit>/REPRODUCE.md#full-run)，约 30 分钟；需要 8 vCPU、32GB、独立 NVMe 实例和 Linux 6.8。
 - 范围：共享云主机的 I/O 和网络噪声会让绝对数值不可比；跨实例类型只能比较相对变化。
 ```
 
-`8 vCPU、32GB、NVMe、Linux 6.8` 放在完整复现条目里，是为了让读者判断时间和预算，不是为了证明环境已经固定完整。镜像 digest、磁盘型号、文件系统、挂载参数、网络、workload、warm-up、重复次数和 seed 继续放在 `REPRODUCE.md`。绝对吞吐、p95 和容差若要出现，应作为结果分析写在正文，而不是塞进复现步骤。
+`8 vCPU、32GB、NVMe、Linux 6.8` 放在完整运行条目里，是为了让读者判断时间和预算，不是为了证明环境已经固定完整。镜像 digest、磁盘型号、文件系统、挂载参数、网络、workload、warm-up、重复次数和 seed 继续放在 `REPRODUCE.md`。绝对吞吐、p95 和容差若要出现，应作为结果分析写在正文，而不是塞进复现步骤。
 
-快速验证和完整复现应使用同一个固定镜像或 VM。若完整实验必须裸机，实验仓库要提供 `make bench` 等入口并说明为什么容器或 VM 不适用；文章只链接到该说明。
+小规模检查和完整运行应使用同一个固定镜像或 VM。若完整实验必须裸机，实验仓库要提供 `make bench` 等入口并说明为什么容器或 VM 不适用；文章只链接到该说明。
 
 若没有同一固定环境的重复测量，不要写 `±5%`。写作者单次/多次运行的实测值，并说明跨机器只比较相对趋势，比给出虚假的精确容差更有用。
 
@@ -206,7 +204,7 @@ Reproduction level: interactive demo / smoke test / full result
 1. 用无痕窗口或另一个账号打开链接。
 2. 记录登录、排队、构建和首次输出的实际耗时。
 3. 从页面内的说明开始操作，不借助作者机器的命令历史。
-4. 运行快速验证，核对成功信号、单位和必要范围。
+4. 运行小规模检查，核对成功信号、单位和必要范围。
 5. 关闭会话后重新打开，确认不依赖未写明的持久状态。
 6. 记录硬件、费用、配额和会话回收规则。
-7. 如果只能验证公开 demo，把复现等级写成交互展示，并另行给出快速验证或完整复现路径。
+7. 如果只能验证公开 demo，另行给出小规模检查或完整运行路径。

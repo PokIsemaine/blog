@@ -162,7 +162,7 @@ Xet 保留 Git LFS pointer，并通过 LFS bridge 让旧客户端读取（见[�
 
 ## 实测与边界：上传复用与默认下载
 
-实验先看上传：64 MiB 与 1 GiB 各三个连续版本累计传输多少、耗时多少，节省又落在哪些版本。随后转向下载：客户端先下载 v1，仓库更新到 v2 后再下载 v2。上传用 LFS 做端到端基线，下载用 LFS bridge 做文件级 HTTP 基线。实验只比较 Xet 整体和 LFS；Hub 托管路径不暴露切块参数，不单独测量 CDC、块大小或 xorb 聚合的贡献。实验代码和 64 MiB 上传步骤见固定版本的[实验仓库](https://github.com/PokIsemaine/xet-storage-experiments/tree/9f2c2c63637b086ed95dad671f7f5e386bdbaa1d#reproduce)；1 GiB 上传和更新后下载的展示快照、run ID 与 SHA-256 校验值见[固定快照](https://github.com/PokIsemaine/blog/tree/576c7da98571ba9b2575f8737cbf50bbf63e93ce/content/blog/xet-storage-tradeoffs/data)。
+实验先看上传：64 MiB 与 1 GiB 各三个连续版本累计传输多少、耗时多少，节省又落在哪些版本。随后转向下载：客户端先下载 v1，仓库更新到 v2 后再下载 v2。上传用 LFS 做端到端基线，下载用 LFS bridge 做文件级 HTTP 基线。实验只比较 Xet 整体和 LFS；Hub 托管路径不暴露切块参数，不单独测量 CDC、块大小或 xorb 聚合的贡献。实验代码见[实验仓库](https://github.com/PokIsemaine/xet-storage-experiments/tree/9f2c2c63637b086ed95dad671f7f5e386bdbaa1d#reproduce)，1 GiB 上传与 v1→v2 下载的数据见[固定快照](https://github.com/PokIsemaine/blog/tree/576c7da98571ba9b2575f8737cbf50bbf63e93ce/content/blog/xet-storage-tradeoffs/data)。
 
 ### 上传：64 MiB 与 1 GiB 三版复用
 
