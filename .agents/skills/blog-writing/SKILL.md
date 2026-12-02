@@ -48,6 +48,7 @@ zh.mdx/en.mdx   第 3 层：具体正文。只承接 flow 中确认的核心与�
 4. 需要改元数据或组件时，再读 `src/lib/schema.ts`、`src/components/blog/mdx.tsx` 和 `scripts/validate-content.ts`。
 5. 如果 `argument` 报告实验、基准、消融或数据分析，或 `practice` 报告评测结果（包括 baseline、before/after 或受控对照），再读 `.agents/skills/reproducible-experiment/SKILL.md`。
 6. 需要整理讨论或交接正文时，读 [references/discussion-log-template.md](references/discussion-log-template.md)、[references/article-flow-template.md](references/article-flow-template.md)、[references/article-flow-template-practice.md](references/article-flow-template-practice.md) 和 [references/body-writing-template.md](references/body-writing-template.md)。
+7. 需要检索外部资料、核对证据或做多来源调研时，读 `.agents/skills/myskills/SKILL.md`，按其路由使用共享 `research` 和 `multi-search`。
 
 ### 选题质量门
 
@@ -122,6 +123,8 @@ zh.mdx/en.mdx   第 3 层：具体正文。只承接 flow 中确认的核心与�
 选题通过后，先创建 `content/blog/<stable-slug>/discussion.md`，使用 [references/discussion-log-template.md](references/discussion-log-template.md)。它不是面向读者的草稿，可以混乱，也可以保留失败方向和互相冲突的假设。
 
 讨论阶段只更新 `discussion.md`，不要创建或修改 `zh.mdx` / `en.mdx`。用户的问题、你的回答、资料摘录、反例、备选结构、实现尝试和“这部分要不要写”的犹豫都留在讨论记录里。需要核对正文事实时，只读正文，不借机改正文。
+
+需要外部证据时，先按共享 `research` skill 冻结当前答案、列出会改变结论的缺口，再用 `multi-search` 路由检索；只把改变结论、置信度、机制、范围或比较的材料写进讨论记录。
 
 已有文章需要实质修改时也先走这一层：把修改原因、受影响的主张、证据缺口和候选方案写入 `discussion.md`，再决定是否需要更新 flow。
 
