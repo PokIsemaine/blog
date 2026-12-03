@@ -98,7 +98,7 @@ export default async function Article({ params }: Props) {
           ) : undefined
         }
       >
-        <DocsBody>
+        <DocsBody className="article-body">
           <Body components={{ ...mdxComponents, Cite }} />
           {!a.references.length && footer}
         </DocsBody>
