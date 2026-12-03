@@ -101,7 +101,11 @@ test("presentation subtype rules require their corresponding medium", () => {
     assert.equal(ruleApplicability(rule, table), false);
     assert.equal(ruleApplicability(rule, image), true);
   }
-  for (const name of ["experiment-table", "non-data-table"]) {
+  for (const name of [
+    "experiment-table",
+    "taxonomy-table",
+    "comparison-table",
+  ]) {
     const rule = `review-rules/05-presentation/tables/${name}.md`;
     assert.equal(ruleApplicability(rule, text), false);
     assert.equal(ruleApplicability(rule, image), false);
