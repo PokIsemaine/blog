@@ -28,6 +28,8 @@ description: Use when writing, revising, translating, or publishing articles und
 6. **翻译。** 中文稿确认且任务包含翻译时生成 `en.mdx`；相同 slug，`lang: en`，默认 draft。保留数字、引用、术语、范围与证据强度，标题、描述和 TLDR 按目标语言重写；中文有实质修改时同步检查译文，再校验和预览。
 7. **发布。** 只有当前任务已明确授权发布才改对应语言的状态，执行构建与导出检查。两种语言可分别发布；发布授权不自动包含 merge。PR 按[关联规则](../../../../review-rules/06-other/pr-issue-link.md)链接 issue，核验实际发布结果后再报告成功。
 
+系统设计主题在讨论与 flow 阶段可配合[系统设计写作模板](../../../../example/system-design-writing-template.md)，选择方案推导或真实系统演进的展开方式；它补充现有 `argument` / `practice` flow，不新增文章类型或确认节点。Flow 确认后再展开关键设计小节与图。
+
 ## 按需调用与交接
 
 | 触发                                   | 调用                                                                                      | 接收结果                                                |

@@ -7,6 +7,7 @@
 | 讨论   | [讨论记录](discussion-log-template.md)                    | 记录问题、假设、来源、反例和备选方向       |
 | Flow   | [论证型 flow](article-flow-template.md)                   | 收敛 `argument` 的主结论与证据链           |
 | Flow   | [实践分析型 flow](article-flow-template-practice.md)      | 收敛 `practice` 的产物、决策链、评测与边界 |
+| 专项   | [系统设计写作](system-design-writing-template.md)         | 补充设计推导、系统演进、关键选择与图示安排 |
 | 正文   | [正文写作](body-writing-template.md)                      | 将已确认的 flow 转为正文并做反向提纲检查   |
 | Review | [审查结果](review-result-template.md)                     | 本地报告、PR review comment 和 CI 摘要共用 |
 | 实验   | [实验仓库交付](experiment-repo-template.md)               | 外部仓库的复现说明、结果索引与验证记录     |
