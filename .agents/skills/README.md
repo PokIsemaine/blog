@@ -29,7 +29,7 @@
 | [knowledge-gap-issue](atomic/knowledge-gap-issue/SKILL.md)                     | 陌生概念与上下文 → 解释、归位、草稿或 issue    | 不因“不懂”自动授权外部写入；不跨讨论阶段改正文 |
 | [myskills](atomic/myskills/SKILL.md)                                           | 能力需求 → 已核验并读取的共享 skill 或依赖缺口 | 定位与路由，不接管原任务或复制私有内容         |
 
-`.github/review-skills/` 是 AI reviewer 指南，不属于本任务 skill 目录。
+CI reviewer 由 `.github/ai-review.json` 配置，自动加载 `review-rules/`，不另维护一份内容规则。
 
 ## 安装共享 skill（按需）
 
