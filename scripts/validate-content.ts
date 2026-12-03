@@ -9,6 +9,7 @@ import {
 } from "../src/lib/tldr-length";
 import { validateArticleImages } from "./article-image-policy";
 import { validateAnimatedImages } from "./gif-policy";
+import { validateCitations } from "./citation-policy";
 
 const workingFiles = new Set(["discussion.md", "flow.md"]);
 
@@ -50,6 +51,7 @@ export async function validateContent(root = "content/blog") {
       }
       await validateAnimatedImages(source, path);
       await validateArticleImages(source, path);
+      validateCitations(source, a.references, path);
       if (seen.has(key)) throw new Error(`Duplicate ${key}`);
       seen.add(key);
       count++;

@@ -309,6 +309,23 @@ The article page uses Fumadocs `DocsBody`, `EditOnGitHub`, its scroll-aware TOC 
 
 Official references: [MDX code blocks](https://www.fumadocs.dev/docs/ui/components/codeblock), [search](https://www.fumadocs.dev/docs/search), [static builds](https://www.fumadocs.dev/docs/deploying/static), [inline TOC](https://www.fumadocs.dev/docs/ui/components/inline-toc).
 
+### Article references
+
+Declare cited sources in optional frontmatter `references`. IDs are unique within an article and use lowercase letters, digits and single hyphens. Each entry requires a real title and an absolute HTTP(S) source URL; `authors`, `year` (an integer) and `version` are optional and should contain verified information only.
+
+```yaml
+references:
+  - id: mdx-components
+    title: Using MDX — Components
+    url: https://mdxjs.com/docs/using-mdx/#components
+```
+
+Place `<Cite id="mdx-components" />` next to the supported claim. `Cite` is available without an import; its `id` must be a literal string, with no other props or children. Write markers directly in MDX, outside JavaScript expressions, exports or attribute values, so validation can resolve them without executing article code. The marker shows `[1]` and links to the corresponding source; numbering follows declaration order and repeated citations reuse the same number. Add a page, section or figure locator in the surrounding prose when needed to identify the supporting passage. Source titles link directly to their original URLs.
+
+The bibliography appears to the right of the body on screens at least 1280px wide, keeping the TOC on the left. Smaller screens place the same bibliography below the body. There is a single set of fragment targets at all sizes; navigation and source links work without JavaScript. Long source lists scroll inside the desktop panel, and a selected source is highlighted. Articles without declarations keep their existing layout; ordinary external links remain ordinary links and are not automatically added to the bibliography.
+
+`npm run validate` checks duplicate IDs, metadata, URL schemes and unresolved or dynamic citation markers using the MDX syntax tree, excluding code examples and comments. This checks correspondence only; it does not fetch sources or establish that a citation supports a claim. The [citation review rules](review-rules/06-other/citation.md) separately check source identity, faithful attribution, relevant versions, correspondence with the body and the limits of source verification. New numbered checks are discovered automatically by the existing reviewer and included in its per-check ledger and statistics.
+
 ### Review rules
 
 Review proceeds from the article core through sections, paragraphs and sentences to tables and figures. Each text level groups common requirements in `general.md`; specialized objects such as problem sections, experiments and mathematical notation have separate files. Structure and flow are checked alongside content, purpose and expression, not as the only concern. Figures and tables are classified by purpose, then checked by their constituent elements; each element distinguishes strict prohibitions from recommendations. See the [figure](review-rules/05-presentation/figures/README.md) and [table](review-rules/05-presentation/tables/README.md) indexes. Evidence, citations, terminology and reproduction requirements are checked alongside the relevant claim. See the [layered rule catalog](review-rules/README.md) for all criteria and ownership boundaries.

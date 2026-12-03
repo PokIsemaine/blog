@@ -35,6 +35,8 @@
 
 **验收结论单独读取。** 已确认且未解决的严格禁止项给 `Review-Status: reject`；审查完成且只有建议时可给 `accept`；关键证据未核验、审查未完成时给 `incomplete`。没有审查对象由脚本给 `skipped`。CI 只解析这一行，不把 reject 改写为 accept。合并门禁取决于分支规则；Reviewer 自身的禁令不能当作文章缺陷报告。
 
+引用审查沿“具体主张／图表 → 正文引用 → 来源条目 → 原文”核对，见[引用与来源边界](06-other/citation.md)。结构校验通过、链接可访问和原文支持主张是不同结论；关键来源未能核验时列出范围与限制，不编造核验结果。
+
 ## 各层规则
 
 - **文章核心**：[通用要求](01-article/general.md)集中主线、身份、场景与选题价值；[论证型](01-article/argument.md)、[实践型](01-article/practice.md)按文章类型叠加；[摘要与 TLDR](01-article/summary.md)独立核对。Reviewer 的核心概括格式见[结果模板](../example/review-result-template.md)。
