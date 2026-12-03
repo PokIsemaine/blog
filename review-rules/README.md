@@ -1,21 +1,24 @@
 # 分层 Review 规则
 
-按“文章核心 → 章节 flow → 段落 flow → 段内句间 flow → 具体展示”的顺序审查。第六层的证据、引用、术语和复现要求贯穿前五层，在对应主张出现时核对。
+按“文章核心 → 章节 → 段落 → 句子 → 表格与图片”的层级审查，既检查内容、职责与取舍，也检查结构、表达和衔接。证据、引用、术语与复现要求在对应主张出现时核对，不等到最后才检查。
 
-| 层级             | 目录                                                         | 要回答的问题                                     | 审查时先形成的判断                                   |
-| ---------------- | ------------------------------------------------------------ | ------------------------------------------------ | ---------------------------------------------------- |
-| 1. 文章核心      | [01-article](01-article/)                                    | 文章为谁解决什么问题，新增什么，证据支持到哪里？ | 一段话概括读者、场景、主线、贡献、证据和边界         |
-| 2. 章节 flow     | [02-section-flow](02-section-flow/)                          | 每章介绍什么，为什么放在这里？                   | 逐章说明任务、前置认识、信息增量及对主线的作用       |
-| 3. 段落 flow     | [03-paragraph-flow](03-paragraph-flow/)                      | 每段介绍什么，段与段如何推进？                   | 逐段写一句意图，检查它们能否连成章节论证             |
-| 4. 段内句间 flow | [04-sentence-flow](04-sentence-flow/)                        | 后一句如何接住前一句，读者需要补哪一步？         | 识别因果、例证、转折、递进、限定和指代               |
-| 5.1 句子展示     | [05-presentation/sentences](05-presentation/sentences/)      | 一句话怎样表达才准确、直接、易懂？               | 检查主干、修饰、语态、句长和公式说明                 |
-| 5.2 表格展示     | [05-presentation/tables](05-presentation/tables/README.md)   | 表格服务什么比较或查阅任务？                     | 先选表格类型，再按表头、行列、单元格、表注等要素检查 |
-| 5.3 图片展示     | [05-presentation/figures](05-presentation/figures/README.md) | 图要解释结构、方法，还是实验结果？               | 先选图片类型，再按组件、连线、坐标、图注等要素检查   |
-| 6. 其他          | [06-other](06-other/)                                        | 来源、证据、术语、复现与审查条件是否成立？       | 核对引用支撑关系、版本、实验归因和访问边界           |
+| 层级        | 目录                                                         | 检查对象                                     | 审查依据                                             |
+| ----------- | ------------------------------------------------------------ | -------------------------------------------- | ---------------------------------------------------- |
+| 1. 文章核心 | [01-article](01-article/)                                    | 读者、场景、贡献、主线与边界                 | 正文中的主张、产物、证据及适用范围                   |
+| 2. 章节     | [02-section](02-section/)                                    | 章节职责、材料取舍、前提与顺序，以及特定章节 | 哪章回答哪个问题、缺哪项前提；问题与实验章节另查专项 |
+| 3. 段落     | [03-paragraph](03-paragraph/)                                | 单段意图、材料关系与相邻段推进               | 哪些句子服务同一目的、哪些前提或关系缺失             |
+| 4. 句子     | [04-sentence](04-sentence/)                                  | 句意、句法负担、用词及相邻句关系             | 具体主语、条件、指代、推理；公式符号另查专项         |
+| 5. 表格     | [05-presentation/tables](05-presentation/tables/README.md)   | 通用排版及实验、分类、方案比较               | 表头、行列、单元格、表注和可追溯数据                 |
+| 6. 图片     | [05-presentation/figures](05-presentation/figures/README.md) | 通用展示及架构、方法、实验、交互图           | 边界、组件、连线、坐标、图注与实际成图               |
+| 7. 其他     | [06-other](06-other/)                                        | 证据、来源、术语、复现与确定性条件           | 对应主张的来源/结果、固定版本与脚本检查记录          |
 
 “文章核心的一段话”是 reviewer 对文章的概括，不是要求正文压成一段，也不是替作者补造贡献。`argument` 概括主结论，`practice` 概括核心产物/做法及其评测结果。章节和段落的意图表用于核对结构，不要求正文使用固定章节名。
 
 上层主线或章节顺序有问题时，先定位结构问题。对同一个缺口只报告一条最直接规则，不要同时把它写成章节、段落和句子问题。独立存在的局部错误仍应指出，不能因为主线未收敛就跳过事实核对。
+
+## 写作与制图前使用
+
+这些规则也用于写作、制图前的目标准备。生成前按当前对象读取适用规则，具体步骤与交接方式见 [skill 共用约定：生成前的验收目标](../.agents/skills/README.md#生成前的验收目标)。方法留在 skill，模板留在 `example/`，本目录维护验收标准及强度；写前准备不新增内容禁令或确认节点。
 
 ## 约束强度
 
@@ -34,19 +37,98 @@
 
 ## 各层规则
 
-- **文章核心**：[核心概括](01-article/article-core.md)、[原创贡献](01-article/original-contribution.md)、[单一主线](01-article/single-conclusion.md)、[标题与 slug](01-article/title-slug-alignment.md)、[场景与 workload](01-article/workload-specificity.md)、[TLDR](01-article/summary.md)、[实践交付](01-article/practice-report.md)。
-- **章节 flow**：[章节任务与顺序](02-section-flow/section-flow.md)、[开篇](02-section-flow/opening.md)、[问题部分](02-section-flow/problem-section.md)、[整体思路](02-section-flow/high-level-idea.md)、[实验顺序](02-section-flow/experiment-order.md)、[实验详略](02-section-flow/experiment-description.md)。
-- **段落 flow**：[段落推进](03-paragraph-flow/paragraph-flow.md)、[单段意图](03-paragraph-flow/paragraph-intent.md)。
-- **段内句间 flow**：[句间关系](04-sentence-flow/sentence-flow.md)。
-- **句子展示**：[直接表达](05-presentation/sentences/direct-writing.md)、[学术表达](05-presentation/sentences/academic-expression.md)、[公式与符号](05-presentation/sentences/notation.md)。
+- **文章核心**：[通用要求](01-article/general.md)集中主线、身份、场景与选题价值；[论证型](01-article/argument.md)、[实践型](01-article/practice.md)按文章类型叠加；[摘要与 TLDR](01-article/summary.md)独立核对。Reviewer 的核心概括格式见[结果模板](../example/review-result-template.md)。
+- **章节**：[通用要求](02-section/general.md)集中职责、取舍、前提、顺序与开篇；[问题部分](02-section/problem.md)、[实验章节](02-section/experiments.md)分别处理专项条件。
+- **段落**：[通用要求](03-paragraph/general.md)集中单段意图、材料选择、段内组织与段间推进；当前没有需要独立文件的专项类型。
+- **句子**：[通用要求](04-sentence/general.md)集中句意、句法、语体与句间关系；[公式与符号](04-sentence/notation.md)单独核对数学表达。
 - **表格展示**：先看[类型与组成要素](05-presentation/tables/README.md)，再应用通用要求和对应类型规则。
 - **图片展示**：先看[类型与组成要素](05-presentation/figures/README.md)，再应用通用要求、对应类型及交互等附加规则。
 - **其他**：[证据](06-other/evidence.md)、[引用](06-other/citation.md)、[术语](06-other/terminology.md)、[消融](06-other/ablation.md)、[消融复现](06-other/reproducible-ablation.md)、[实验复现](06-other/reproducible-experiment.md)、[审查长度](06-other/article-length.md)、[PR 关联](06-other/pr-issue-link.md)。
 
+## 固定编码与统计单位
+
+规则组使用语义编码，具体检查项使用数字后缀。例如：
+
+```md
+<!-- review-rule: RR-SEC-GENERAL -->
+
+## 严格禁止
+
+- <!-- check: 001 --> 不得以套模板为由编造案例或证据。
+
+## 建议
+
+- <!-- check: 002 --> 指出每章回答的问题及依赖的前提。
+```
+
+完整检查项编码为 `RR-SEC-GENERAL.001`、`RR-SEC-GENERAL.002`。`RR` 是统一前缀，`SEC` 是分类，`GENERAL` 是有含义的规则组名；**点号后只用三位数字**，不再增加语义后缀。一个文件维护一个组，多个检查项共用该文件的背景和适用边界。报告按完整检查项编码给结论，组不能代替子项。
+
+| 分类码 | 分类           | 组编码示例                                                                                     |
+| ------ | -------------- | ---------------------------------------------------------------------------------------------- |
+| ART    | 文章核心       | RR-ART-GENERAL、RR-ART-ARGUMENT、RR-ART-PRACTICE、RR-ART-SUMMARY                               |
+| SEC    | 章节           | RR-SEC-GENERAL、RR-SEC-PROBLEM、RR-SEC-EXPERIMENTS                                             |
+| PAR    | 段落           | RR-PAR-GENERAL                                                                                 |
+| SEN    | 句子           | RR-SEN-GENERAL、RR-SEN-NOTATION                                                                |
+| TBL    | 表格           | RR-TBL-GENERAL、RR-TBL-EXPERIMENT、RR-TBL-TAXONOMY、RR-TBL-COMPARISON                          |
+| FIG    | 图片           | RR-FIG-GENERAL、RR-FIG-ARCHITECTURE、RR-FIG-METHOD、RR-FIG-EXPERIMENT-PLOT、RR-FIG-INTERACTIVE |
+| OTH    | 证据与其他要求 | RR-OTH-EVIDENCE、RR-OTH-CITATION、RR-OTH-ARTICLE-LENGTH 等                                     |
+
+文件内检查项编号显式写在源文件，不按当前位置动态生成。新增项分配未使用的编号；移动、改名或调整顺序保留身份，不重排、不复用已退役编号。组职责改变、合并或拆分需记录迁移关系。强度从最近的“严格禁止／建议”标题或本项行内标记取得；建议项不能记为未通过。缺失组、重复组／检查项、非法编号、无强度或强度小节中未编号的条款会阻止加载。README、来源、设计依据与说明不计数。
+
+检查项针对可独立给出结论的内容或确定性交付要求；判定边界、修正步骤和 reviewer 的工作方法不另凑通过数。Reviewer 约束以说明保留，报告格式见模板。每个检查项的父级适用条件与例外仍有效，不能因拆出编号就升级为无条件要求。
+
+含显式条件、需要结合正文判断是否触发的项目，可声明 `<!-- check: 008; conditional -->`。模型只能在说明未触发的具体条件并覆盖全部候选文章后记不适用；缺失必需信息不是不适用。通用检查不可随意排除。图表专项和公式规则仍先按媒介、用途判断。
+
+## 通用与专项的组织
+
+文章、章节、段落、句子的 `general.md` 集中该层级共同要求；类型或适用条件独立时另建文件，不按一句建议拆文件。文章分论证、实践与摘要，章节分问题和实验，句子分公式符号；图表先看通用要求再叠加对应类型。实验正文详略和证据顺序保持同一文件，脚本按各自小节决定叶子适用范围；普通实践评测不因此强制消融或四类实验。
+
+旧的文件级数字编码统一迁移如下；旧码退役，不再计数或重新使用：
+
+| 旧编码                         | 当前组／去向                                                                                           |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| RR-ART-001                     | 结果模板的文章核心概括与报告约束，不计入文章内容验收                                                   |
+| RR-ART-002                     | RR-ART-GENERAL 的选题价值及 RR-ART-ARGUMENT、RR-ART-PRACTICE                                           |
+| RR-ART-003、004、005           | RR-ART-GENERAL 的主线、标题与身份、场景与范围                                                          |
+| RR-ART-006、007                | RR-ART-SUMMARY、RR-ART-PRACTICE                                                                        |
+| RR-SEC-001、002、004           | RR-SEC-GENERAL                                                                                         |
+| RR-SEC-003                     | RR-SEC-PROBLEM                                                                                         |
+| RR-SEC-005、006                | RR-SEC-EXPERIMENTS                                                                                     |
+| RR-PAR-001、002                | RR-PAR-GENERAL                                                                                         |
+| RR-SEN-001、RR-TXT-001、002    | RR-SEN-GENERAL                                                                                         |
+| RR-TXT-003                     | RR-SEN-NOTATION                                                                                        |
+| RR-TBL-001、002、003、004      | RR-TBL-GENERAL、EXPERIMENT、TAXONOMY、COMPARISON，按原文件职责对应                                     |
+| RR-FIG-001、002、003、004、005 | RR-FIG-GENERAL、ARCHITECTURE、METHOD、EXPERIMENT-PLOT、INTERACTIVE，按原文件职责对应                   |
+| RR-OTH-001、002、003、004      | RR-OTH-EVIDENCE、CITATION、TERMINOLOGY、ABLATION，按原文件职责对应                                     |
+| RR-OTH-005、006、007、008      | RR-OTH-REPRODUCIBLE-ABLATION、REPRODUCIBLE-EXPERIMENT、ARTICLE-LENGTH、PR-ISSUE-LINK，按原文件职责对应 |
+
+历史文件级结果不能视为已审查所有新检查项；需要按新清单重新核对。组迁移不自动将旧结论复制到每个叶子。
+
+## 条目如何避免空泛
+
+每项要让 reviewer 指出对象、条件和核对依据。只有“更清晰”“更自然”“更聚焦”“误导”等评价词不足以认定问题；继续定位到主张、对象、条件、排序依据或语义关系，并给具体修改方式。通用原则可作有取舍的建议，不新增数量门槛或升级为禁令。已有解释、必要术语、不相关配置和允许省略的实验不能被机械补齐。
+
+同一缺口选择最直接的适用项报告，避免在多个层级重复记问题。多个图表和语言稿仍须分别定位。同一项在一个报告中只计一次；所有适用对象核对完成才可通过或建议，至少一个已确认且未解决的禁止项记未通过，其他覆盖缺口同时说明。没有已确认禁止项而未完成必要检查时记待核验或未审查。
+
+| 指标       | 含义                                               |
+| ---------- | -------------------------------------------------- |
+| 总 rule 数 | 清单内完整检查项编码数量，含脚本项；不按文件数统计 |
+| 已 review  | 通过 + 建议 + 未通过的检查项数                     |
+| 通过       | 全部适用对象检查完成，没有未解决禁止项或待报告建议 |
+| 建议       | 全部适用检查完成，有具体建议，无未解决禁止项       |
+| 未通过     | 适用禁止项有直接证据且未解决；建议强度不能记未通过 |
+| 待核验     | 已开始但关键证据或渲染尚未核验，无已确认禁止项     |
+| 未审查     | 适用但尚未执行                                     |
+| 不适用     | 当前对象／阶段未触发适用条件，有具体原因           |
+
+已 review = 通过 + 建议 + 未通过；总数 = 已 review + 待核验 + 未审查 + 不适用。分类和合计都由逐检查项明细计算，模型不另估总数。问题个数、图表数、语言数与规则组数不重复计入。提前拒绝、缺凭据和无文章跳过仍列出清单，未执行不能填通过；清单加载失败时计数未知。统计暴露覆盖，不能用高通过率覆盖禁令，也不证明语义判断正确。
+
 ## 加载与反馈
 
-Reviewer 递归发现规则目录下名称符合 `[a-zA-Z0-9_-]+.md` 的文件，按完整相对路径排序。编号目录决定层级顺序；`README.md` 是索引，不作为规则加载。规则引用使用完整仓库相对路径。
+Reviewer 递归发现规则目录下名称符合 `[a-zA-Z0-9_-]+.md` 的文件，按完整相对路径排序。编号目录决定层级顺序；`README.md` 是索引，不作为规则加载。规则引用给出完整检查项编码和准确位置；报告组标题链接到规则文件，行内说明具体依据。
 
 规则是否适用由 `REVIEW_FACTS` 决定。表格和图片的细分规则只在存在相应媒介时进入审查，再按实际用途选类型、按组成要素核对；混合图按子图、混合表按字段选择，交互是叠加要求。索引不注入模型，类型选择说明保留在通用规则中。反馈给出“类型／要素”和具体位置；纯概念文章不需要制造数据表或实验图。`practice` 的普通 before/after 观察不强制消融或受控实验顺序。
 
-Review 结果、本地 `ai-review.md`、PR review comment 和 CI 摘要共用 [Markdown 模板](../example/review-result-template.md)。文章核心写一段话，flow 检查覆盖章节、段落和句间关系；严格禁止项与建议分开，缺证据的内容列为待核验。CI 只核对唯一一行 `Review-Status` 是否为 `accept`，不校验正文排版；代码块、引用块和注释里的状态示例不算。审查长度和 PR 关联仍由脚本先检查。
+Review 结果、本地 `ai-review.md`、PR review comment 和 CI 摘要共用 [Markdown 模板](../example/review-result-template.md)。先给分类统计与逐检查项明细，再给文章核心、结构与表达检查及问题详情；严格禁止项与建议分开，缺证据列为待核验。报告生成器根据固定编码的明细行汇总统计，并核对编码、状态、适用对象覆盖和脚本结果；缺失/重复/未知/非法或未覆盖全部适用文章的行修复重试一次，仍不合法则 incomplete。模型判断语义仍由模型负责。CI checker 继续只核对唯一一行 `Review-Status` 是否为 `accept`；代码块、引用块和注释里的状态示例不算。审查长度和 PR 关联仍由脚本先检查。
+
+适用的模型检查项每批最多 20 条，各批使用相同完整正文，只缩小本批评分清单。每批独立校验并至多修复一次，汇总前验证所有适用项恰好覆盖一次；脚本项和确定不适用项由脚本补回。任一批不完整不能接受，已发现的禁止项保留。批量划分不缩减内容范围。

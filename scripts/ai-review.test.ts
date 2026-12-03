@@ -19,6 +19,11 @@ async function installReportTemplate(dir: string) {
     join(dir, "example/review-result-template.md"),
     reportTemplate,
   );
+  for (const name of ["article-length", "pr-issue-link"]) {
+    const path = `review-rules/06-other/${name}.md`;
+    await mkdir(join(dir, "review-rules/06-other"), { recursive: true });
+    await writeFile(join(dir, path), await readFile(path, "utf8"));
+  }
 }
 for (const apiKey of ["fake-test-key", ""]) {
   test(`AI review skips rules/config/docs-only changes without external requests (${apiKey ? "with" : "without"} API key)`, async () => {
@@ -38,11 +43,11 @@ for (const apiKey of ["fake-test-key", ""]) {
       git("add", ".");
       git("commit", "--quiet", "-m", "base");
       const base = git("rev-parse", "HEAD");
-      await mkdir(join(dir, "review-rules"));
+      await mkdir(join(dir, "review-rules"), { recursive: true });
       await mkdir(join(dir, ".github"));
       await writeFile(
         join(dir, "review-rules/correctness.md"),
-        "Check evidence.",
+        "# Evidence\n<!-- review-rule: RR-ART-GENERAL -->\n## 严格禁止\n- <!-- check: 001 --> Check evidence.",
       );
       await writeFile(join(dir, ".github/ai-review.json"), "{}");
       await writeFile(join(dir, "README.md"), "Updated review documentation.");
@@ -151,32 +156,48 @@ test("AI review uses scoped context, retries transient errors, redacts keys and 
     await writeFile(join(dir, "review-rules/README.md"), "INDEX_NOT_GUIDANCE");
     await writeFile(
       join(dir, "review-rules/01-article/correctness.md"),
-      "RULE_SENTINEL: Check evidence.",
+      "# Evidence\n<!-- review-rule: RR-ART-GENERAL -->\n## 严格禁止\n- <!-- check: 001 --> RULE_SENTINEL: Check evidence.",
     );
     await writeFile(
       join(dir, "review-rules/05-presentation/figures/quality.md"),
-      "FIGURE_RULE_SENTINEL: Check figure readability.",
+      "# Figure\n<!-- review-rule: RR-FIG-GENERAL -->\n## 建议\n- <!-- check: 001 --> FIGURE_RULE_SENTINEL: Check figure readability.",
     );
     const mock = join(dir, "mock.mjs");
     await writeFile(
       mock,
       `import {appendFileSync,writeFileSync} from 'node:fs';
 let calls=0;
-const valid=()=>['# Review 结果','Review-Status: '+(process.env.REJECT_RESPONSE?'reject':'accept'),'','## 文章核心','The article makes one bounded claim.','','## Flow 检查','章节、段落和句间衔接已核对。','','## 严格禁止项',process.env.REJECT_RESPONSE?'- 【严格禁止】缺少核心证据。':'无。','','## 建议','- 【建议】Leak '+process.env.AI_API_KEY+' and clarify the claim. 修改：Clarify the claim.','','## 待核验与限制','无。'].join('\\n');
+let batchCount=0;
+let batchCoverage;
+let batchRejectStatus = false;
+const coverage='| RR-ART-GENERAL.001 | Evidence | '+(process.env.REJECT_RESPONSE?'未通过':'建议')+' | content/blog/post/en.mdx；content/blog/post/zh.mdx；读者与证据 | 核对正文第 1 行；建议补充依据。 |';
+const valid=()=>['# Review 结果','Review-Status: '+(process.env.REJECT_RESPONSE || batchRejectStatus?'reject':'accept'),'','## 审查统计','模型填写的999将被脚本替换。','','## 分类逐项审查','| 编码 | Rule | 结果 | 覆盖对象与具体条目 | 依据与结论 |','| --- | --- | --- | --- | --- |',process.env.MISSING_RULE_ROW?'':(batchCoverage ?? coverage),process.env.DUPLICATE_RULE_ROW?coverage:'','','## 文章核心','The article makes one bounded claim.','','## 结构与表达检查','章节、段落和句间衔接已核对。','','## 严格禁止项',process.env.REJECT_RESPONSE?'- 【严格禁止】缺少核心证据。':'无。','','## 建议','- 【建议】Leak '+process.env.AI_API_KEY+' and clarify the claim. 修改：Clarify the claim.','','## 待核验与限制','无。'].join('\\n');
 const invalid=()=> process.env.INVALID_STATUS==='duplicate'
  ? 'Review-Status: accept\\nReview-Status: reject'
  : process.env.INVALID_STATUS==='unknown' ? 'Review-Status: approved' : 'Review was not completed.';
 globalThis.fetch=async (url,init)=>{
- if(url.includes('/chat/completions')){
+ if(url.includes('/chat/completions') || url.endsWith('/messages')){
   if(process.env.GITHUB_FAILURE==='model')return new Response('secret model body',{status:401});
   calls++;
   appendFileSync('model-calls.log',String(calls)+'\\n');
   if(calls===1)return new Response('',{status:429,headers:{'retry-after':'0.001'}});
   if(process.env.AI_PROVIDER==='deepseek' && url!=='https://api.deepseek.com/chat/completions')throw Error('Wrong DeepSeek endpoint');
   writeFileSync('context.json',init.body);
+  if(process.env.BATCH_MODE){
+    batchCount++;
+    batchRejectStatus = Boolean(process.env.BATCH_REJECT_STATUS_FIRST && batchCount===1);
+    const payload=JSON.parse(init.body);
+    const input=payload.messages.find(m=>m.role==='user').content;
+    const facts=JSON.parse(input.slice(input.indexOf('{')).split('\\n\\nPREVIOUS REVIEW')[0].split('\\n\\nARTICLE CONTEXT')[0]);
+    appendFileSync('batches.log',JSON.stringify(facts.ruleCatalog.map(r=>r.code))+'\\n');
+    if(batchCount===2 && process.env.BATCH_FAIL_SECOND)return new Response('failed second batch',{status:401});
+    batchCoverage=facts.ruleCatalog.map(r=>'| '+r.code+' | Evidence | '+(process.env.BATCH_REJECT_FIRST && batchCount===1?'未通过':'通过')+' | '+r.scope.join('；')+' | 核对正文第 1 行。 '+process.env.AI_API_KEY+' '+process.env.GITHUB_TOKEN+' @someone |').join('\\n');
+  }
   if(process.env.INVALID_RESPONSE || process.env.INVALID_STATUS)return Response.json({choices:[{message:{content:invalid()}}]});
   if(process.env.RETRY_ONCE && calls===2)return Response.json({choices:[{message:{content:'Review was not completed.'}}]});
-  return Response.json({choices:[{message:{content:valid()}}]});
+  const text=valid()+(process.env.OVERSIZED_RESPONSE?'x'.repeat(61000):'');
+  if(process.env.AI_PROVIDER==='anthropic')return Response.json({stop_reason:process.env.TRUNCATED_RESPONSE?'max_tokens':'end_turn',content:[{type:'text',text}]});
+  return Response.json({choices:[{finish_reason:process.env.TRUNCATED_RESPONSE?'length':'stop',message:{content:text}}]});
  }
  if(process.env.GITHUB_FAILURE==='network')throw Error(process.env.GITHUB_TOKEN+' '+process.env.AI_API_KEY+' private article');
  if(process.env.GITHUB_FAILURE==='query')return new Response('github secret response body',{status:503,headers:{'x-github-request-id':'query-request-123','retry-after':'0.001'}});
@@ -236,8 +257,15 @@ globalThis.fetch=async (url,init)=>{
     assert.ok(posted.includes("[REDACTED]"));
     assert.ok(!posted.includes("fake-test-key"));
     const comment = JSON.parse(posted).body;
+    assert.ok(comment.startsWith("<!-- systems-notebook-ai-review -->\n"));
     assert.match(comment, /^Review-Status: accept$/m);
     assert.match(comment, /## 文章核心/);
+    assert.match(comment, /## 审查统计/);
+    assert.match(comment, /## 分类逐项审查/);
+    assert.match(comment, /RR-OTH-ARTICLE-LENGTH.001/);
+    assert.match(comment, /RR-OTH-PR-ISSUE-LINK.001/);
+    assert.match(comment, /合计 \| 4 \| 3 \| 2 \| 1 \| 0 \| 0 \| 0 \| 1/);
+    assert.doesNotMatch(comment, /999/);
     assert.match(comment, /## 严格禁止项/);
     assert.doesNotMatch(comment, /```json/);
     assert.equal(JSON.parse(context).response_format, undefined);
@@ -288,6 +316,7 @@ globalThis.fetch=async (url,init)=>{
     assert.ok(issueComment.includes("review-rules/06-other/pr-issue-link.md"));
     assert.match(issueComment, /^Review-Status: reject$/m);
     assert.ok(issueComment.includes("## 严格禁止项"));
+    assert.match(issueComment, /合计 \| 4 \| 1 \| 0 \| 0 \| 1 \| 0 \| 2 \| 1/);
     result = spawnSync(
       process.execPath,
       ["--import", tsx, "--import", pathToFileURL(mock).href, runner],
@@ -314,6 +343,61 @@ globalThis.fetch=async (url,init)=>{
     ).body;
     assert.match(advisoryComment, /^Review-Status: accept$/m);
     assert.ok(advisoryComment.includes("【建议】"));
+    for (const variable of [
+      "MISSING_RULE_ROW",
+      "DUPLICATE_RULE_ROW",
+      "TRUNCATED_RESPONSE",
+    ]) {
+      const invalidCoverage = spawnSync(
+        process.execPath,
+        ["--import", tsx, "--import", pathToFileURL(mock).href, runner],
+        { cwd: dir, env: { ...env, [variable]: "1" }, encoding: "utf8" },
+      );
+      assert.equal(invalidCoverage.status, 0, invalidCoverage.stderr);
+      assert.match(
+        invalidCoverage.stderr,
+        /reason=(contract|provider_response) attempts=2/,
+      );
+      const report = await readFile(join(dir, "ai-review.md"), "utf8");
+      assert.match(report, /^Review-Status: incomplete$/m);
+      assert.match(report, /未审查/);
+    }
+    for (const provider of ["deepseek", "anthropic"]) {
+      const cutoff = spawnSync(
+        process.execPath,
+        ["--import", tsx, "--import", pathToFileURL(mock).href, runner],
+        {
+          cwd: dir,
+          env: {
+            ...env,
+            AI_PROVIDER: provider,
+            AI_BASE_URL: "",
+            TRUNCATED_RESPONSE: "1",
+          },
+          encoding: "utf8",
+        },
+      );
+      assert.equal(cutoff.status, 0, cutoff.stderr);
+      assert.match(cutoff.stderr, /reason=provider_response attempts=2/);
+      assert.match(
+        await readFile(join(dir, "ai-review.md"), "utf8"),
+        /^Review-Status: incomplete$/m,
+      );
+    }
+    const oversized = spawnSync(
+      process.execPath,
+      ["--import", tsx, "--import", pathToFileURL(mock).href, runner],
+      { cwd: dir, env: { ...env, OVERSIZED_RESPONSE: "1" }, encoding: "utf8" },
+    );
+    assert.equal(oversized.status, 0, oversized.stderr);
+    const oversizedSummary = await readFile(join(dir, "ai-review.md"), "utf8");
+    const fullReport = await readFile(join(dir, "ai-review.full.md"), "utf8");
+    assert.match(oversizedSummary, /^Review-Status: incomplete$/m);
+    assert.match(oversizedSummary, /报告超出/);
+    assert.ok(oversizedSummary.length < 60000);
+    assert.ok(fullReport.length > 60000);
+    assert.match(fullReport, /## 待核验与限制/);
+    assert.match(fullReport, /^Review-Status: incomplete$/m);
     result = spawnSync(
       process.execPath,
       ["--import", tsx, "--import", pathToFileURL(mock).href, runner],
@@ -445,6 +529,57 @@ globalThis.fetch=async (url,init)=>{
           /Clarify the claim/,
         );
       }
+    }
+    // Exercise the actual request/merge path with more than one model batch.
+    await writeFile(
+      join(dir, "review-rules/01-article/correctness.md"),
+      "# Evidence\n<!-- review-rule: RR-ART-GENERAL -->\n## 严格禁止\n" +
+        Array.from(
+          { length: 23 },
+          (_, i) =>
+            `- <!-- check: ${String(i + 1).padStart(3, "0")} --> Check evidence ${i + 1}.`,
+        ).join("\n"),
+    );
+    for (const scenario of [
+      { expected: "accept" },
+      { expected: "incomplete", BATCH_FAIL_SECOND: "1" },
+      { expected: "reject", BATCH_FAIL_SECOND: "1", BATCH_REJECT_FIRST: "1" },
+      {
+        expected: "reject",
+        BATCH_FAIL_SECOND: "1",
+        BATCH_REJECT_STATUS_FIRST: "1",
+      },
+    ]) {
+      const { expected, ...overrides } = scenario;
+      await writeFile(join(dir, "batches.log"), "");
+      const batched = spawnSync(
+        process.execPath,
+        ["--import", tsx, "--import", pathToFileURL(mock).href, runner],
+        {
+          cwd: dir,
+          env: { ...env, BATCH_MODE: "1", ...overrides },
+          encoding: "utf8",
+        },
+      );
+      assert.equal(
+        batched.status,
+        overrides.BATCH_FAIL_SECOND ? 1 : 0,
+        batched.stderr,
+      );
+      const report = await readFile(join(dir, "ai-review.md"), "utf8");
+      assert.match(report, new RegExp(`^Review-Status: ${expected}$`, "m"));
+      assert.doesNotMatch(report, /fake-test-key|fake-github|@someone/);
+      const batches = (await readFile(join(dir, "batches.log"), "utf8"))
+        .trim()
+        .split("\n")
+        .map((line) => JSON.parse(line) as string[]);
+      assert.deepEqual(
+        batches.map((b) => b.length),
+        [20, 3],
+      );
+      assert.equal(new Set(batches.flat()).size, 23);
+      if (!overrides.BATCH_FAIL_SECOND)
+        assert.match(report, /合计 \| 26 \| 25 \| 25 \| 0 \| 0 \| 0 \| 0 \| 1/);
     }
     await writeFile(join(dir, "content/blog/post/en.mdx"), "x".repeat(18001));
     git("add", ".");

@@ -20,11 +20,13 @@
 
 ## 使用顺序
 
+填写前，按[写作与制图前使用](../.agents/skills/README.md#生成前的验收目标)读取适用的文章核心、章节、实践交付和证据规则，把当前验收目标与核对方式落实到下面的主线、主张-证据表和各节通过条件；已有信息直接复用。用户确认 flow 后，再为正文及图表补充相应目标。
+
 1. 先确认文章类型是 `practice`。如果读者的主要收获是改变判断或做技术选型，而没有可展示的产物和评测结果，应改用模板 1 和 `type: argument`。
 2. 从 `discussion.md` 中提炼“一页文章主线”，写清目标、产物、关键做法、评测设计、结果和复用边界。此时不要展开命令、截图、完整时间线或结果表。
 3. 填写“从讨论到正文的取舍”“主张-证据表”和“视觉证据”，逐项标记核心、支持、背景或丢弃。不能只把讨论记录压缩一遍。
-4. 把这页 flow 发给用户讨论。优先暴露产物是否真实可用、评测是否可比、结果是否支持结论、哪些条件决定可复用性。
-5. 用户明确确认后，把 `flow.md` 状态改为 `confirmed`，填写“正文交接”并创建中文正文。核心产物、评测结果或适用范围变化后，需要重新确认 flow。
+4. **[Human-in-the-Loop] 确认实践 flow。** 先交付这页 flow、证据映射与边界，由作者接受该版本或指出具体修改。优先暴露产物是否真实可用、评测是否可比、结果是否支持结论、哪些条件决定可复用性。
+5. 用户明确确认后，把 `flow.md` 状态改为 `confirmed`，填写“正文交接”并创建中文正文。**[Human-in-the-Loop] 变更实践 flow：** 核心产物、评测结果或适用范围变化后，助手先列原版与提议的差异及影响，作者只决定该变更；已有确认和不受影响工作继续。复用[介入点记录](human-in-the-loop-template.md)，不另加流程。
 
 ## 先写一页文章主线
 
@@ -71,7 +73,7 @@ frontmatter 只记录文章身份和 `type: practice`。产物仓库、评测结
 
 ## 视觉证据
 
-进入正文的截图、结果图和结构图也要对应到主张和本地文件。`flow.md` 写完后，远程地址仍只能作为来源记录，正文只能引用本地路径。
+进入正文的截图、结果图和结构图也要对应到主张和本地文件。`flow.md` 写完后，远程地址仍只能作为来源记录，正文只能引用本地路径。制作或修改前先按用途读取[图片](../review-rules/05-presentation/figures/README.md)或[表格](../review-rules/05-presentation/tables/README.md)的通用与类型规则，把具体目标和检查方式补入“图中必须保留的信息”列；交互另叠加交互规则。
 
 | 正文小节 | 图片或图表 | 本地路径                         | 来源与许可 | 图中必须保留的信息 | 修改方式                  |
 | -------- | ---------- | -------------------------------- | ---------- | ------------------ | ------------------------- |
@@ -162,11 +164,11 @@ frontmatter 只记录文章身份和 `type: practice`。产物仓库、评测结
 
 ## 与仓库规则衔接
 
-- 标题、目录名/frontmatter `slug` 与核心产物/做法遵循 `review-rules/01-article/title-slug-alignment.md`。实践型标题要给出具体评测结果、代价、失败边界或可复用收益，不能只有主题名。
-- 选题质量门遵循 `review-rules/01-article/original-contribution.md` 的实践分支：真实产物、评测结果和可复用信息增量都要成立。
-- 场景、环境与 workload 遵循 `review-rules/01-article/workload-specificity.md`。单次实践要标注为单案例，不能外推成普遍结论。
-- 问题部分遵循 `review-rules/02-section-flow/problem-section.md`：2.1 只写任务、约束和可观测失败；工具名、配置和现有方案评价放到 2.2 的背景。
-- 实践产物、评测结果、决策链和边界遵循 `review-rules/01-article/practice-report.md`。
-- 报告评测结果时，按 `review-rules/06-other/reproducible-experiment.md` 和 `review-rules/02-section-flow/experiment-description.md` 固定产物、协议和结果版本；只有报告受控对照、消融或明确归因时才按 `review-rules/02-section-flow/experiment-order.md` 和 `review-rules/06-other/ablation.md` 展开。
+- 标题、目录名/frontmatter `slug` 与核心产物/做法遵循 `review-rules/01-article/general.md`。实践型标题要给出具体评测结果、代价、失败边界或可复用收益，不能只有主题名。
+- 选题质量门遵循 `review-rules/01-article/general.md` 的实践分支：真实产物、评测结果和可复用信息增量都要成立。
+- 场景、环境与 workload 遵循 `review-rules/01-article/general.md`。单次实践要标注为单案例，不能外推成普遍结论。
+- 问题部分遵循 `review-rules/02-section/problem.md`：2.1 只写任务、约束和可观测失败；工具名、配置和现有方案评价放到 2.2 的背景。
+- 实践产物、评测结果、决策链和边界遵循 `review-rules/01-article/practice.md`。
+- 报告评测结果时，按 `review-rules/06-other/reproducible-experiment.md` 和 `RR-SEC-EXPERIMENTS / 正文与工程细节`（[实验章节](../review-rules/02-section/experiments.md#正文与工程细节)） 固定产物、协议和结果版本；只有报告受控对照、消融或明确归因时才按 `RR-SEC-EXPERIMENTS / 证据顺序`（[同一规则的对应条目](../review-rules/02-section/experiments.md#证据顺序)） 和 `review-rules/06-other/ablation.md` 展开。
 - TLDR 由这条主线压缩而来：场景、核心产物/做法、评测结果和适用边界必须自包含，且不超过 120 个语义单位。
 - 用反向提纲检查全文：把每段首句连起来，应当能复述“场景 → 问题 → 方案 → 评测 → 分析 → 产物”，而不是一串按时间排列的操作。

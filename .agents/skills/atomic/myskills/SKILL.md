@@ -9,11 +9,13 @@ description: Use when blog work needs reusable research, retrieval, editing, rev
 
 ## 输入、输出与边界
 
-- 输入：所需能力、当前任务与授权范围、可用 checkout 位置。
+- 输入：所需能力、当前任务与授权范围、可用 checkout 位置；正文或图表任务还包括适用规则、具体目标、依据和检查方式。
 - 输出：核验过的 checkout、匹配 skill 的路径及已读取状态，或具体依赖缺口与可执行退路。
 - 只解决能力发现与加载，不扩大成完整研究、安装或发布任务。共享方法仍受当前博客写作、证据和发布约定约束。
 
 ## 定位与加载
+
+正文或图表任务在调用共享 skill、绘图或生成工具前，先按[写作与制图前使用](../../README.md#生成前的验收目标)核对已有目标；缺项时读取对应规则并补入原有 flow、设计卡或编辑说明。静态图也按用途读取通用与类型规则，无需调用交互 skill。将目标、证据、禁止/建议强度、当前阶段和授权边界随原任务传递，返回后由原任务按同一目标核验；不把规则留到共享 skill 生成后才读，也不为路由另加确认步骤。
 
 1. 依次检查 `$MYSKILLS_HOME`、仓库根目录的 `../myskills`、`~/myskills`。
 2. 用 `git -C <checkout> remote get-url origin` 核对远端确实为 `PokIsemaine/myskills`，不只匹配目录名；不匹配时跳过并说明。
@@ -31,6 +33,11 @@ description: Use when blog work needs reusable research, retrieval, editing, rev
 | HTML 形式回答            | `answer-me-with-html`    |
 
 ## 依赖缺失时
+
+- **[Human-in-the-Loop] 获取依赖授权（条件性）：** 助手先核对已有授权与 checkout，确需新增获取授权时先交具体仓库与外部目标路径，用户仅决定是否获取；收到授权后按下列步骤获取和加载，已有授权直接执行。
+- **[Human-in-the-Loop] 私有访问恢复（条件性）：** 助手先诊断实际访问错误，能在已有授权内修复则自行处理；确需人的权限操作时，由权限持有人仅完成最小登录/访问授予，助手核验访问、origin 与 skill 路径后恢复加载。
+
+私有 skill 不复制到公开仓库；依赖缺失时仍按下列退路完成可独立工作，不为可选 skill 停住整个任务。遵循[共用减负约定](../../README.md#human-in-the-loop-的标记与减负)。
 
 - **无 checkout：** 已授权获取依赖且有私有仓库访问权限时，在博客仓库外执行 `gh repo clone PokIsemaine/myskills <外部目标目录>`，再核对 origin。否则说明缺失，使用当前可用工具完成可独立执行的部分；用户明确要求必须使用该 skill 时交付阻塞信息，不假装已加载。
 - **缺少具体 skill：** 报告缺失路径，选择适用的已安装能力或现有工具；不在公开仓库重建私有内容，也不自动覆盖已有环境。
