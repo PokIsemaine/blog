@@ -7,6 +7,10 @@ import type { Metadata } from "next";
 import { articles, findArticle } from "@/lib/articles";
 import { absolute, articleUrl } from "@/lib/site";
 import { Comments } from "@/components/blog/comments";
+import {
+  ArticleReferences,
+  createCitation,
+} from "@/components/blog/article-references";
 export const dynamicParams = false;
 export function generateStaticParams() {
   // Next static export requires a parameter even when the collection is empty.
@@ -39,6 +43,17 @@ export default async function Article({ params }: Props) {
   const other = lang === "en" ? "zh" : "en";
   const translation = findArticle(other, slug);
   const Body = a.body;
+  const Cite = createCitation(a.references, lang);
+  const footer = (
+    <>
+      <EditOnGitHub
+        href={`https://github.com/PokIsemaine/blog/edit/main/content/blog/${slug}/${lang}.mdx`}
+      >
+        {lang === "zh" ? "在 GitHub 上编辑" : "Edit on GitHub"}
+      </EditOnGitHub>
+      {a.status === "published" && <Comments articleId={slug} lang={lang} />}
+    </>
+  );
   return (
     <article lang={lang}>
       <Link href={`/${lang}/`}>
@@ -69,17 +84,23 @@ export default async function Article({ params }: Props) {
           </span>
         )}
       </div>
-      <ArticleTOC toc={a.toc} lang={lang}>
-        <DocsBody>
-          <Body components={mdxComponents} />
-          <EditOnGitHub
-            href={`https://github.com/PokIsemaine/blog/edit/main/content/blog/${slug}/${lang}.mdx`}
-          >
-            {lang === "zh" ? "在 GitHub 上编辑" : "Edit on GitHub"}
-          </EditOnGitHub>
-          {a.status === "published" && (
-            <Comments articleId={slug} lang={lang} />
-          )}
+      <ArticleTOC
+        toc={a.toc}
+        lang={lang}
+        references={
+          a.references.length ? (
+            <ArticleReferences references={a.references} lang={lang} />
+          ) : undefined
+        }
+        footer={
+          a.references.length ? (
+            <DocsBody className="article-footer">{footer}</DocsBody>
+          ) : undefined
+        }
+      >
+        <DocsBody className="article-body">
+          <Body components={{ ...mdxComponents, Cite }} />
+          {!a.references.length && footer}
         </DocsBody>
       </ArticleTOC>
     </article>
