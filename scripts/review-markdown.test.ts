@@ -69,6 +69,9 @@ test("the canonical template renders deterministic and model-facing reports", as
     status: "reject",
     revision: "abcdef1",
     scope: "content/blog/post/zh.mdx",
+    statistics: "| 合计 | 30 | 1 | 0 | 0 | 1 | 0 | 29 | 0 |",
+    ruleChecks:
+      "### 8. 证据与其他要求\n\nRR-OTH-ARTICLE-LENGTH.001 · 未通过：文章超过长度上限。",
     core: "全文未进入审查。",
     flow: "未执行内容审查。",
     prohibitions: "- 文章超过长度上限。",
@@ -78,6 +81,9 @@ test("the canonical template renders deterministic and model-facing reports", as
   assert.equal(readReviewStatus(result), "reject");
   assert.ok(result.includes("## 严格禁止项"));
   assert.ok(result.includes("abcdef1"));
+  assert.ok(result.includes("## 审查统计"));
+  assert.ok(result.includes("## 分类逐项审查"));
+  assert.ok(result.includes("RR-OTH-ARTICLE-LENGTH.001"));
   assert.doesNotMatch(result, /\{\{\w+\}\}|```json/);
 });
 

@@ -268,26 +268,46 @@ export function inspectReviewFile(
 }
 
 const PRACTICE_EVALUATION_RULES = new Set([
-  "review-rules/02-section-flow/experiment-description.md",
   "review-rules/06-other/reproducible-experiment.md",
 ]);
 
 const PRACTICE_CONTROLLED_RULES = new Set([
   "review-rules/06-other/ablation.md",
   "review-rules/06-other/reproducible-ablation.md",
-  "review-rules/02-section-flow/experiment-order.md",
 ]);
+
+export function experimentReviewSections(facts: ReviewFileFacts) {
+  if (!facts.file.endsWith(".mdx")) return [];
+  const description =
+    facts.articleType === "practice"
+      ? facts.hasExperimentSignals || facts.hasDataClaims
+      : facts.hasExperimentSignals && !facts.declaresNoExperiment;
+  const order =
+    facts.articleType === "practice"
+      ? (facts.hasControlledComparison || facts.hasAttributionClaim) &&
+        facts.hasDataClaims
+      : facts.hasExperimentSignals &&
+        facts.hasDataClaims &&
+        !facts.declaresNoExperiment;
+  return [description ? "正文与工程细节" : "", order ? "证据顺序" : ""].filter(
+    Boolean,
+  );
+}
 
 export function ruleApplicability(ruleId: string, facts: ReviewFileFacts) {
   if (SCRIPT_ONLY_RULE_IDS.has(ruleId)) return false;
   if (!facts.file.endsWith(".mdx")) return false;
+  if (ruleId === "review-rules/02-section/experiments.md")
+    return experimentReviewSections(facts).length > 0;
   if (ruleId === "review-rules/05-presentation/figures/interactive-figure.md")
     return facts.hasInteractiveFigures;
   if (ruleId.startsWith("review-rules/05-presentation/figures/"))
     return facts.hasImages;
   if (ruleId.startsWith("review-rules/05-presentation/tables/"))
     return facts.hasTables;
-  if (ruleId === "review-rules/01-article/practice-report.md")
+  if (ruleId === "review-rules/01-article/argument.md")
+    return facts.articleType !== "practice";
+  if (ruleId === "review-rules/01-article/practice.md")
     return facts.articleType === "practice";
   if (facts.articleType === "practice" && PRACTICE_EVALUATION_RULES.has(ruleId))
     return facts.hasExperimentSignals || facts.hasDataClaims;
@@ -297,11 +317,8 @@ export function ruleApplicability(ruleId: string, facts: ReviewFileFacts) {
       facts.hasDataClaims
     );
   switch (ruleId) {
-    case "review-rules/02-section-flow/experiment-description.md":
-      return facts.hasExperimentSignals && !facts.declaresNoExperiment;
     case "review-rules/06-other/ablation.md":
     case "review-rules/06-other/reproducible-ablation.md":
-    case "review-rules/02-section-flow/experiment-order.md":
       return (
         facts.hasExperimentSignals &&
         facts.hasDataClaims &&
@@ -353,6 +370,7 @@ export function reviewFactsForPrompt(
       articleType: facts.articleType,
       hasControlledComparison: facts.hasControlledComparison,
       hasAttributionClaim: facts.hasAttributionClaim,
+      experimentReviewSections: experimentReviewSections(facts),
       applicableRules: ruleIds.filter((ruleId) =>
         ruleApplicability(ruleId, facts),
       ),

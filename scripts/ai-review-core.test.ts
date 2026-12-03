@@ -6,6 +6,7 @@ import {
   articleCoverageIssues,
   inspectReviewFile,
   ruleApplicability,
+  experimentReviewSections,
 } from "./ai-review-core";
 
 const articleFile = "content/blog/example/zh.mdx";
@@ -50,7 +51,7 @@ test("decision-only articles do not force image or ablation rules", () => {
     true,
   );
   assert.equal(
-    ruleApplicability("review-rules/02-section-flow/problem-section.md", facts),
+    ruleApplicability("review-rules/02-section/problem.md", facts),
     true,
   );
   assert.equal(
@@ -58,28 +59,16 @@ test("decision-only articles do not force image or ablation rules", () => {
     false,
   );
   assert.equal(
-    ruleApplicability(
-      "review-rules/02-section-flow/experiment-description.md",
-      facts,
-    ),
+    ruleApplicability("review-rules/02-section/experiments.md", facts),
     false,
   );
+  assert.equal(experimentReviewSections(facts).includes("证据顺序"), false);
   assert.equal(
-    ruleApplicability(
-      "review-rules/02-section-flow/experiment-order.md",
-      facts,
-    ),
-    false,
-  );
-  assert.equal(
-    ruleApplicability(
-      "review-rules/05-presentation/sentences/notation.md",
-      facts,
-    ),
+    ruleApplicability("review-rules/04-sentence/notation.md", facts),
     true,
   );
   assert.equal(
-    ruleApplicability("review-rules/01-article/title-slug-alignment.md", facts),
+    ruleApplicability("review-rules/01-article/general.md", facts),
     true,
   );
 });
@@ -159,12 +148,12 @@ test("only rendered interactive imports enable interactive figure rules", () => 
 test("title, slug, and thesis alignment applies to every MDX article", () => {
   const facts = inspectReviewFile(articleFile, "一段正文。");
   assert.equal(
-    ruleApplicability("review-rules/01-article/title-slug-alignment.md", facts),
+    ruleApplicability("review-rules/01-article/general.md", facts),
     true,
   );
   assert.equal(
     ruleApplicability(
-      "review-rules/01-article/title-slug-alignment.md",
+      "review-rules/01-article/general.md",
       inspectReviewFile("content/blog/example/model.ts", "export const x = 1;"),
     ),
     false,
@@ -174,12 +163,12 @@ test("title, slug, and thesis alignment applies to every MDX article", () => {
 test("workload specificity applies to every MDX article", () => {
   const facts = inspectReviewFile(articleFile, "一段正文。");
   assert.equal(
-    ruleApplicability("review-rules/01-article/workload-specificity.md", facts),
+    ruleApplicability("review-rules/01-article/general.md", facts),
     true,
   );
   assert.equal(
     ruleApplicability(
-      "review-rules/01-article/workload-specificity.md",
+      "review-rules/01-article/general.md",
       inspectReviewFile("content/blog/example/model.ts", "export const x = 1;"),
     ),
     false,
@@ -195,10 +184,7 @@ test("experiment-description checks apply to experiment-backed articles", () => 
   assert.equal(facts.hasExperimentSignals, true);
   assert.equal(facts.declaresNoExperiment, false);
   assert.equal(
-    ruleApplicability(
-      "review-rules/02-section-flow/experiment-description.md",
-      facts,
-    ),
+    ruleApplicability("review-rules/02-section/experiments.md", facts),
     true,
   );
 
@@ -208,10 +194,7 @@ test("experiment-description checks apply to experiment-backed articles", () => 
   );
   assert.equal(noMeasurement.declaresNoExperiment, true);
   assert.equal(
-    ruleApplicability(
-      "review-rules/02-section-flow/experiment-description.md",
-      noMeasurement,
-    ),
+    ruleApplicability("review-rules/02-section/experiments.md", noMeasurement),
     false,
   );
 });
@@ -225,13 +208,7 @@ test("data-backed experimental articles enable experiment-order checks", () => {
   assert.equal(facts.hasExperimentSignals, true);
   assert.equal(facts.hasDataClaims, true);
   assert.equal(facts.declaresNoExperiment, false);
-  assert.equal(
-    ruleApplicability(
-      "review-rules/02-section-flow/experiment-order.md",
-      facts,
-    ),
-    true,
-  );
+  assert.equal(experimentReviewSections(facts).includes("证据顺序"), true);
 });
 
 test("practice articles use practice-report and evaluation rules without forcing ablation", () => {
@@ -247,24 +224,18 @@ test("practice articles use practice-report and evaluation rules without forcing
   const facts = inspectReviewFile(articleFile, source);
   assert.equal(facts.articleType, "practice");
   assert.equal(
-    ruleApplicability("review-rules/01-article/practice-report.md", facts),
+    ruleApplicability("review-rules/01-article/practice.md", facts),
     true,
   );
   assert.equal(
-    ruleApplicability("review-rules/01-article/title-slug-alignment.md", facts),
+    ruleApplicability("review-rules/01-article/general.md", facts),
     true,
   );
   assert.equal(
     ruleApplicability("review-rules/06-other/ablation.md", facts),
     false,
   );
-  assert.equal(
-    ruleApplicability(
-      "review-rules/02-section-flow/experiment-order.md",
-      facts,
-    ),
-    false,
-  );
+  assert.equal(experimentReviewSections(facts).includes("证据顺序"), false);
   assert.equal(
     ruleApplicability(
       "review-rules/06-other/reproducible-experiment.md",
@@ -273,10 +244,7 @@ test("practice articles use practice-report and evaluation rules without forcing
     true,
   );
   assert.equal(
-    ruleApplicability(
-      "review-rules/02-section-flow/experiment-description.md",
-      facts,
-    ),
+    ruleApplicability("review-rules/02-section/experiments.md", facts),
     true,
   );
 
@@ -286,17 +254,11 @@ test("practice articles use practice-report and evaluation rules without forcing
   );
   assert.equal(argumentFacts.articleType, "argument");
   assert.equal(
-    ruleApplicability(
-      "review-rules/01-article/practice-report.md",
-      argumentFacts,
-    ),
+    ruleApplicability("review-rules/01-article/practice.md", argumentFacts),
     false,
   );
   assert.equal(
-    ruleApplicability(
-      "review-rules/02-section-flow/experiment-order.md",
-      argumentFacts,
-    ),
+    experimentReviewSections(argumentFacts).includes("证据顺序"),
     true,
   );
 });
@@ -313,7 +275,7 @@ test("practice articles without evaluation results only get practice-report", ()
   const facts = inspectReviewFile(articleFile, source);
   assert.equal(facts.articleType, "practice");
   assert.equal(
-    ruleApplicability("review-rules/01-article/practice-report.md", facts),
+    ruleApplicability("review-rules/01-article/practice.md", facts),
     true,
   );
   assert.equal(
@@ -324,10 +286,7 @@ test("practice articles without evaluation results only get practice-report", ()
     false,
   );
   assert.equal(
-    ruleApplicability(
-      "review-rules/02-section-flow/experiment-description.md",
-      facts,
-    ),
+    ruleApplicability("review-rules/02-section/experiments.md", facts),
     false,
   );
   assert.equal(
@@ -349,13 +308,7 @@ test("practice articles with a controlled comparison still get experiment checks
   assert.equal(facts.articleType, "practice");
   assert.equal(facts.hasControlledComparison, true);
   assert.equal(facts.hasDataClaims, true);
-  assert.equal(
-    ruleApplicability(
-      "review-rules/02-section-flow/experiment-order.md",
-      facts,
-    ),
-    true,
-  );
+  assert.equal(experimentReviewSections(facts).includes("证据顺序"), true);
   assert.equal(
     ruleApplicability("review-rules/06-other/ablation.md", facts),
     true,
@@ -368,10 +321,7 @@ test("practice articles with a controlled comparison still get experiment checks
     true,
   );
   assert.equal(
-    ruleApplicability(
-      "review-rules/02-section-flow/experiment-description.md",
-      facts,
-    ),
+    ruleApplicability("review-rules/02-section/experiments.md", facts),
     true,
   );
 });
@@ -392,13 +342,7 @@ test("practice articles that explicitly skip ablation do not get experiment chec
     ruleApplicability("review-rules/06-other/ablation.md", facts),
     false,
   );
-  assert.equal(
-    ruleApplicability(
-      "review-rules/02-section-flow/experiment-order.md",
-      facts,
-    ),
-    false,
-  );
+  assert.equal(experimentReviewSections(facts).includes("证据顺序"), false);
 });
 
 test("practice evaluation with no ablation still gets reproducibility and description rules", () => {
@@ -423,10 +367,7 @@ test("practice evaluation with no ablation still gets reproducibility and descri
     true,
   );
   assert.equal(
-    ruleApplicability(
-      "review-rules/02-section-flow/experiment-description.md",
-      facts,
-    ),
+    ruleApplicability("review-rules/02-section/experiments.md", facts),
     true,
   );
   assert.equal(
@@ -451,13 +392,7 @@ test("practice evaluation with repeated runs is not forced into ablation", () =>
     ruleApplicability("review-rules/06-other/ablation.md", facts),
     false,
   );
-  assert.equal(
-    ruleApplicability(
-      "review-rules/02-section-flow/experiment-order.md",
-      facts,
-    ),
-    false,
-  );
+  assert.equal(experimentReviewSections(facts).includes("证据顺序"), false);
   assert.equal(
     ruleApplicability(
       "review-rules/06-other/reproducible-experiment.md",
@@ -487,10 +422,7 @@ test("practice evaluation is not disabled by a statement that no controlled expe
     true,
   );
   assert.equal(
-    ruleApplicability(
-      "review-rules/02-section-flow/experiment-description.md",
-      facts,
-    ),
+    ruleApplicability("review-rules/02-section/experiments.md", facts),
     true,
   );
 });
@@ -513,13 +445,7 @@ test("practice articles with an explicit attribution claim get controlled-experi
     ruleApplicability("review-rules/06-other/ablation.md", facts),
     true,
   );
-  assert.equal(
-    ruleApplicability(
-      "review-rules/02-section-flow/experiment-order.md",
-      facts,
-    ),
-    true,
-  );
+  assert.equal(experimentReviewSections(facts).includes("证据顺序"), true);
 });
 
 test("english practice evaluation results get reproducibility rules", () => {
@@ -542,10 +468,7 @@ test("english practice evaluation results get reproducibility rules", () => {
     true,
   );
   assert.equal(
-    ruleApplicability(
-      "review-rules/02-section-flow/experiment-description.md",
-      facts,
-    ),
+    ruleApplicability("review-rules/02-section/experiments.md", facts),
     true,
   );
   assert.equal(
@@ -571,13 +494,7 @@ test("english practice attribution claims get controlled-experiment checks", () 
     ruleApplicability("review-rules/06-other/ablation.md", facts),
     true,
   );
-  assert.equal(
-    ruleApplicability(
-      "review-rules/02-section-flow/experiment-order.md",
-      facts,
-    ),
-    true,
-  );
+  assert.equal(experimentReviewSections(facts).includes("证据顺序"), true);
 });
 
 test("english practice change wording is treated as attribution", () => {
@@ -636,5 +553,34 @@ test("partial article coverage is blocking instead of a partial review", () => {
       },
     ]).length,
     0,
+  );
+});
+
+test("merged experiment rule enables only the applicable internal sections", () => {
+  const ordinary = inspectReviewFile(
+    articleFile,
+    "---\ntype: practice\n---\n这次评测记录部署耗时和成本，没有做对照实验。",
+  );
+  assert.deepEqual(experimentReviewSections(ordinary), ["正文与工程细节"]);
+  assert.equal(
+    ruleApplicability("review-rules/02-section/experiments.md", ordinary),
+    true,
+  );
+  const controlled = inspectReviewFile(
+    articleFile,
+    "---\ntype: practice\n---\n消融实验比较缓存配置，吞吐提升20%。",
+  );
+  assert.deepEqual(experimentReviewSections(controlled), [
+    "正文与工程细节",
+    "证据顺序",
+  ]);
+  const conceptual = inspectReviewFile(
+    articleFile,
+    "本文没有实测，只给出采用建议。",
+  );
+  assert.deepEqual(experimentReviewSections(conceptual), []);
+  assert.equal(
+    ruleApplicability("review-rules/02-section/experiments.md", conceptual),
+    false,
   );
 });

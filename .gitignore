@@ -6,3 +6,4 @@ out/
 !.env.example
 *.tsbuildinfo
 ai-review.md
+ai-review.full.md
