@@ -13,7 +13,9 @@ Source checkout resolution:
   ../myskills from this repository root
   ~/myskills
 
-With no skill arguments, imports: research multi-search
+Pass explicit shared skill names; there are no default imports.
+Research is maintained locally at .agents/skills/workflow/research/SKILL.md.
+Channel retrieval is configured by the local atomic research-search source cards.
 
 Options:
   --dry-run  Print the links without creating them
@@ -40,12 +42,18 @@ for arg in "$@"; do
       usage >&2
       exit 2
       ;;
+    research | research-search | multi-search)
+      echo "error: $arg is no longer imported from myskills for this repository." >&2
+      echo "Read .agents/skills/workflow/research/SKILL.md and invoke .agents/skills/atomic/research-search/SKILL.md." >&2
+      exit 2
+      ;;
     *) skills+=("$arg") ;;
   esac
 done
 
 if ((${#skills[@]} == 0)); then
-  skills=(research multi-search)
+  usage >&2
+  exit 2
 fi
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"

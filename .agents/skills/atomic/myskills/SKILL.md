@@ -1,11 +1,11 @@
 ---
 name: myskills
-description: Use when blog work needs reusable research, retrieval, editing, review, or figure skills from the private PokIsemaine/myskills repository.
+description: Use when blog work needs reusable editing, review, or figure skills from the private PokIsemaine/myskills repository.
 ---
 
 # 共享 skill 路由
 
-定位并读取匹配的共享 skill，随后把控制权交还当前任务；不复制私有 skill 到公开博客仓库。
+定位并读取匹配的共享 skill，随后把控制权交还当前任务；不复制私有 skill 到公开博客仓库。研究直接使用本地 workflow [research](../../workflow/research/SKILL.md)，无需经过本路由或准备私有 checkout。
 
 ## 输入、输出与边界
 
@@ -21,10 +21,12 @@ description: Use when blog work needs reusable research, retrieval, editing, rev
 2. 用 `git -C <checkout> remote get-url origin` 核对远端确实为 `PokIsemaine/myskills`，不只匹配目录名；不匹配时跳过并说明。
 3. 按下表定位 `skills/<name>/SKILL.md`，确认文件存在后读取，按该 skill 的适用边界继续；只加载本任务需要的能力。
 
+同名全局 skill 不代表同一实现；交接时报告实际读取的路径，不因名称相同就跳过 origin 和内容核验。可直接读取已核验路径，不必为此覆盖全局 skill 链接。工具未安装、未启动和已查询但无结果分别报告，计划中的来源或并行分工不算实际覆盖。
+
+需要可复现交接时，在现有记录中补上 checkout revision 和所读文件的修改／未跟踪状态；有本地修改时不能把 HEAD 当作已加载内容的版本，必要时保留所读文件的摘要或任务内快照。短任务只需内部注明本地修改，无需新增报告或确认步骤；面向读者仅交代影响结果复现的版本限制。
+
 | 需要                     | 共享 skill               |
 | ------------------------ | ------------------------ |
-| 研究与来源核验           | `research`               |
-| 多来源检索               | `multi-search`           |
 | 不改变作者声音的逐句编辑 | `no-ai-slop`             |
 | 按意图与证据审查修改     | `review-intention`       |
 | 论文结构图               | `figgenie-paper-diagram` |
