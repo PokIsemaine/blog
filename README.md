@@ -278,7 +278,7 @@ Research is maintained locally in [.agents/skills/workflow/research/SKILL.md](.a
 
 ## Shared skills
 
-Other cross-project reusable skills live in the private [`PokIsemaine/myskills`](https://github.com/PokIsemaine/myskills) repository. The atomic `.agents/skills/atomic/myskills/SKILL.md` routes editing, review, and figure work to a local checkout.
+Other cross-project reusable skills live in the private [`PokIsemaine/myskills`](https://github.com/PokIsemaine/myskills) repository. The atomic `.agents/skills/atomic/myskills/SKILL.md` routes editing and review to a local checkout. Figure work is owned by the local `figure-making` workflow.
 
 Install selected shared skills as symlinks in the local Codex skills directory:
 

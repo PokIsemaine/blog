@@ -1,21 +1,21 @@
 ---
 name: myskills
-description: Use when blog work needs reusable editing, review, or figure skills from the private PokIsemaine/myskills repository.
+description: Use when blog work needs reusable research, retrieval, editing, or review skills from the private PokIsemaine/myskills repository.
 ---
 
 # 共享 skill 路由
 
-定位并读取匹配的共享 skill，随后把控制权交还当前任务；不复制私有 skill 到公开博客仓库。研究直接使用本地 workflow [research](../../workflow/research/SKILL.md)，无需经过本路由或准备私有 checkout。
+定位并读取匹配的共享 skill，随后把控制权交还当前任务；不复制私有 skill 到公开博客仓库。研究和绘图分别由本地 workflow 负责，不经过本路由。
 
 ## 输入、输出与边界
 
-- 输入：所需能力、当前任务与授权范围、可用 checkout 位置；正文或图表任务还包括适用规则、具体目标、依据和检查方式。
+- 输入：所需研究、检索、编辑或审阅能力、当前任务与授权范围、可用 checkout 位置；正文任务还包括适用规则、具体目标、依据和检查方式。
 - 输出：核验过的 checkout、匹配 skill 的路径及已读取状态，或具体依赖缺口与可执行退路。
 - 只解决能力发现与加载，不扩大成完整研究、安装或发布任务。共享方法仍受当前博客写作、证据和发布约定约束。
 
 ## 定位与加载
 
-正文或图表任务在调用共享 skill、绘图或生成工具前，先按[写作与制图前使用](../../README.md#生成前的验收目标)核对已有目标；缺项时读取对应规则并补入原有 flow、设计卡或编辑说明。静态图也按用途读取通用与类型规则，无需调用交互 skill。将目标、证据、禁止/建议强度、当前阶段和授权边界随原任务传递，返回后由原任务按同一目标核验；不把规则留到共享 skill 生成后才读，也不为路由另加确认步骤。
+正文任务在调用共享 skill 前，先按[写作与制图前使用](../../README.md#生成前的验收目标)核对已有目标；缺项时读取对应规则并补入原有 flow 或编辑说明。将目标、证据、禁止/建议强度、当前阶段和授权边界随原任务传递，返回后由原任务按同一目标核验；不把规则留到共享 skill 生成后才读。
 
 1. 依次检查 `$MYSKILLS_HOME`、仓库根目录的 `../myskills`、`~/myskills`。
 2. 用 `git -C <checkout> remote get-url origin` 核对远端确实为 `PokIsemaine/myskills`，不只匹配目录名；不匹配时跳过并说明。
@@ -25,14 +25,12 @@ description: Use when blog work needs reusable editing, review, or figure skills
 
 需要可复现交接时，在现有记录中补上 checkout revision 和所读文件的修改／未跟踪状态；有本地修改时不能把 HEAD 当作已加载内容的版本，必要时保留所读文件的摘要或任务内快照。短任务只需内部注明本地修改，无需新增报告或确认步骤；面向读者仅交代影响结果复现的版本限制。
 
-| 需要                     | 共享 skill               |
-| ------------------------ | ------------------------ |
-| 不改变作者声音的逐句编辑 | `no-ai-slop`             |
-| 按意图与证据审查修改     | `review-intention`       |
-| 论文结构图               | `figgenie-paper-diagram` |
-| 系统论文栅格图           | `system-paper-image2`    |
-| 独立 HTML 文章           | `beautiful-article`      |
-| HTML 形式回答            | `answer-me-with-html`    |
+| 需要                     | 共享 skill            |
+| ------------------------ | --------------------- |
+| 不改变作者声音的逐句编辑 | `no-ai-slop`          |
+| 按意图与证据审查修改     | `review-intention`    |
+| 独立 HTML 文章           | `beautiful-article`   |
+| HTML 形式回答            | `answer-me-with-html` |
 
 ## 依赖缺失时
 
