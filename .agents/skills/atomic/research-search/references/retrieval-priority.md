@@ -56,7 +56,7 @@ stop_when: "The setting and scope are supported, or the bounded reply read ends.
 
 This is an example decision note, not a claim about a real provider's billing. Short tasks can use one sentence instead of YAML. Do not create a new approval gate per depth, comment page, or batch.
 
-If sufficient evidence arrives, stop regardless of unused budget. If a bounded expansion adds no relevant evidence, reconsider the question/route or stop; do not automatically advance to L3. If a request is blocked, apply the source's failure rules rather than calling the failure an absence of information. Existing task authorization and the conditional human-input rules in `SKILL.md` continue to control any new access or spend.
+If sufficient evidence arrives, stop regardless of unused budget. If a bounded expansion adds no relevant evidence, reconsider the question/route or stop; do not automatically advance to L3. If a request is blocked, apply the source's failure rules rather than calling the failure an absence of information. Existing task authorization and the conditional human-input rules in [the research workflow](../../../workflow/research/SKILL.md) continue to control any new access or spend.
 
 ## Platform defaults
 
