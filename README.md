@@ -274,7 +274,7 @@ The project skill `.agents/skills/atomic/knowledge-gap-issue/SKILL.md` explains 
 
 ## Shared skills
 
-Cross-project reusable skills live in the private [`PokIsemaine/myskills`](https://github.com/PokIsemaine/myskills) repository. This public repository keeps only its own authoring workflows and uses `.agents/skills/atomic/myskills/SKILL.md` to route research, retrieval, editing, review, and figure work to a local checkout.
+Cross-project reusable skills live in the private [`PokIsemaine/myskills`](https://github.com/PokIsemaine/myskills) repository. This public repository keeps only its own authoring workflows and uses `.agents/skills/atomic/myskills/SKILL.md` to route research, retrieval, editing, and review to a local checkout. Figure work is owned by the local `figure-making` workflow.
 
 Install selected shared skills as symlinks in the local Codex skills directory:
 

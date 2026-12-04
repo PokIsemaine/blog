@@ -39,4 +39,4 @@ For a controlled content-expression experiment, use `.agents/skills/workflow/con
 
 ## Shared skills
 
-Cross-project reusable skills live in the private `PokIsemaine/myskills` repository. Read `.agents/skills/atomic/myskills/SKILL.md` when a task needs research, multi-source retrieval, line editing, review, or figure work beyond the blog-specific workflow. Import selected skills into the local agent environment with `scripts/install-myskills-skills.sh`; do not copy private skill content into this public repository.
+Cross-project reusable skills live in the private `PokIsemaine/myskills` repository. Read `.agents/skills/atomic/myskills/SKILL.md` when a task needs research, multi-source retrieval, line editing, or review beyond the blog-specific workflows. Figure work uses the local `figure-making` workflow. Import selected skills into the local agent environment with `scripts/install-myskills-skills.sh`; do not copy private skill content into this public repository.

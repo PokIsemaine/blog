@@ -31,10 +31,12 @@ review; none substitutes for another.
 - For interactive output, check keyboard access, default static state, reset, reduced motion, and a
   no-JavaScript or static summary path.
 
-For a systems or AI paper-style diagram, treat these as hard review gates: claim fidelity, component
-correctness, system boundary and flow clarity, reader path and hierarchy, typography/readability, and
-artifact readiness. A missing component, wrong boundary, reversed arrow, fabricated label, unreadable
-text, or slide/advertising style is a failure; do not trade a semantic failure for visual polish.
+For a systems or AI paper-style diagram, record claim fidelity, component correctness, system boundary
+and flow clarity, reader path and hierarchy, typography/readability, and artifact readiness as design
+targets. Treat a semantic violation as blocking only when the applicable `review-rules/` item marks it
+as a strict prohibition; report typography, hierarchy, style, and visual inspection findings as
+recommendations or verification gaps when their rules are advisory. Do not trade a semantic failure
+for visual polish.
 
 ## Delivery checks
 
