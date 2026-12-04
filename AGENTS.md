@@ -39,6 +39,6 @@ For a controlled content-expression experiment, use `.agents/skills/workflow/con
 
 ## Shared skills
 
-Research is maintained in this repository at `.agents/skills/workflow/research/SKILL.md`; it coordinates baseline, evidence rounds, verification and synthesis. Its atomic [research-search](.agents/skills/atomic/research-search/SKILL.md) capability owns source cards, channel-specific search/read routes, retrieval receipts and bounded detail. Load the workflow for research and invoke the atomic capability for retrieval; neither requires a myskills checkout.
+Research is maintained in this repository at `.agents/skills/workflow/research/SKILL.md`; it coordinates baseline, evidence rounds, verification and synthesis. Its atomic [channel-search](.agents/skills/atomic/channel-search/SKILL.md) and [source-read](.agents/skills/atomic/source-read/SKILL.md) capabilities own channel discovery, selected-source reading, mixed-content units, external-link expansion and retrieval receipts. Load the workflow for research and invoke the atomic capability for retrieval; neither requires a myskills checkout.
 
 Other cross-project reusable skills live in the private `PokIsemaine/myskills` repository. Read `.agents/skills/atomic/myskills/SKILL.md` for line editing, review, or figure work beyond the blog-specific workflow. Import selected skills into the local agent environment with `scripts/install-myskills-skills.sh`; do not copy other private skill content into this public repository.

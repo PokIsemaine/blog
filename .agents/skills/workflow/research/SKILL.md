@@ -5,7 +5,7 @@ description: Use when a literature survey, technology comparison, due-diligence 
 
 # Research
 
-Maintained in this repository at `.agents/skills/workflow/research/SKILL.md`. Load this workflow directly; a myskills checkout or global skill installation is not required. Invoke the atomic [research-search](../../atomic/research-search/SKILL.md) capability for channel-specific retrieval.
+Maintained in this repository at `.agents/skills/workflow/research/SKILL.md`. Load this workflow directly; a myskills checkout or global skill installation is not required. Invoke the atomic [channel-search](../../atomic/channel-search/SKILL.md) and [source-read](../../atomic/source-read/SKILL.md) capabilities for channel-specific retrieval.
 
 Inputs are the caller's question, requested output, scope, existing evidence, and access/resource limits. Output is an evidence-backed answer or brief with actual coverage and remaining gaps. Research stays within the caller's current stage; it does not authorize drafting, translation, publication, or new access/spend.
 
@@ -35,9 +35,9 @@ When the terminology or option set is genuinely unknown, allow one bounded disco
 
 Match evidence to the claim: official versioned docs/code for mechanism; papers/data/evaluation for scientific results; independent measurements/postmortems for operation and cost; community reports for leads and scoped observations. Metadata/indexes locate sources rather than prove claims. Prefer the artifact closest to the claim and keep vendor, independent, and anecdotal evidence distinguishable.
 
-Invoke [research-search](../../atomic/research-search/SKILL.md) with the gap, source scope, access preference, detail priority, and disjoint lane allocation. It discovers matching source cards, checks available tools, performs search/read actions, and returns receipts. No provider package is mandatory. Record the loaded workflow and atomic capability revisions plus any dirty-content qualification for reproducible handoff, as described in [records](references/records.md).
+Invoke [channel-search](../../atomic/channel-search/SKILL.md) for candidate discovery, then [source-read](../../atomic/source-read/SKILL.md) for selected sources, with the gap, source scope, access preference, detail priority, and disjoint lane allocation. They return separate search/read receipts. No provider package is mandatory. Record the loaded workflow and atomic capability revisions plus any dirty-content qualification for reproducible handoff, as described in [records](references/records.md).
 
-The workflow owns evidence adequacy and synthesis. The search capability owns access routing and detail depth: local/headless anonymous routes precede existing authorization, and snippets, generated answers, abstracts, and login shells remain distinct from primary passages. Do not activate new paid access or copy sessions.
+The workflow owns evidence adequacy and synthesis. The atomic search/read capabilities own access routing and detail depth: local/headless anonymous routes precede existing authorization, and snippets, generated answers, abstracts, and login shells remain distinct from primary passages. Do not activate new paid access or copy sessions.
 
 ## 3. Run focused evidence rounds
 
@@ -70,7 +70,7 @@ If the accumulated material only restates the baseline, say that no decision-rel
 
 When delegation is available and at least two gaps are genuinely independent, proactively freeze the shared baseline and assign one lane per question within the available agent slots and global budget. Use one agent for a small or tightly dependent question. Useful splits include version and mechanism, independent performance evidence, failure modes, and alternative approaches. Do not split the same question across several search engines; that creates duplicate coverage without independent judgment.
 
-Give each lane a bounded gap, source scope/exclusions/time window, shared access/depth preferences, and a disjoint allocation of the global budget. Each lane invokes the atomic search capability with its allocation and returns source locators, supporting excerpts, actual retrieval status, scope, uncertainty, and evidence effect; report partial findings when budget ends. Lanes do not edit the final deliverable or decide the overall conclusion. Use [lane handoff and records](references/records.md#parallel-handoff) for durable artifacts, receipts, and recovery; short tasks can use inline notes. Persistence requires actual saved records.
+Give each lane a bounded gap, source scope/exclusions/time window, shared access/depth preferences, and a disjoint allocation of the global budget. Each lane invokes the atomic search/read capabilities with its allocation and returns source locators, supporting excerpts, actual retrieval status, scope, uncertainty, and evidence effect; report partial findings when budget ends. Lanes do not edit the final deliverable or decide the overall conclusion. Use [lane handoff and records](references/records.md#parallel-handoff) for durable artifacts, receipts, and recovery; short tasks can use inline notes. Persistence requires actual saved records.
 
 Cancel or stop a stalled lane once the other lanes have produced enough to decide, rather than waiting indefinitely. Use at most one targeted follow-up for a decision-critical gap. The main agent owns cross-lane deduplication, source checks, and synthesis.
 

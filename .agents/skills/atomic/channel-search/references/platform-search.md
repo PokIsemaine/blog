@@ -4,19 +4,19 @@ Checked 2026-12-04 for WeChat public accounts, Zhihu, Xiaohongshu, X, YouTube, B
 
 Evidence labels below distinguish **live success**, **source inspected**, and **not runtime verified**. Source code showing a route does not prove that the platform currently accepts requests from this host. No platform tool was installed, no login/session import occurred, and no paid search, posting, or audio transcription was performed.
 
-For article/answer bodies, nested comments, subtitle timing, danmaku, and code-review lines, see [fine-grained platform reads](platform-details.md). That follow-up records detail-reader output, truncation, pagination, and live retrieval separately from search coverage.
+For article/answer bodies, nested comments, subtitle timing, danmaku, and code-review lines, see [fine-grained platform reads](../../source-read/references/platform-details.md). That follow-up records detail-reader output, truncation, pagination, and live retrieval separately from search coverage.
 
 Read the matching platform section plus the shared discovery and coverage notes; do not load every platform's detail instructions for a single-source task. Select a detail section only when reading that evidence unit:
 
-| Platform    | Search                               | Detail                                                                                          |
-| ----------- | ------------------------------------ | ----------------------------------------------------------------------------------------------- |
-| WeChat      | [Discovery](#wechat-public-accounts) | [Article body](platform-details.md#wechat-and-zhihu-choose-a-body-reader)                       |
-| Zhihu       | [Discovery](#zhihu)                  | [Answers and comments](platform-details.md#wechat-and-zhihu-choose-a-body-reader)               |
-| Xiaohongshu | [Discovery](#xiaohongshu)            | [Notes and replies](platform-details.md#xiaohongshu-preserve-the-full-detail-object)            |
-| X           | [Discovery](#x--twitter)             | [Posts and Articles](platform-details.md#x-long-posts-articles-and-reply-relationships)         |
-| YouTube     | [Discovery](#youtube)                | [Captions and comments](platform-details.md#youtube-keep-cue-timing-and-comment-bodies)         |
-| Bilibili    | [Discovery](#bilibili)               | [Parts and danmaku](platform-details.md#bilibili-live-time-linked-evidence-and-access-failures) |
-| GitHub      | [Discovery](#github)                 | [Issues and reviews](platform-details.md#github-exact-issue-and-review-objects)                 |
+| Platform    | Search                               | Detail                                                                                                                       |
+| ----------- | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| WeChat      | [Discovery](#wechat-public-accounts) | [Article body](../../source-read/references/platform-details.md#wechat-and-zhihu-choose-a-body-reader)                       |
+| Zhihu       | [Discovery](#zhihu)                  | [Answers and comments](../../source-read/references/platform-details.md#wechat-and-zhihu-choose-a-body-reader)               |
+| Xiaohongshu | [Discovery](#xiaohongshu)            | [Notes and replies](../../source-read/references/platform-details.md#xiaohongshu-preserve-the-full-detail-object)            |
+| X           | [Discovery](#x--twitter)             | [Posts and Articles](../../source-read/references/platform-details.md#x-long-posts-articles-and-reply-relationships)         |
+| YouTube     | [Discovery](#youtube)                | [Captions and comments](../../source-read/references/platform-details.md#youtube-keep-cue-timing-and-comment-bodies)         |
+| Bilibili    | [Discovery](#bilibili)               | [Parts and danmaku](../../source-read/references/platform-details.md#bilibili-live-time-linked-evidence-and-access-failures) |
+| GitHub      | [Discovery](#github)                 | [Issues and reviews](../../source-read/references/platform-details.md#github-exact-issue-and-review-objects)                 |
 
 Implementation snapshots inspected for these guides (cached archive identities resolved and remote commits verified on 2026-12-04):
 
