@@ -10,7 +10,7 @@ content: [metadata, fulltext]
 
 Use official arXiv metadata for paper discovery and identity, and open original papers for scientific claims. Requires an HTTP client and an available Atom/XML or PDF/HTML reader. No API key is needed for the arXiv route described here.
 
-For citation identity, read versions, corrections/retractions, and supported scientific claims, use [the paper verification checks](../references/evidence-quality.md#papers). For reported performance, also check [benchmark compatibility](../references/evidence-quality.md#benchmarks-and-performance).
+For citation identity, read versions, corrections/retractions, and supported scientific claims, use [the paper verification checks](../../../workflow/research/references/evidence-quality.md#papers). For reported performance, also check [benchmark compatibility](../../../workflow/research/references/evidence-quality.md#benchmarks-and-performance).
 
 ```bash
 curl --fail --silent --show-error --max-time 20 --get \

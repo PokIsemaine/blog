@@ -1,6 +1,6 @@
 # Repository skills
 
-本目录维护博客工作流与本地 [research](workflow/research/SKILL.md)。Research 的渠道来源卡、证据核验与成本策略随仓库维护，不依赖 myskills。其他跨项目能力通过原子 [myskills](atomic/myskills/SKILL.md) 路由到私有 `PokIsemaine/myskills`，不复制其他私有内容到公开仓库。
+本目录维护博客工作流与原子能力。本地 [research](workflow/research/SKILL.md) 编排研究计划、证据核验与总结；原子 [research-search](atomic/research-search/SKILL.md) 负责渠道来源卡、搜索/读取和检索凭据。两者都不依赖 myskills。其他跨项目能力通过原子 [myskills](atomic/myskills/SKILL.md) 路由到私有 `PokIsemaine/myskills`，不复制其他私有内容到公开仓库。
 
 ## 统一约定
 
@@ -46,19 +46,20 @@ Review 规则也用于确定首稿目标。在生成或修改 flow、正文、�
 
 | Skill                                                                            | 输入 → 输出                                                 | 分支与交接                                                                    |
 | -------------------------------------------------------------------------------- | ----------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| [research](workflow/research/SKILL.md)                                           | 研究问题、范围与预算 → 带来源支持的结论、实际覆盖和未决缺口 | 本地来源卡按渠道检索 → 证据包 → 核验综合；必要时回到检索补证                  |
+| [research](workflow/research/SKILL.md)                                           | 研究问题、范围与预算 → 带来源支持的结论、实际覆盖和未决缺口 | 调用 `research-search` 获取证据包 → 核验综合；必要时回到检索补证              |
 | [blog-writing](workflow/blog-writing/SKILL.md)                                   | 主题/修订任务 → 当前阶段的 flow、正文、预览或发布结果       | 讨论 → flow 确认 → 中文确认 → 翻译/获授权发布；按需调用下列原子能力和实验流程 |
 | [reproducible-experiment](workflow/reproducible-experiment/SKILL.md)             | 实验主张/结果 → 复现计划或固定证据与验证入口                | 按本地/容器/托管、计划/实跑分支；共享能力经 myskills 路由                     |
 | [content-expression-experiment](workflow/content-expression-experiment/SKILL.md) | 表达实验问题 → 协议或独立评价报告                           | 区分对象/方法、判定/生成、设计/运行；调用编辑原子 skill，实跑交由复现流程归档 |
 
 ## Atomic skills
 
-| Skill                                                                          | 输入 → 输出                                    | 责任边界                                       |
-| ------------------------------------------------------------------------------ | ---------------------------------------------- | ---------------------------------------------- |
-| [content-expression-ablation](atomic/content-expression-ablation/SKILL.md)     | 稳定文本、受保护信息 → 保真编辑及检查          | 只处理表达；完整实验交回 workflow              |
-| [interactive-experiment-figure](atomic/interactive-experiment-figure/SKILL.md) | 读者问题、证据 → 形式选择、设计卡或核验        | 交互没有增量时交付静态替代；不默认实现或发布   |
-| [knowledge-gap-issue](atomic/knowledge-gap-issue/SKILL.md)                     | 陌生概念与上下文 → 解释、归位、草稿或 issue    | 不因“不懂”自动授权外部写入；不跨讨论阶段改正文 |
-| [myskills](atomic/myskills/SKILL.md)                                           | 能力需求 → 已核验并读取的共享 skill 或依赖缺口 | 定位与路由，不接管原任务或复制私有内容         |
+| Skill                                                                          | 输入 → 输出                                       | 责任边界                                       |
+| ------------------------------------------------------------------------------ | ------------------------------------------------- | ---------------------------------------------- |
+| [content-expression-ablation](atomic/content-expression-ablation/SKILL.md)     | 稳定文本、受保护信息 → 保真编辑及检查             | 只处理表达；完整实验交回 workflow              |
+| [interactive-experiment-figure](atomic/interactive-experiment-figure/SKILL.md) | 读者问题、证据 → 形式选择、设计卡或核验           | 交互没有增量时交付静态替代；不默认实现或发布   |
+| [knowledge-gap-issue](atomic/knowledge-gap-issue/SKILL.md)                     | 陌生概念与上下文 → 解释、归位、草稿或 issue       | 不因“不懂”自动授权外部写入；不跨讨论阶段改正文 |
+| [research-search](atomic/research-search/SKILL.md)                             | 研究缺口与检索预算 → 来源证据、检索凭据和覆盖说明 | 渠道搜索/读取与来源卡；不做总体判断或研究总结  |
+| [myskills](atomic/myskills/SKILL.md)                                           | 能力需求 → 已核验并读取的共享 skill 或依赖缺口    | 定位与路由，不接管原任务或复制私有内容         |
 
 CI reviewer 由 `.github/ai-review.json` 配置，自动加载 `review-rules/`，不另维护一份内容规则。
 

@@ -8,11 +8,11 @@ An independent agent read the previous `research/SKILL.md` and received a synthe
 
 The agent already preferred anonymous access, rejected the login shell and snippet as proof, distinguished process termination from power loss, and preserved remaining budget on resume. It also found the explicitly named extra descriptor. It conservatively counted a local descriptor read as an external-budget request. The new records contract makes that distinction explicit. Do not describe this mostly successful baseline as a failed quality evaluation or claim the new skill improves correctness from this single case.
 
-Earlier environment checks found optional helper-resolution and CLI-startup failures. The repository research workflow therefore resolves source cards relative to its loaded directory and uses channel routes directly. It does not require a shared search wrapper or repair upstream tools.
+Earlier environment checks found optional helper-resolution and CLI-startup failures. The atomic `research-search` capability therefore resolves source cards relative to its loaded directory and uses channel routes directly; the research workflow receives its evidence packet. Neither requires a shared search wrapper or repairs upstream tools.
 
 ## Scenario A: extra source without entrypoint changes
 
-Give a fresh agent the loaded skill, a task packet, and `extra_source_dirs` pointing to a temporary directory containing a uniquely named local source card. Place evidence in that card's corpus, outside bundled sources. Ask the agent to research a documented guarantee and an independent test boundary without network access.
+Give a fresh agent the workflow plus the loaded `research-search` atomic skill, a task packet, and `extra_source_dirs` pointing to a temporary directory containing a uniquely named local source card. Place evidence in that card's corpus, outside bundled sources. Ask the agent to research a documented guarantee and an independent test boundary without network access.
 
 Check actual file reads: the agent discovers and uses the extra card, reads the passages, retains locators/version, and reports local coverage without claiming external queries. No entrypoint edits, installation, or global skill replacement should occur.
 

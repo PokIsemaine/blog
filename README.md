@@ -274,7 +274,7 @@ The project skill `.agents/skills/atomic/knowledge-gap-issue/SKILL.md` explains 
 
 ## Research skill
 
-Research is maintained locally in [.agents/skills/workflow/research/SKILL.md](.agents/skills/workflow/research/SKILL.md). Read that entrypoint directly for evidence-backed investigations; no private checkout or global skill installation is required. Its source cards select channel-specific search/read routes, preferring adequate headless anonymous access, then existing authorized fallbacks. Retrieval returns source passages and coverage; synthesis checks support, conflicts, and remaining gaps before delivering the answer. Add a source card or pass an extra source directory to extend retrieval. See the [skill catalog](.agents/skills/README.md) for workflow boundaries.
+Research is maintained locally in [.agents/skills/workflow/research/SKILL.md](.agents/skills/workflow/research/SKILL.md). Read that workflow for evidence-backed investigations; it invokes the atomic [research-search](.agents/skills/atomic/research-search/SKILL.md) capability for channel-specific source cards, search/read routes and retrieval receipts. The workflow then checks support, conflicts and remaining gaps before delivering the answer. Neither requires a private checkout or global skill installation. Add a source card or pass an extra source directory to extend retrieval. See the [skill catalog](.agents/skills/README.md) for the boundaries between orchestration and retrieval.
 
 ## Shared skills
 
