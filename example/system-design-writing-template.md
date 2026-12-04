@@ -88,7 +88,7 @@
 
 ## 图与证据的安排
 
-展开本节的图之前，先按[图片类型索引](../review-rules/05-presentation/figures/README.md)读取通用与对应类型规则，将读者问题、具体目标、依据和检查方式记入现有 flow 或[图形设计卡的目标部分](figure-design-template.md#生成前的验收目标)。交给绘图工具或共享 skill 时一并传递，成图后按同一目标核验。静态图无需填写交互模型，也不因选用这部分记录触发交互 skill。
+展开本节的图之前，先按[图片类型索引](../review-rules/05-presentation/figures/README.md)读取通用与对应类型规则，将读者问题、具体目标、依据和检查方式记入现有 flow 或[图形设计卡的目标部分](figure-design-template.md#生成前的验收目标)。交给 [figure-making skill](../.agents/skills/workflow/figure-making/SKILL.md) 时一并传递，成图后按同一目标核验。静态图无需填写交互模型；是否采用交互由统一绘图 workflow 判断。
 
 按读者问题选择图，不要求凑齐三种：
 
