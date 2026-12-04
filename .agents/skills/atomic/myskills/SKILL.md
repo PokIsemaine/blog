@@ -25,12 +25,12 @@ description: Use when blog work needs reusable research, retrieval, editing, or 
 
 需要可复现交接时，在现有记录中补上 checkout revision 和所读文件的修改／未跟踪状态；有本地修改时不能把 HEAD 当作已加载内容的版本，必要时保留所读文件的摘要或任务内快照。短任务只需内部注明本地修改，无需新增报告或确认步骤；面向读者仅交代影响结果复现的版本限制。
 
-| 需要                     | 共享 skill               |
-| ------------------------ | ------------------------ |
-| 不改变作者声音的逐句编辑 | `no-ai-slop`             |
-| 按意图与证据审查修改     | `review-intention`       |
-| 独立 HTML 文章           | `beautiful-article`      |
-| HTML 形式回答            | `answer-me-with-html`    |
+| 需要                     | 共享 skill            |
+| ------------------------ | --------------------- |
+| 不改变作者声音的逐句编辑 | `no-ai-slop`          |
+| 按意图与证据审查修改     | `review-intention`    |
+| 独立 HTML 文章           | `beautiful-article`   |
+| HTML 形式回答            | `answer-me-with-html` |
 
 ## 依赖缺失时
 

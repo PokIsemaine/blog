@@ -48,15 +48,15 @@ description: Use when writing, revising, translating, or publishing articles und
 
 ## 按需调用与交接
 
-| 触发                             | 调用                                                                                      | 接收结果                                                |
-| -------------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| 需要研究或补充外部证据           | workflow [research](../research/SKILL.md)                                                 | 来源证据、核验结论、实际覆盖与未决缺口                  |
-| 需要共享编辑或审阅能力             | 原子 [myskills](../../atomic/myskills/SKILL.md)                                           | 已核验的共享 skill 路径与能力边界，或依赖缺口           |
-| 已有稳定文本，只调整表达         | 原子 [content-expression-ablation](../../atomic/content-expression-ablation/SKILL.md)     | 保真删改、未采用项及验证限制                            |
-| 不理解的概念需要判断放在哪里     | 原子 [knowledge-gap-issue](../../atomic/knowledge-gap-issue/SKILL.md)                     | 简短解释、文章内放置建议、已有 issue 或获授权的新 issue |
-| 需要制作、复用、重绘、原创或核验图形 | workflow [figure-making](../figure-making/SKILL.md)                                       | 设计卡、来源台账、图形资产、图注与实际渲染核验          |
-| 文章报告实验或实践评测           | workflow [reproducible-experiment](../reproducible-experiment/SKILL.md)                   | 固定证据、运行入口、验证范围；写正文前明确这些入口      |
-| 用户要求受控表达实验             | workflow [content-expression-experiment](../content-expression-experiment/SKILL.md)       | 计划或实测报告；不把一次编辑当作读者效果证据            |
+| 触发                                 | 调用                                                                                  | 接收结果                                                |
+| ------------------------------------ | ------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| 需要研究或补充外部证据               | workflow [research](../research/SKILL.md)                                             | 来源证据、核验结论、实际覆盖与未决缺口                  |
+| 需要共享编辑或审阅能力               | 原子 [myskills](../../atomic/myskills/SKILL.md)                                       | 已核验的共享 skill 路径与能力边界，或依赖缺口           |
+| 已有稳定文本，只调整表达             | 原子 [content-expression-ablation](../../atomic/content-expression-ablation/SKILL.md) | 保真删改、未采用项及验证限制                            |
+| 不理解的概念需要判断放在哪里         | 原子 [knowledge-gap-issue](../../atomic/knowledge-gap-issue/SKILL.md)                 | 简短解释、文章内放置建议、已有 issue 或获授权的新 issue |
+| 需要制作、复用、重绘、原创或核验图形 | workflow [figure-making](../figure-making/SKILL.md)                                   | 设计卡、来源台账、图形资产、图注与实际渲染核验          |
+| 文章报告实验或实践评测               | workflow [reproducible-experiment](../reproducible-experiment/SKILL.md)               | 固定证据、运行入口、验证范围；写正文前明确这些入口      |
+| 用户要求受控表达实验                 | workflow [content-expression-experiment](../content-expression-experiment/SKILL.md)   | 计划或实测报告；不把一次编辑当作读者效果证据            |
 
 正文图形素材在讨论中登记来源、许可与修改计划；选入正文后落地到 `public/blog-assets/<slug>/` 并使用根相对路径，绘图方法、来源路径、工具选择和实际渲染核验统一交给 [figure-making](../figure-making/SKILL.md)，再按[图片规则](../../../../review-rules/05-presentation/figures/image.md)核对。调用绘图 workflow、其他原子能力或工具时，把当前阶段、授权范围、适用规则与目标、证据和检查方式一并交接；接收结果后仍按这些目标核验。绘图 workflow 不改变当前讨论/正文阶段。
 
