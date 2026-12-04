@@ -15,7 +15,7 @@ description: Use when an article reports experiments, benchmarks, ablations, dat
 
 交付：固定版本的实验仓库或结果包、可执行的复现入口、原始结果索引，以及实际验证记录。
 
-任务只包含复现方案时，交付计划、入口选择和待补条件即可，不自动运行实验。需要共享研究、审阅或绘图能力时调用原子 [myskills](../../atomic/myskills/SKILL.md)，接收已加载能力或依赖缺口；本流程没有必须调用的原子 skill。
+任务只包含复现方案时，交付计划、入口选择和待补条件即可，不自动运行实验。需要研究或补证时调用本地 workflow [research](../research/SKILL.md)，接收来源证据、核验结论和剩余缺口；共享审阅或绘图能力通过原子 [myskills](../../atomic/myskills/SKILL.md) 加载。本流程没有必须调用的原子 skill。
 
 ## 流程
 

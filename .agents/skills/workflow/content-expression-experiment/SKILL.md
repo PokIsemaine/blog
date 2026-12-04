@@ -17,7 +17,7 @@ description: Use when designing or running controlled comparisons of expression 
 
 1. **冻结问题与协议。** 区分“某类表达能否删”与“某方法更会删改”，以及固定候选判定和端到端生成。用[实验计划模板](../../../../example/content-expression-experiment-template.md)写明主指标、护栏、对照与失败条件；方法细节按需读[实验协议](references/experiment-protocol.md)。
 2. **准备数据与独立评价。** 按来源文章切分 dev/test，锁定 test；保留困难负例与独立人工标签，金标准不给被评估方法。规模取决于问题和资源，参考协议中的数字是设计起点，不是统一验收门槛。
-3. **生成或判定。** 对象删改调用原子 [content-expression-ablation](../../atomic/content-expression-ablation/SKILL.md)，接收原文、候选、保真记录和耦合标记。方法比较中仅在完整方法条件调用它，通用和去检验条件保留自己的处理；不让相同 skill 污染对照。需要共享检索或审阅能力时调用原子 [myskills](../../atomic/myskills/SKILL.md)。
+3. **生成或判定。** 对象删改调用原子 [content-expression-ablation](../../atomic/content-expression-ablation/SKILL.md)，接收原文、候选、保真记录和耦合标记。方法比较中仅在完整方法条件调用它，通用和去检验条件保留自己的处理；不让相同 skill 污染对照。需要研究或补证时调用本地 workflow [research](../research/SKILL.md)，接收来源证据、核验结论和剩余缺口；需要共享审阅能力时调用原子 [myskills](../../atomic/myskills/SKILL.md)。
 4. **操纵检查与评价。** 核对实际删改、压缩率、信息保留与错误；耦合改动单列。读者效果分支采用独立盲评与理解任务；没有读者数据时只报告文本层结果。不得把原子 skill 的自检当实验金标准。
 5. **归档与交付。** 报告全部条件、分层结果和不确定性，按协议预设判定；检查 test 是否被用于调参。只设计到此即交付计划；实际运行则调用 [reproducible-experiment](../reproducible-experiment/SKILL.md) 固定版本、归档与验证路径。拟更新 skill 时先交付证据与具体改动，仅在任务授权范围内实施。
 

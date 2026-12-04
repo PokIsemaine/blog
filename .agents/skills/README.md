@@ -1,6 +1,6 @@
 # Repository skills
 
-本目录只保留博客专用 skill；跨项目能力通过原子 [myskills](atomic/myskills/SKILL.md) 路由到私有 `PokIsemaine/myskills`，不复制私有内容到公开仓库。
+本目录维护博客工作流与本地 [research](workflow/research/SKILL.md)。Research 的渠道来源卡、证据核验与成本策略随仓库维护，不依赖 myskills。其他跨项目能力通过原子 [myskills](atomic/myskills/SKILL.md) 路由到私有 `PokIsemaine/myskills`，不复制其他私有内容到公开仓库。
 
 ## 统一约定
 
@@ -44,11 +44,12 @@ Review 规则也用于确定首稿目标。在生成或修改 flow、正文、�
 
 ## Workflow skills
 
-| Skill                                                                            | 输入 → 输出                                           | 分支与交接                                                                    |
-| -------------------------------------------------------------------------------- | ----------------------------------------------------- | ----------------------------------------------------------------------------- |
-| [blog-writing](workflow/blog-writing/SKILL.md)                                   | 主题/修订任务 → 当前阶段的 flow、正文、预览或发布结果 | 讨论 → flow 确认 → 中文确认 → 翻译/获授权发布；按需调用下列原子能力和实验流程 |
-| [reproducible-experiment](workflow/reproducible-experiment/SKILL.md)             | 实验主张/结果 → 复现计划或固定证据与验证入口          | 按本地/容器/托管、计划/实跑分支；共享能力经 myskills 路由                     |
-| [content-expression-experiment](workflow/content-expression-experiment/SKILL.md) | 表达实验问题 → 协议或独立评价报告                     | 区分对象/方法、判定/生成、设计/运行；调用编辑原子 skill，实跑交由复现流程归档 |
+| Skill                                                                            | 输入 → 输出                                                 | 分支与交接                                                                    |
+| -------------------------------------------------------------------------------- | ----------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| [research](workflow/research/SKILL.md)                                           | 研究问题、范围与预算 → 带来源支持的结论、实际覆盖和未决缺口 | 本地来源卡按渠道检索 → 证据包 → 核验综合；必要时回到检索补证                  |
+| [blog-writing](workflow/blog-writing/SKILL.md)                                   | 主题/修订任务 → 当前阶段的 flow、正文、预览或发布结果       | 讨论 → flow 确认 → 中文确认 → 翻译/获授权发布；按需调用下列原子能力和实验流程 |
+| [reproducible-experiment](workflow/reproducible-experiment/SKILL.md)             | 实验主张/结果 → 复现计划或固定证据与验证入口                | 按本地/容器/托管、计划/实跑分支；共享能力经 myskills 路由                     |
+| [content-expression-experiment](workflow/content-expression-experiment/SKILL.md) | 表达实验问题 → 协议或独立评价报告                           | 区分对象/方法、判定/生成、设计/运行；调用编辑原子 skill，实跑交由复现流程归档 |
 
 ## Atomic skills
 
@@ -63,12 +64,12 @@ CI reviewer 由 `.github/ai-review.json` 配置，自动加载 `review-rules/`�
 
 ## 安装共享 skill（按需）
 
-先准备位于 `$MYSKILLS_HOME`、仓库根目录的 `../myskills` 或 `~/myskills` 的 checkout，并核对 origin。安装脚本只建立链接，不负责 clone；只有任务需要安装时使用：
+Research 直接读取本地入口，无需安装。需要其他共享能力时，先准备位于 `$MYSKILLS_HOME`、仓库根目录的 `../myskills` 或 `~/myskills` 的 checkout，并核对 origin。安装脚本只建立链接，不负责 clone；只有任务需要安装时使用：
 
 ```sh
-scripts/install-myskills-skills.sh --dry-run research multi-search
-scripts/install-myskills-skills.sh research multi-search
-scripts/install-myskills-skills.sh --check research multi-search
+scripts/install-myskills-skills.sh --dry-run no-ai-slop review-intention
+scripts/install-myskills-skills.sh no-ai-slop review-intention
+scripts/install-myskills-skills.sh --check no-ai-slop review-intention
 ```
 
 目标为 `${CODEX_HOME:-$HOME/.codex}/skills`，不写本仓库。名称冲突时先检查已有 skill，不自动加 `--force` 覆盖环境。

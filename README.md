@@ -272,17 +272,21 @@ The summary must be self-contained. For `argument`, state the problem and gap, t
 
 The project skill `.agents/skills/atomic/knowledge-gap-issue/SKILL.md` explains an unfamiliar concept and decides whether it belongs in the current article or a standalone topic. It checks existing articles and issues, keeps discussion-stage edits in `discussion.md`, and creates an issue only within existing authorization; otherwise it returns a draft. Invoke it as `$knowledge-gap-issue` or let Codex discover it from the repository.
 
+## Research skill
+
+Research is maintained locally in [.agents/skills/workflow/research/SKILL.md](.agents/skills/workflow/research/SKILL.md). Read that entrypoint directly for evidence-backed investigations; no private checkout or global skill installation is required. Its source cards select channel-specific search/read routes, preferring adequate headless anonymous access, then existing authorized fallbacks. Retrieval returns source passages and coverage; synthesis checks support, conflicts, and remaining gaps before delivering the answer. Add a source card or pass an extra source directory to extend retrieval. See the [skill catalog](.agents/skills/README.md) for workflow boundaries.
+
 ## Shared skills
 
-Cross-project reusable skills live in the private [`PokIsemaine/myskills`](https://github.com/PokIsemaine/myskills) repository. This public repository keeps only its own authoring workflows and uses `.agents/skills/atomic/myskills/SKILL.md` to route research, retrieval, editing, review, and figure work to a local checkout.
+Other cross-project reusable skills live in the private [`PokIsemaine/myskills`](https://github.com/PokIsemaine/myskills) repository. The atomic `.agents/skills/atomic/myskills/SKILL.md` routes editing, review, and figure work to a local checkout.
 
 Install selected shared skills as symlinks in the local Codex skills directory:
 
 ```sh
-scripts/install-myskills-skills.sh research multi-search no-ai-slop
+scripts/install-myskills-skills.sh no-ai-slop review-intention
 ```
 
-The script resolves the checkout from `$MYSKILLS_HOME`, `../myskills`, or `~/myskills`, verifies its `origin`, and links the requested folders into `${CODEX_HOME:-$HOME/.codex}/skills`. It never copies private skill content into this repository. Use `--dry-run` to preview and `--check` to verify an existing installation. A name owned by a different skill is left untouched unless `--force` is passed.
+Pass explicit shared skill names; there are no default imports. The script resolves the checkout from `$MYSKILLS_HOME`, `../myskills`, or `~/myskills`, verifies its `origin`, and links the requested folders into `${CODEX_HOME:-$HOME/.codex}/skills`. It never copies private skill content into this repository. Use `--dry-run` to preview and `--check` to verify an existing installation. A name owned by a different skill is left untouched unless `--force` is passed.
 
 ## Search
 
