@@ -1,6 +1,6 @@
 # Fine-grained reads across seven platforms
 
-Checked 2026-12-04 after [platform search discovery](platform-search.md). Search results are starting points: select a detail reader for the unit needed by the claim. This guide distinguishes **live retrieved data** from **capabilities found in cached source**, and distinguishes a platform limit from a wrapper dropping information.
+Checked 2026-12-04 after [platform search discovery](../../channel-search/references/platform-search.md). Search results are starting points: select a detail reader for the unit needed by the claim. This guide distinguishes **live retrieved data** from **capabilities found in cached source**, and distinguishes a platform limit from a wrapper dropping information.
 
 Available detail is not a default acquisition checklist. Apply [retrieval depth and priority](retrieval-priority.md): start with target evidence, selectively expand the context that could change the answer, and bound comments, media processing, and history by their actual cost and task priority. Skip unnecessary depth levels and keep existing access/spend limits.
 

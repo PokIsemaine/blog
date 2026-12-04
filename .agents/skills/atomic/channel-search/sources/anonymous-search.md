@@ -3,7 +3,7 @@ id: anonymous-search
 capabilities: [search]
 transport: [http, cli]
 auth: none
-content: [metadata, snippet, generated_summary, fulltext]
+content: [metadata, snippet]
 ---
 
 # Anonymous web discovery
