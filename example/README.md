@@ -1,6 +1,6 @@
 # 写作与实验模板
 
-文章写作与实验交付模板统一放在本目录。写作流程由 [blog-writing skill](../.agents/skills/workflow/blog-writing/SKILL.md) 规定，实验交付使用 [reproducible-experiment skill](../.agents/skills/workflow/reproducible-experiment/SKILL.md)，验收标准见 [review-rules](../review-rules/)。
+文章写作、绘图与实验交付模板统一放在本目录。写作流程由 [blog-writing skill](../.agents/skills/workflow/blog-writing/SKILL.md) 规定，绘图流程由 [figure-making skill](../.agents/skills/workflow/figure-making/SKILL.md) 规定，实验交付使用 [reproducible-experiment skill](../.agents/skills/workflow/reproducible-experiment/SKILL.md)，验收标准见 [review-rules](../review-rules/)。
 
 | 阶段     | 模板                                                      | 用途                                                 |
 | -------- | --------------------------------------------------------- | ---------------------------------------------------- |
@@ -14,7 +14,7 @@
 | 实验     | [实验仓库交付](experiment-repo-template.md)               | 外部仓库的复现说明、结果索引与验证记录               |
 | 实验     | [实验章节](experiment-section-template.md)                | 按主张选证据；问题、方法、观察、解释与判断           |
 | 选题     | [知识缺口 issue](knowledge-gap-issue-template.md)         | 独立选题草稿；创建时仍需具备任务授权                 |
-| 图形     | [图形设计卡](figure-design-template.md)                   | 写前目标、形式选择、交互设计与核验交接               |
+| 图形     | [图形设计卡](figure-design-template.md)                   | 意图、类型、来源路径、工具、交互设计与核验交接       |
 | 编辑     | [表达消融结果](expression-ablation-result-template.md)    | 保真对照、保留版本与未采用项                         |
 | 实验     | [表达实验计划](content-expression-experiment-template.md) | 外部仓库的条件、数据与独立评价协议                   |
 

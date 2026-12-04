@@ -21,16 +21,14 @@ description: Use when blog work needs reusable research, retrieval, editing, rev
 2. 用 `git -C <checkout> remote get-url origin` 核对远端确实为 `PokIsemaine/myskills`，不只匹配目录名；不匹配时跳过并说明。
 3. 按下表定位 `skills/<name>/SKILL.md`，确认文件存在后读取，按该 skill 的适用边界继续；只加载本任务需要的能力。
 
-| 需要                     | 共享 skill               |
-| ------------------------ | ------------------------ |
-| 研究与来源核验           | `research`               |
-| 多来源检索               | `multi-search`           |
-| 不改变作者声音的逐句编辑 | `no-ai-slop`             |
-| 按意图与证据审查修改     | `review-intention`       |
-| 论文结构图               | `figgenie-paper-diagram` |
-| 系统论文栅格图           | `system-paper-image2`    |
-| 独立 HTML 文章           | `beautiful-article`      |
-| HTML 形式回答            | `answer-me-with-html`    |
+| 需要                     | 共享 skill            |
+| ------------------------ | --------------------- |
+| 研究与来源核验           | `research`            |
+| 多来源检索               | `multi-search`        |
+| 不改变作者声音的逐句编辑 | `no-ai-slop`          |
+| 按意图与证据审查修改     | `review-intention`    |
+| 独立 HTML 文章           | `beautiful-article`   |
+| HTML 形式回答            | `answer-me-with-html` |
 
 ## 依赖缺失时
 
