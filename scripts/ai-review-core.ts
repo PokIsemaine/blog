@@ -316,6 +316,11 @@ export function ruleApplicability(ruleId: string, facts: ReviewFileFacts) {
       (facts.hasControlledComparison || facts.hasAttributionClaim) &&
       facts.hasDataClaims
     );
+  if (ruleId === "review-rules/06-other/statistics.md")
+    return (
+      (facts.hasExperimentSignals && facts.hasDataClaims) ||
+      (facts.articleType === "practice" && facts.hasDataClaims)
+    );
   switch (ruleId) {
     case "review-rules/06-other/ablation.md":
     case "review-rules/06-other/reproducible-ablation.md":

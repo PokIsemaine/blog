@@ -10,7 +10,7 @@
 | 4. 句子     | [04-sentence](04-sentence/)                                  | 句意、句法负担、用词及相邻句关系             | 具体主语、条件、指代、推理；公式符号另查专项         |
 | 5. 表格     | [05-presentation/tables](05-presentation/tables/README.md)   | 通用排版及实验、分类、方案比较               | 表头、行列、单元格、表注和可追溯数据                 |
 | 6. 图片     | [05-presentation/figures](05-presentation/figures/README.md) | 通用展示及架构、方法、实验、交互图           | 边界、组件、连线、坐标、图注与实际成图               |
-| 7. 其他     | [06-other](06-other/)                                        | 证据、来源、术语、复现与确定性条件           | 对应主张的来源/结果、固定版本与脚本检查记录          |
+| 7. 其他     | [06-other](06-other/)                                        | 证据、统计、来源、术语、复现与确定性条件     | 对应主张的来源/结果、固定版本与脚本检查记录          |
 
 “文章核心的一段话”是 reviewer 对文章的概括，不是要求正文压成一段，也不是替作者补造贡献。`argument` 概括主结论，`practice` 概括核心产物/做法及其评测结果。章节和段落的意图表用于核对结构，不要求正文使用固定章节名。
 
@@ -45,7 +45,7 @@
 - **句子**：[通用要求](04-sentence/general.md)集中句意、句法、语体与句间关系；[公式与符号](04-sentence/notation.md)单独核对数学表达。
 - **表格展示**：先看[类型与组成要素](05-presentation/tables/README.md)，再应用通用要求和对应类型规则。
 - **图片展示**：先看[类型与组成要素](05-presentation/figures/README.md)，再应用通用要求、对应类型及交互等附加规则。
-- **其他**：[证据](06-other/evidence.md)、[引用](06-other/citation.md)、[术语](06-other/terminology.md)、[消融](06-other/ablation.md)、[消融复现](06-other/reproducible-ablation.md)、[实验复现](06-other/reproducible-experiment.md)、[审查长度](06-other/article-length.md)、[PR 关联](06-other/pr-issue-link.md)。
+- **其他**：[证据](06-other/evidence.md)、[统计与定量报告](06-other/statistics.md)、[引用](06-other/citation.md)、[术语](06-other/terminology.md)、[消融](06-other/ablation.md)、[消融复现](06-other/reproducible-ablation.md)、[实验复现](06-other/reproducible-experiment.md)、[审查长度](06-other/article-length.md)、[PR 关联](06-other/pr-issue-link.md)。
 
 ## 固定编码与统计单位
 
@@ -73,7 +73,7 @@
 | SEN    | 句子           | RR-SEN-GENERAL、RR-SEN-NOTATION                                                                |
 | TBL    | 表格           | RR-TBL-GENERAL、RR-TBL-EXPERIMENT、RR-TBL-TAXONOMY、RR-TBL-COMPARISON                          |
 | FIG    | 图片           | RR-FIG-GENERAL、RR-FIG-ARCHITECTURE、RR-FIG-METHOD、RR-FIG-EXPERIMENT-PLOT、RR-FIG-INTERACTIVE |
-| OTH    | 证据与其他要求 | RR-OTH-EVIDENCE、RR-OTH-CITATION、RR-OTH-ARTICLE-LENGTH 等                                     |
+| OTH    | 证据与其他要求 | RR-OTH-EVIDENCE、RR-OTH-STATISTICS、RR-OTH-CITATION、RR-OTH-ARTICLE-LENGTH 等                  |
 
 文件内检查项编号显式写在源文件，不按当前位置动态生成。新增项分配未使用的编号；移动、改名或调整顺序保留身份，不重排、不复用已退役编号。组职责改变、合并或拆分需记录迁移关系。强度从最近的“严格禁止／建议”标题或本项行内标记取得；建议项不能记为未通过。缺失组、重复组／检查项、非法编号、无强度或强度小节中未编号的条款会阻止加载。README、来源、设计依据与说明不计数。
 
