@@ -59,6 +59,10 @@ test("decision-only articles do not force image or ablation rules", () => {
     false,
   );
   assert.equal(
+    ruleApplicability("review-rules/06-other/statistics.md", facts),
+    false,
+  );
+  assert.equal(
     ruleApplicability("review-rules/02-section/experiments.md", facts),
     false,
   );
@@ -69,6 +73,25 @@ test("decision-only articles do not force image or ablation rules", () => {
   );
   assert.equal(
     ruleApplicability("review-rules/01-article/general.md", facts),
+    true,
+  );
+});
+
+test("statistics rules apply to reported data and practice evaluations", () => {
+  const argumentData = inspectReviewFile(
+    articleFile,
+    "实验显示吞吐提升 20%，p95 延迟降低 15%，样本量为 30 次独立运行。",
+  );
+  const practiceData = inspectReviewFile(
+    "content/blog/example/zh.mdx",
+    "---\ntype: practice\n---\n\n成本从 10 降到 8，绝对值为每月 800 元。",
+  );
+  assert.equal(
+    ruleApplicability("review-rules/06-other/statistics.md", argumentData),
+    true,
+  );
+  assert.equal(
+    ruleApplicability("review-rules/06-other/statistics.md", practiceData),
     true,
   );
 });
