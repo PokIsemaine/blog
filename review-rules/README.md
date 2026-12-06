@@ -40,8 +40,8 @@
 ## 各层规则
 
 - **文章核心**：[通用要求](01-article/general.md)集中主线、身份、场景与选题价值；[论证型](01-article/argument.md)、[实践型](01-article/practice.md)按文章类型叠加；[摘要与 TLDR](01-article/summary.md)独立核对。Reviewer 的核心概括格式见[结果模板](../example/review-result-template.md)。
-- **章节**：[通用要求](02-section/general.md)集中职责、取舍、前提、顺序与开篇；[问题部分](02-section/problem.md)、[实验章节](02-section/experiments.md)分别处理专项条件。
-- **段落**：[通用要求](03-paragraph/general.md)集中单段意图、材料选择、段内组织与段间推进；当前没有需要独立文件的专项类型。
+- **章节**：[通用要求](02-section/general.md)集中职责、取舍、前提、顺序与开篇；[问题部分](02-section/problem.md)、[实验章节](02-section/experiments.md)、[小标题](02-section/headings.md)分别处理专项条件。
+- **段落**：[通用要求](03-paragraph/general.md)集中单段意图、材料选择、段内组织与段间推进；[分点与编号](03-paragraph/lists.md)处理列表形式和关系保真。
 - **句子**：[通用要求](04-sentence/general.md)集中句意、句法、语体与句间关系；[公式与符号](04-sentence/notation.md)单独核对数学表达。
 - **表格展示**：先看[类型与组成要素](05-presentation/tables/README.md)，再应用通用要求和对应类型规则。
 - **图片展示**：先看[类型与组成要素](05-presentation/figures/README.md)，再应用通用要求、对应类型及交互等附加规则。
@@ -68,8 +68,8 @@
 | 分类码 | 分类           | 组编码示例                                                                                     |
 | ------ | -------------- | ---------------------------------------------------------------------------------------------- |
 | ART    | 文章核心       | RR-ART-GENERAL、RR-ART-ARGUMENT、RR-ART-PRACTICE、RR-ART-SUMMARY                               |
-| SEC    | 章节           | RR-SEC-GENERAL、RR-SEC-PROBLEM、RR-SEC-EXPERIMENTS                                             |
-| PAR    | 段落           | RR-PAR-GENERAL                                                                                 |
+| SEC    | 章节           | RR-SEC-GENERAL、RR-SEC-PROBLEM、RR-SEC-EXPERIMENTS、RR-SEC-HEADINGS                            |
+| PAR    | 段落           | RR-PAR-GENERAL、RR-PAR-LISTS                                                                   |
 | SEN    | 句子           | RR-SEN-GENERAL、RR-SEN-NOTATION                                                                |
 | TBL    | 表格           | RR-TBL-GENERAL、RR-TBL-EXPERIMENT、RR-TBL-TAXONOMY、RR-TBL-COMPARISON                          |
 | FIG    | 图片           | RR-FIG-GENERAL、RR-FIG-ARCHITECTURE、RR-FIG-METHOD、RR-FIG-EXPERIMENT-PLOT、RR-FIG-INTERACTIVE |
@@ -79,11 +79,11 @@
 
 检查项针对可独立给出结论的内容或确定性交付要求；判定边界、修正步骤和 reviewer 的工作方法不另凑通过数。Reviewer 约束以说明保留，报告格式见模板。每个检查项的父级适用条件与例外仍有效，不能因拆出编号就升级为无条件要求。
 
-含显式条件、需要结合正文判断是否触发的项目，可声明 `<!-- check: 008; conditional -->`。模型只能在说明未触发的具体条件并覆盖全部候选文章后记不适用；缺失必需信息不是不适用。通用检查不可随意排除。图表专项和公式规则仍先按媒介、用途判断。
+含显式条件、需要结合正文判断是否触发的项目，可声明 `<!-- check: 008; conditional -->`。模型只能在说明未触发的具体条件并覆盖全部候选文章后记不适用；缺失必需信息不是不适用。通用检查不可随意排除。列表、标题、图表专项和公式规则仍先按结构、媒介和用途判断。
 
 ## 通用与专项的组织
 
-文章、章节、段落、句子的 `general.md` 集中该层级共同要求；类型或适用条件独立时另建文件，不按一句建议拆文件。文章分论证、实践与摘要，章节分问题和实验，句子分公式符号；图表先看通用要求再叠加对应类型。实验正文详略和证据顺序保持同一文件，脚本按各自小节决定叶子适用范围；普通实践评测不因此强制消融或四类实验。
+文章、章节、段落、句子的 `general.md` 集中该层级共同要求；类型或适用条件独立时另建文件，不按一句建议拆文件。文章分论证、实践与摘要，章节分问题、实验和小标题，段落分分点与编号，句子分公式符号；图表先看通用要求再叠加对应类型。实验正文详略和证据顺序保持同一文件，脚本按各自小节决定叶子适用范围；普通实践评测不因此强制消融或四类实验。
 
 旧的文件级数字编码统一迁移如下；旧码退役，不再计数或重新使用：
 
