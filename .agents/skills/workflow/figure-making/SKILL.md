@@ -58,6 +58,11 @@ external object that will appear; tag each as new, existing, external, baseline,
 Describe the main reading path and secondary flows. Draft a caption that says what the reader learns,
 including source, conditions, simplifications, and the conclusion that the figure supports.
 
+For every arrow or flow line, record its source, target, port, direction, meaning, and label in the
+same brief. A connector that cannot be described this way is still a design gap, not a drawing
+detail. For splits, merges, and feedback paths, name the trunk, branches, and junction points before
+choosing the path geometry.
+
 For a systems or AI diagram, the brief must also state the system boundary, required components,
 required flows, novelty highlight, and forbidden unsupported content. If the main claim or boundary
 cannot be inferred and changing it would change the drawing, ask one concise question. Otherwise use
@@ -97,6 +102,12 @@ Record the relationship in both the ledger and caption: `reproduced`, `adapted`,
 Select a reading direction and layout that make the claim easy to follow. Use position, grouping,
 size, arrows, line style, and labels for stable meanings. Use color as a supporting code and provide
 labels, line styles, markers, or direct annotation so color is not the only carrier of meaning.
+
+When the figure contains any connector, read `references/connector-routing.md` before placing it.
+That reference fixes the path grammar: co-axial straight lines, one smooth curve for a turn, a
+single bus with a junction marker for a tight split or merge, 5px source clearance, an 11px target
+offset, 25–30px block spacing, label clearance, and paint order. Apply one routing grammar to the
+whole figure instead of mixing curves and elbows.
 
 Keep repeated units in one visual grammar. Keep the main path visually dominant, secondary/control/
 feedback paths distinct, and visible nesting shallow. For a paper-sized diagram, plan at print size;
@@ -138,6 +149,11 @@ Use `references/validation.md` and the same targets recorded before drawing. Ver
 4. target blog route, local asset path, alt text, caption, and mobile viewport;
 5. source/data/tool versions and deterministic reproduction instructions.
 
+For connectors, additionally verify that every arrow starts and ends with the intended clearance,
+the arrowhead points at its target, no line crosses a box or label, splits and merges have one trunk
+and one shared stem, and labels stay on the correct side of the path. Run the connector self-check
+in `references/connector-routing.md` against the rendered figure, not only the source.
+
 Hand the result to `blog-writing` with the figure type, source mode, caption, alt text, asset path,
 verification status, and unresolved limitations. This handoff does not authorize article publication.
 
@@ -157,5 +173,6 @@ verification status, and unresolved limitations. This handoff does not authorize
 
 The figure task is complete only when the chosen type and source mode are explicit, the brief and
 caption agree with the drawing, evidence and rights are recorded, the source is locally reproducible,
-the actual rendered image has been inspected at target and mobile sizes, and every unresolved check
+the actual rendered image has been inspected at target and mobile sizes, every connector has a
+source, target, direction, and clearance that survive the rendered check, and every unresolved check
 is stated. A generated image, a passing linter, or a source file alone is not acceptance.
