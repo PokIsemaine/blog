@@ -51,6 +51,8 @@ export interface ReviewFileFacts {
   hasImages: boolean;
   hasInteractiveFigures: boolean;
   hasTables: boolean;
+  hasHeadings: boolean;
+  hasLists: boolean;
   hasFormulas: boolean;
   hasCode: boolean;
   hasExperimentSignals: boolean;
@@ -182,6 +184,14 @@ function hasMarkdownTable(source: string) {
   });
 }
 
+function hasMarkdownHeading(source: string) {
+  return /^#{1,6}\s+\S/m.test(source);
+}
+
+function hasMarkdownList(source: string) {
+  return /^\s*(?:[-*+]|\d+[.)])\s+\S/m.test(source);
+}
+
 export function inspectReviewFile(
   file: string,
   source: string,
@@ -249,6 +259,8 @@ export function inspectReviewFile(
       hasInteractiveFigures,
     hasInteractiveFigures,
     hasTables: hasMarkdownTable(visible),
+    hasHeadings: hasMarkdownHeading(visible),
+    hasLists: hasMarkdownList(visible),
     hasFormulas:
       /\\\(|\\\[|\\begin\{(?:equation|align|aligned)|<math\b|\$\$/.test(
         visible,
@@ -299,6 +311,9 @@ export function ruleApplicability(ruleId: string, facts: ReviewFileFacts) {
   if (!facts.file.endsWith(".mdx")) return false;
   if (ruleId === "review-rules/02-section/experiments.md")
     return experimentReviewSections(facts).length > 0;
+  if (ruleId === "review-rules/02-section/headings.md")
+    return facts.hasHeadings;
+  if (ruleId === "review-rules/03-paragraph/lists.md") return facts.hasLists;
   if (ruleId === "review-rules/05-presentation/figures/interactive-figure.md")
     return facts.hasInteractiveFigures;
   if (ruleId.startsWith("review-rules/05-presentation/figures/"))
@@ -367,6 +382,8 @@ export function reviewFactsForPrompt(
       hasImages: facts.hasImages,
       hasInteractiveFigures: facts.hasInteractiveFigures,
       hasTables: facts.hasTables,
+      hasHeadings: facts.hasHeadings,
+      hasLists: facts.hasLists,
       hasFormulas: facts.hasFormulas,
       hasCode: facts.hasCode,
       hasExperimentSignals: facts.hasExperimentSignals,

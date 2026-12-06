@@ -45,7 +45,7 @@ const row = (status = "通过", scope = entries.map((e) => e.file).join("；")) 
 
 test("repository catalog counts checks separately from semantic groups and preserves specializations", async () => {
   const rules = await loadRuleCatalog(process.cwd());
-  assert.equal(new Set(rules.map((r) => r.path)).size, 28);
+  assert.equal(new Set(rules.map((r) => r.path)).size, 30);
   assert.ok(rules.length > 100);
   assert.equal(new Set(rules.map((r) => r.code)).size, rules.length);
   assert.ok(
@@ -54,6 +54,8 @@ test("repository catalog counts checks separately from semantic groups and prese
     ),
   );
   assert.ok(rules.filter((r) => r.group === "RR-SEC-EXPERIMENTS").length > 2);
+  assert.ok(rules.some((r) => r.group === "RR-SEC-HEADINGS"));
+  assert.ok(rules.some((r) => r.group === "RR-PAR-LISTS"));
   assert.ok(rules.some((r) => r.group === "RR-OTH-STATISTICS"));
   for (const name of ["general", "argument", "practice", "summary"]) {
     assert.ok(

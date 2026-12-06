@@ -31,6 +31,45 @@ test("deterministic facts expose the exact TLDR count and inapplicable rules", (
   assert.equal(facts.hasExperimentSignals, false);
 });
 
+test("heading and list rules only apply when those structures are present", () => {
+  const plain = inspectReviewFile(articleFile, "一段纯文字说明。");
+  assert.equal(plain.hasHeadings, false);
+  assert.equal(plain.hasLists, false);
+  assert.equal(
+    ruleApplicability("review-rules/02-section/headings.md", plain),
+    false,
+  );
+  assert.equal(
+    ruleApplicability("review-rules/03-paragraph/lists.md", plain),
+    false,
+  );
+
+  const structured = inspectReviewFile(
+    articleFile,
+    [
+      "## 小节",
+      "",
+      "说明。",
+      "",
+      "- 第一项",
+      "- 第二项",
+      "",
+      "1. 第一步",
+      "2. 第二步",
+    ].join("\n"),
+  );
+  assert.equal(structured.hasHeadings, true);
+  assert.equal(structured.hasLists, true);
+  assert.equal(
+    ruleApplicability("review-rules/02-section/headings.md", structured),
+    true,
+  );
+  assert.equal(
+    ruleApplicability("review-rules/03-paragraph/lists.md", structured),
+    true,
+  );
+});
+
 test("decision-only articles do not force image or ablation rules", () => {
   const source = [
     "本文没有做跨平台测试，结论是决策建议，不是性能基准。",
