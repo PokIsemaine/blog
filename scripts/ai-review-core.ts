@@ -279,13 +279,21 @@ export function inspectReviewFile(
   };
 }
 
-const PRACTICE_EVALUATION_RULES = new Set([
-  "review-rules/06-other/reproducible-experiment.md",
-]);
-
 const PRACTICE_CONTROLLED_RULES = new Set([
   "review-rules/06-other/ablation.md",
-  "review-rules/06-other/reproducible-ablation.md",
+]);
+
+export const EXPERIMENT_GENERAL_RULE =
+  "review-rules/02-section/experiments/general.md";
+export const EXPERIMENT_MATERIALS_RULE =
+  "review-rules/02-section/experiments/materials.md";
+export const EXPERIMENT_ABLATION_RULE =
+  "review-rules/02-section/experiments/ablation.md";
+
+const EXPERIMENT_RULE_SECTIONS = new Map([
+  [EXPERIMENT_GENERAL_RULE, ["正文与工程细节", "证据顺序"]],
+  [EXPERIMENT_MATERIALS_RULE, ["材料与运行入口"]],
+  [EXPERIMENT_ABLATION_RULE, ["消融变体"]],
 ]);
 
 export function experimentReviewSections(facts: ReviewFileFacts) {
@@ -301,16 +309,22 @@ export function experimentReviewSections(facts: ReviewFileFacts) {
       : facts.hasExperimentSignals &&
         facts.hasDataClaims &&
         !facts.declaresNoExperiment;
-  return [description ? "正文与工程细节" : "", order ? "证据顺序" : ""].filter(
-    Boolean,
-  );
+  return [
+    description ? "正文与工程细节" : "",
+    description ? "材料与运行入口" : "",
+    order ? "证据顺序" : "",
+    order ? "消融变体" : "",
+  ].filter(Boolean);
 }
 
 export function ruleApplicability(ruleId: string, facts: ReviewFileFacts) {
   if (SCRIPT_ONLY_RULE_IDS.has(ruleId)) return false;
   if (!facts.file.endsWith(".mdx")) return false;
-  if (ruleId === "review-rules/02-section/experiments.md")
-    return experimentReviewSections(facts).length > 0;
+  const experimentSections = EXPERIMENT_RULE_SECTIONS.get(ruleId);
+  if (experimentSections) {
+    const activeSections = new Set(experimentReviewSections(facts));
+    return experimentSections.some((section) => activeSections.has(section));
+  }
   if (ruleId === "review-rules/02-section/headings.md")
     return facts.hasHeadings;
   if (ruleId === "review-rules/03-paragraph/lists.md") return facts.hasLists;
@@ -324,8 +338,6 @@ export function ruleApplicability(ruleId: string, facts: ReviewFileFacts) {
     return facts.articleType !== "practice";
   if (ruleId === "review-rules/01-article/practice.md")
     return facts.articleType === "practice";
-  if (facts.articleType === "practice" && PRACTICE_EVALUATION_RULES.has(ruleId))
-    return facts.hasExperimentSignals || facts.hasDataClaims;
   if (facts.articleType === "practice" && PRACTICE_CONTROLLED_RULES.has(ruleId))
     return (
       (facts.hasControlledComparison || facts.hasAttributionClaim) &&
@@ -338,7 +350,6 @@ export function ruleApplicability(ruleId: string, facts: ReviewFileFacts) {
     );
   switch (ruleId) {
     case "review-rules/06-other/ablation.md":
-    case "review-rules/06-other/reproducible-ablation.md":
       return (
         facts.hasExperimentSignals &&
         facts.hasDataClaims &&

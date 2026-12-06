@@ -1,6 +1,6 @@
 # 分层 Review 规则
 
-按“文章核心 → 章节 → 段落 → 句子 → 表格与图片”的层级审查，既检查内容、职责与取舍，也检查结构、表达和衔接。证据、引用、术语与复现要求在对应主张出现时核对，不等到最后才检查。
+按“文章核心 → 章节 → 段落 → 句子 → 表格与图片”的层级审查，既检查内容、职责与取舍，也检查结构、表达和衔接。证据、引用、术语与实验交付要求在对应主张出现时核对，不等到最后才检查。
 
 | 层级        | 目录                                                         | 检查对象                                     | 审查依据                                             |
 | ----------- | ------------------------------------------------------------ | -------------------------------------------- | ---------------------------------------------------- |
@@ -10,7 +10,7 @@
 | 4. 句子     | [04-sentence](04-sentence/)                                  | 句意、句法负担、用词及相邻句关系             | 具体主语、条件、指代、推理；公式符号另查专项         |
 | 5. 表格     | [05-presentation/tables](05-presentation/tables/README.md)   | 通用排版及实验、分类、方案比较               | 表头、行列、单元格、表注和可追溯数据                 |
 | 6. 图片     | [05-presentation/figures](05-presentation/figures/README.md) | 通用展示及架构、方法、实验、交互图           | 边界、组件、连线、坐标、图注与实际成图               |
-| 7. 其他     | [06-other](06-other/)                                        | 证据、统计、来源、术语、复现与确定性条件     | 对应主张的来源/结果、固定版本与脚本检查记录          |
+| 7. 其他     | [06-other](06-other/)                                        | 证据、统计、来源、术语与确定性条件           | 对应主张的来源/结果与脚本检查记录                    |
 
 “文章核心的一段话”是 reviewer 对文章的概括，不是要求正文压成一段，也不是替作者补造贡献。`argument` 概括主结论，`practice` 概括核心产物/做法及其评测结果。章节和段落的意图表用于核对结构，不要求正文使用固定章节名。
 
@@ -40,12 +40,12 @@
 ## 各层规则
 
 - **文章核心**：[通用要求](01-article/general.md)集中主线、身份、场景与选题价值；[论证型](01-article/argument.md)、[实践型](01-article/practice.md)按文章类型叠加；[摘要与 TLDR](01-article/summary.md)独立核对。Reviewer 的核心概括格式见[结果模板](../example/review-result-template.md)。
-- **章节**：[通用要求](02-section/general.md)集中职责、取舍、前提、顺序与开篇；[问题部分](02-section/problem.md)、[实验章节](02-section/experiments.md)、[小标题](02-section/headings.md)分别处理专项条件。
+- **章节**：[通用要求](02-section/general.md)集中职责、取舍、前提、顺序与开篇；[问题部分](02-section/problem.md)、[实验章节](02-section/experiments/)（正文与证据、材料与运行入口、消融变体）、[小标题](02-section/headings.md)分别处理专项条件。
 - **段落**：[通用要求](03-paragraph/general.md)集中单段意图、材料选择、段内组织与段间推进；[分点与编号](03-paragraph/lists.md)处理列表形式和关系保真。
 - **句子**：[通用要求](04-sentence/general.md)集中句意、句法、语体与句间关系；[公式与符号](04-sentence/notation.md)单独核对数学表达。
 - **表格展示**：先看[类型与组成要素](05-presentation/tables/README.md)，再应用通用要求和对应类型规则。
 - **图片展示**：先看[类型与组成要素](05-presentation/figures/README.md)，再应用通用要求、对应类型及交互等附加规则。
-- **其他**：[证据](06-other/evidence.md)、[统计与定量报告](06-other/statistics.md)、[引用](06-other/citation.md)、[术语](06-other/terminology.md)、[消融](06-other/ablation.md)、[消融复现](06-other/reproducible-ablation.md)、[实验复现](06-other/reproducible-experiment.md)、[审查长度](06-other/article-length.md)、[PR 关联](06-other/pr-issue-link.md)。
+- **其他**：[证据](06-other/evidence.md)、[统计与定量报告](06-other/statistics.md)、[引用](06-other/citation.md)、[术语](06-other/terminology.md)、[消融](06-other/ablation.md)、[审查长度](06-other/article-length.md)、[PR 关联](06-other/pr-issue-link.md)。
 
 ## 固定编码与统计单位
 
@@ -65,15 +65,15 @@
 
 完整检查项编码为 `RR-SEC-GENERAL.001`、`RR-SEC-GENERAL.002`。`RR` 是统一前缀，`SEC` 是分类，`GENERAL` 是有含义的规则组名；**点号后只用三位数字**，不再增加语义后缀。一个文件维护一个组，多个检查项共用该文件的背景和适用边界。报告按完整检查项编码给结论，组不能代替子项。
 
-| 分类码 | 分类           | 组编码示例                                                                                     |
-| ------ | -------------- | ---------------------------------------------------------------------------------------------- |
-| ART    | 文章核心       | RR-ART-GENERAL、RR-ART-ARGUMENT、RR-ART-PRACTICE、RR-ART-SUMMARY                               |
-| SEC    | 章节           | RR-SEC-GENERAL、RR-SEC-PROBLEM、RR-SEC-EXPERIMENTS、RR-SEC-HEADINGS                            |
-| PAR    | 段落           | RR-PAR-GENERAL、RR-PAR-LISTS                                                                   |
-| SEN    | 句子           | RR-SEN-GENERAL、RR-SEN-NOTATION                                                                |
-| TBL    | 表格           | RR-TBL-GENERAL、RR-TBL-EXPERIMENT、RR-TBL-TAXONOMY、RR-TBL-COMPARISON                          |
-| FIG    | 图片           | RR-FIG-GENERAL、RR-FIG-ARCHITECTURE、RR-FIG-METHOD、RR-FIG-EXPERIMENT-PLOT、RR-FIG-INTERACTIVE |
-| OTH    | 证据与其他要求 | RR-OTH-EVIDENCE、RR-OTH-STATISTICS、RR-OTH-CITATION、RR-OTH-ARTICLE-LENGTH 等                  |
+| 分类码 | 分类           | 组编码示例                                                                                                                   |
+| ------ | -------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| ART    | 文章核心       | RR-ART-GENERAL、RR-ART-ARGUMENT、RR-ART-PRACTICE、RR-ART-SUMMARY                                                             |
+| SEC    | 章节           | RR-SEC-GENERAL、RR-SEC-PROBLEM、RR-SEC-EXPERIMENTS、RR-SEC-EXPERIMENT-MATERIALS、RR-SEC-EXPERIMENT-ABLATION、RR-SEC-HEADINGS |
+| PAR    | 段落           | RR-PAR-GENERAL、RR-PAR-LISTS                                                                                                 |
+| SEN    | 句子           | RR-SEN-GENERAL、RR-SEN-NOTATION                                                                                              |
+| TBL    | 表格           | RR-TBL-GENERAL、RR-TBL-EXPERIMENT、RR-TBL-TAXONOMY、RR-TBL-COMPARISON                                                        |
+| FIG    | 图片           | RR-FIG-GENERAL、RR-FIG-ARCHITECTURE、RR-FIG-METHOD、RR-FIG-EXPERIMENT-PLOT、RR-FIG-INTERACTIVE                               |
+| OTH    | 证据与其他要求 | RR-OTH-EVIDENCE、RR-OTH-STATISTICS、RR-OTH-CITATION、RR-OTH-ARTICLE-LENGTH 等                                                |
 
 文件内检查项编号显式写在源文件，不按当前位置动态生成。新增项分配未使用的编号；移动、改名或调整顺序保留身份，不重排、不复用已退役编号。组职责改变、合并或拆分需记录迁移关系。强度从最近的“严格禁止／建议”标题或本项行内标记取得；建议项不能记为未通过。缺失组、重复组／检查项、非法编号、无强度或强度小节中未编号的条款会阻止加载。README、来源、设计依据与说明不计数。
 
@@ -83,28 +83,45 @@
 
 ## 通用与专项的组织
 
-文章、章节、段落、句子的 `general.md` 集中该层级共同要求；类型或适用条件独立时另建文件，不按一句建议拆文件。文章分论证、实践与摘要，章节分问题、实验和小标题，段落分分点与编号，句子分公式符号；图表先看通用要求再叠加对应类型。实验正文详略和证据顺序保持同一文件，脚本按各自小节决定叶子适用范围；普通实践评测不因此强制消融或四类实验。
+文章、章节、段落、句子的 `general.md` 集中该层级共同要求；类型或适用条件独立时另建文件，不按一句建议拆文件。文章分论证、实践与摘要，章节分问题、实验和小标题，段落分分点与编号，句子分公式符号；图表先看通用要求再叠加对应类型。实验章节按正文与证据、材料与运行入口、消融变体拆成三个规则组，脚本按组和内部小节决定适用范围；普通实践评测不因此强制消融或四类实验。
 
 旧的文件级数字编码统一迁移如下；旧码退役，不再计数或重新使用：
 
-| 旧编码                         | 当前组／去向                                                                                           |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------ |
-| RR-ART-001                     | 结果模板的文章核心概括与报告约束，不计入文章内容验收                                                   |
-| RR-ART-002                     | RR-ART-GENERAL 的选题价值及 RR-ART-ARGUMENT、RR-ART-PRACTICE                                           |
-| RR-ART-003、004、005           | RR-ART-GENERAL 的主线、标题与身份、场景与范围                                                          |
-| RR-ART-006、007                | RR-ART-SUMMARY、RR-ART-PRACTICE                                                                        |
-| RR-SEC-001、002、004           | RR-SEC-GENERAL                                                                                         |
-| RR-SEC-003                     | RR-SEC-PROBLEM                                                                                         |
-| RR-SEC-005、006                | RR-SEC-EXPERIMENTS                                                                                     |
-| RR-PAR-001、002                | RR-PAR-GENERAL                                                                                         |
-| RR-SEN-001、RR-TXT-001、002    | RR-SEN-GENERAL                                                                                         |
-| RR-TXT-003                     | RR-SEN-NOTATION                                                                                        |
-| RR-TBL-001、002、003、004      | RR-TBL-GENERAL、EXPERIMENT、TAXONOMY、COMPARISON，按原文件职责对应                                     |
-| RR-FIG-001、002、003、004、005 | RR-FIG-GENERAL、ARCHITECTURE、METHOD、EXPERIMENT-PLOT、INTERACTIVE，按原文件职责对应                   |
-| RR-OTH-001、002、003、004      | RR-OTH-EVIDENCE、CITATION、TERMINOLOGY、ABLATION，按原文件职责对应                                     |
-| RR-OTH-005、006、007、008      | RR-OTH-REPRODUCIBLE-ABLATION、REPRODUCIBLE-EXPERIMENT、ARTICLE-LENGTH、PR-ISSUE-LINK，按原文件职责对应 |
+| 旧编码                         | 当前组／去向                                                                                                           |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| RR-ART-001                     | 结果模板的文章核心概括与报告约束，不计入文章内容验收                                                                   |
+| RR-ART-002                     | RR-ART-GENERAL 的选题价值及 RR-ART-ARGUMENT、RR-ART-PRACTICE                                                           |
+| RR-ART-003、004、005           | RR-ART-GENERAL 的主线、标题与身份、场景与范围                                                                          |
+| RR-ART-006、007                | RR-ART-SUMMARY、RR-ART-PRACTICE                                                                                        |
+| RR-SEC-001、002、004           | RR-SEC-GENERAL                                                                                                         |
+| RR-SEC-003                     | RR-SEC-PROBLEM                                                                                                         |
+| RR-SEC-005、006                | RR-SEC-EXPERIMENTS                                                                                                     |
+| RR-PAR-001、002                | RR-PAR-GENERAL                                                                                                         |
+| RR-SEN-001、RR-TXT-001、002    | RR-SEN-GENERAL                                                                                                         |
+| RR-TXT-003                     | RR-SEN-NOTATION                                                                                                        |
+| RR-TBL-001、002、003、004      | RR-TBL-GENERAL、EXPERIMENT、TAXONOMY、COMPARISON，按原文件职责对应                                                     |
+| RR-FIG-001、002、003、004、005 | RR-FIG-GENERAL、ARCHITECTURE、METHOD、EXPERIMENT-PLOT、INTERACTIVE，按原文件职责对应                                   |
+| RR-OTH-001、002、003、004      | RR-OTH-EVIDENCE、CITATION、TERMINOLOGY、ABLATION，按原文件职责对应                                                     |
+| RR-OTH-005、006、007、008      | RR-SEC-EXPERIMENT-ABLATION、RR-SEC-EXPERIMENT-MATERIALS、RR-OTH-ARTICLE-LENGTH、RR-OTH-PR-ISSUE-LINK，按原文件职责对应 |
 
 历史文件级结果不能视为已审查所有新检查项；需要按新清单重新核对。组迁移不自动将旧结论复制到每个叶子。
+
+## 实验章节迁移
+
+`RR-OTH-REPRODUCIBLE-EXPERIMENT` 与 `RR-OTH-REPRODUCIBLE-ABLATION` 已并入实验章节目录；旧组码退役，不再计数或复用。原 `RR-SEC-EXPERIMENTS.001-009` 随文件移入 `experiments/general.md`，编号不变；其中 `.007` 由严格禁止调整为建议。
+
+| 旧编码                             | 当前编码                                                   |
+| ---------------------------------- | ---------------------------------------------------------- |
+| RR-OTH-REPRODUCIBLE-EXPERIMENT.001 | RR-SEC-EXPERIMENT-MATERIALS.001                            |
+| RR-OTH-REPRODUCIBLE-EXPERIMENT.002 | RR-SEC-EXPERIMENT-MATERIALS.002                            |
+| RR-OTH-REPRODUCIBLE-EXPERIMENT.003 | RR-SEC-EXPERIMENT-MATERIALS.003                            |
+| RR-OTH-REPRODUCIBLE-EXPERIMENT.004 | RR-SEC-EXPERIMENT-MATERIALS.004                            |
+| RR-OTH-REPRODUCIBLE-EXPERIMENT.005 | RR-SEC-EXPERIMENT-MATERIALS.005                            |
+| RR-OTH-REPRODUCIBLE-EXPERIMENT.006 | RR-SEC-EXPERIMENT-MATERIALS.006                            |
+| RR-OTH-REPRODUCIBLE-EXPERIMENT.007 | RR-SEC-EXPERIMENT-MATERIALS.007                            |
+| RR-OTH-REPRODUCIBLE-EXPERIMENT.008 | RR-SEC-EXPERIMENTS.004，合并进“正文与工程细节”的仓库明细项 |
+| RR-OTH-REPRODUCIBLE-ABLATION.001   | RR-SEC-EXPERIMENT-ABLATION.001                             |
+| RR-OTH-REPRODUCIBLE-ABLATION.003   | RR-SEC-EXPERIMENT-ABLATION.002                             |
 
 ## 条目如何避免空泛
 

@@ -15,7 +15,7 @@ Source checkout resolution:
 
 Pass explicit shared skill names; there are no default imports.
 Research is maintained locally at .agents/skills/workflow/research/SKILL.md.
-Channel retrieval is configured by the local atomic channel-search source cards and source-read routes.
+Channel retrieval is configured by the local channel-search source cards and source-read routes.
 
 Options:
   --dry-run  Print the links without creating them
@@ -44,7 +44,7 @@ for arg in "$@"; do
       ;;
     research | channel-search | source-read | research-search | multi-search)
       echo "error: $arg is no longer imported from myskills for this repository." >&2
-      echo "Read .agents/skills/workflow/research/SKILL.md and invoke .agents/skills/atomic/channel-search/SKILL.md or .agents/skills/atomic/source-read/SKILL.md." >&2
+      echo "Read .agents/skills/workflow/research/SKILL.md and invoke .agents/skills/capabilities/channel-search/SKILL.md or .agents/skills/capabilities/source-read/SKILL.md." >&2
       exit 2
       ;;
     *) skills+=("$arg") ;;

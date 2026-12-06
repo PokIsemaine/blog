@@ -1,6 +1,6 @@
 ---
 name: blog-writing
-description: Use when writing, revising, translating, or publishing articles under content/blog/ in this bilingual MDX blog.
+description: Use when writing, revising, translating, or publishing article artifacts under content/blog/ in this bilingual MDX blog. Not for review-rules, skill-only, or repository-documentation changes.
 ---
 
 # 博客写作
@@ -12,7 +12,8 @@ description: Use when writing, revising, translating, or publishing articles und
 - 输入：用户的主题或修改目标、目标读者、现有文章与证据、已确认的 flow、当前阶段和已有授权。
 - 输出：当前任务范围内的讨论记录、待确认/已确认 flow、经过校验的正文与预览，或已获授权的发布结果。
 - 新文章默认中文先行、`status: draft`；中文稿确认后才翻译，发布需要明确授权。用户明确指定其他语言或顺序时沿用其要求。
-- 只改表达时进入原子编辑分支；改变主线、证据链或范围时回到讨论与 flow。询问或事实核对不自动授权正文修改。
+- 只改表达时进入表达编辑分支；改变主线、证据链或范围时回到讨论与 flow。询问或事实核对不自动授权正文修改。
+- 仅修改 review-rules、skill 或仓库文档时不进入本流程，也不创建 `content/blog` 讨论或 flow。
 
 ## 准备
 
@@ -48,19 +49,18 @@ description: Use when writing, revising, translating, or publishing articles und
 
 ## 按需调用与交接
 
-| 触发                                 | 调用                                                                                  | 接收结果                                                |
-| ------------------------------------ | ------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| 需要研究或补充外部证据               | workflow [research](../research/SKILL.md)                                             | 来源证据、核验结论、实际覆盖与未决缺口                  |
-| 需要共享编辑或审阅能力               | 原子 [myskills](../../atomic/myskills/SKILL.md)                                       | 已核验的共享 skill 路径与能力边界，或依赖缺口           |
-| 已有稳定文本，只调整表达             | 原子 [content-expression-ablation](../../atomic/content-expression-ablation/SKILL.md) | 保真删改、未采用项及验证限制                            |
-| 不理解的概念需要判断放在哪里         | 原子 [knowledge-gap-issue](../../atomic/knowledge-gap-issue/SKILL.md)                 | 简短解释、文章内放置建议、已有 issue 或获授权的新 issue |
-| 需要制作、复用、重绘、原创或核验图形 | workflow [figure-making](../figure-making/SKILL.md)                                   | 设计卡、来源台账、图形资产、图注与实际渲染核验          |
-| 文章报告实验或实践评测               | workflow [reproducible-experiment](../reproducible-experiment/SKILL.md)               | 固定证据、运行入口、验证范围；写正文前明确这些入口      |
-| 用户要求受控表达实验                 | workflow [content-expression-experiment](../content-expression-experiment/SKILL.md)   | 计划或实测报告；不把一次编辑当作读者效果证据            |
+| 触发                                 | 调用                                                                                   | 接收结果                                                                                 |
+| ------------------------------------ | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| 需要研究或补充外部证据               | workflow [research](../research/SKILL.md)                                              | `README.md` 调研 brief、`search-results.md`、`sources.md` 路径，以及结论、覆盖与未决缺口 |
+| 需要共享编辑或审阅能力               | [myskills](../../capabilities/myskills/SKILL.md)                                       | 已核验的共享 skill 路径与能力边界，或依赖缺口                                            |
+| 已有稳定文本，只调整表达             | [content-expression-ablation](../../capabilities/content-expression-ablation/SKILL.md) | 保真删改、未采用项及验证限制                                                             |
+| 不理解的概念需要判断放在哪里         | [knowledge-gap-issue](../../capabilities/knowledge-gap-issue/SKILL.md)                 | 简短解释、文章内放置建议、已有 issue 或获授权的新 issue                                  |
+| 需要制作、复用、重绘、原创或核验图形 | workflow [figure-making](../figure-making/SKILL.md)                                    | 已填写设计卡（独立文件或 flow 小节）、来源台账、图形资产、图注与实际渲染核验             |
+| 文章报告实验或实践评测               | workflow [experiment](../experiment/SKILL.md)                                          | 固定证据、运行入口、验证范围；写正文前明确这些入口                                       |
 
 研究交付使用[调研结果模板](../../../../example/research-brief-template.md)，候选发现使用[搜索结果模板](../../../../example/search-results-template.md)。
 
-正文图形素材在讨论中登记来源、许可与修改计划；选入正文后落地到 `public/blog-assets/<slug>/` 并使用根相对路径，绘图方法、来源路径、工具选择和实际渲染核验统一交给 [figure-making](../figure-making/SKILL.md)，再按[图片规则](../../../../review-rules/05-presentation/figures/image.md)核对。调用绘图 workflow、其他原子能力或工具时，把当前阶段、授权范围、适用规则与目标、证据和检查方式一并交接；接收结果后仍按这些目标核验。绘图 workflow 不改变当前讨论/正文阶段。
+正文图形素材在讨论中登记来源、许可与修改计划；选入正文后落地到 `public/blog-assets/<slug>/` 并使用根相对路径，绘图方法、来源路径、工具选择和实际渲染核验统一交给 [figure-making](../figure-making/SKILL.md)，再按[图片规则](../../../../review-rules/05-presentation/figures/image.md)核对。调用绘图 workflow、其他能力或工具时，把当前阶段、授权范围、适用规则与目标、证据和检查方式一并交接；接收结果后仍按这些目标核验。绘图 workflow 不改变当前讨论/正文阶段。
 
 ## 校验与完成条件
 

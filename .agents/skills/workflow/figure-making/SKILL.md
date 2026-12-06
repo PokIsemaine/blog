@@ -1,6 +1,6 @@
 ---
 name: figure-making
-description: Use when a blog article needs a figure, diagram, plot, screenshot, illustration, animation, or interactive visual, including reference-image reuse, reference-guided redraw, and original system or AI figures.
+description: Use when a blog article needs a figure, diagram, plot, screenshot, illustration, animation, or interactive visual, including reference-image reuse, reference-guided redraw, and original system or AI figures. Also use when deciding whether a figure is needed, finding or reusing an existing image, or checking image rights.
 ---
 
 # Blog figure making
@@ -9,17 +9,19 @@ Use one workflow for every blog visual. The workflow separates **intent**, **met
 **drawing action/tool**. A tool never decides what the figure means. The figure type describes the
 reader's task; the source mode describes where the visual evidence comes from.
 
-This skill owns figure design, source and license records, implementation choices, and visual
-verification. It does not own the article lifecycle, create new experimental conclusions, grant
-publication permission, or silently copy material with unclear rights.
+This skill owns figure design, source and license records, implementation choices, visual
+verification, and the decision not to draw when text is clearer. It does not own the article
+lifecycle, create new experimental conclusions, grant publication permission, or silently copy
+material with unclear rights.
 
 ## Inputs and outputs
 
 Inputs are the reader/task, the article flow or claim, source material or data, target location and
-medium, current repository rules, and any existing figure. The output is a figure design card, a
-source/provenance ledger, an editable source or local asset, the rendered figure, caption/alt text,
-and a verification record. If evidence, rights, or rendering access is missing, return the exact gap
-and an executable fallback rather than claiming the figure is complete.
+medium, current repository rules, and any existing figure. The output is a filled figure design card
+(standalone or linked flow section) or a no-figure decision with a concrete text/table substitute, a
+source/provenance ledger when material is used, an editable source or local asset, the rendered
+figure, caption/alt text, and a verification record. If evidence, rights, or rendering access is
+missing, return the exact gap and an executable fallback rather than claiming the figure is complete.
 
 ## The three layers
 
@@ -36,11 +38,16 @@ and an executable fallback rather than claiming the figure is complete.
 
 ## Workflow
 
-### 1. Prepare acceptance targets
+**First decide whether a figure is needed.** If a short text chain or table states the relation more clearly, deliver that and stop. No figure is a valid completion; do not draw just because the article has a section.
+
+### 1. Deliver the design card and acceptance targets
 
 Before drawing, read the applicable common and type rules in
-`review-rules/05-presentation/figures/`, then record concrete targets in
-`example/figure-design-template.md` or the existing flow. At minimum record:
+`review-rules/05-presentation/figures/`. Fill `example/figure-design-template.md` in the task's
+working record: use a stable standalone path such as `content/blog/<slug>/figure-design.md`, or a
+`## Figure design` section in the existing `flow.md`. Use one section per figure when the card holds
+multiple figures. Return the path or link before drawing; a chat-only brief or an unlinked template
+is not a delivered card. At minimum record:
 
 - reader question and main claim;
 - figure type and the relevant `RR-FIG-*` checks;
@@ -67,6 +74,14 @@ For a systems or AI diagram, the brief must also state the system boundary, requ
 required flows, novelty highlight, and forbidden unsupported content. If the main claim or boundary
 cannot be inferred and changing it would change the drawing, ask one concise question. Otherwise use
 explicit assumptions and continue.
+
+The default confirmation is one sentence: what should the reader remember or believe? Fill audience,
+medium, evidence, and boundary from the flow; do not turn this into a multi-field questionnaire. Ask a
+second question only when a missing relation, comparison, or number must be visible and cannot be
+inferred.
+
+If later feedback changes the claim, system boundary, or reading path, return to this brief and
+re-decide whether a figure is still needed; do not continue polishing layout.
 
 ### 3. Choose a semantic type
 
@@ -104,10 +119,8 @@ size, arrows, line style, and labels for stable meanings. Use color as a support
 labels, line styles, markers, or direct annotation so color is not the only carrier of meaning.
 
 When the figure contains any connector, read `references/connector-routing.md` before placing it.
-That reference fixes the path grammar: co-axial straight lines, one smooth curve for a turn, a
-single bus with a junction marker for a tight split or merge, 5px source clearance, an 11px target
-offset, 25–30px block spacing, label clearance, and paint order. Apply one routing grammar to the
-whole figure instead of mixing curves and elbows.
+That reference is the single source for path grammar, clearance, spacing, label offset, and paint
+order. Apply one routing grammar to the whole figure instead of mixing curves and elbows.
 
 Keep repeated units in one visual grammar. Keep the main path visually dominant, secondary/control/
 feedback paths distinct, and visible nesting shallow. For a paper-sized diagram, plan at print size;
@@ -154,14 +167,16 @@ the arrowhead points at its target, no line crosses a box or label, splits and m
 and one shared stem, and labels stay on the correct side of the path. Run the connector self-check
 in `references/connector-routing.md` against the rendered figure, not only the source.
 
-Hand the result to `blog-writing` with the figure type, source mode, caption, alt text, asset path,
-verification status, and unresolved limitations. This handoff does not authorize article publication.
+Hand the result to `blog-writing` with the design-card path, figure type, source mode, caption, alt
+text, asset path, verification status, and unresolved limitations. This handoff does not authorize
+article publication.
 
 ## Human-in-the-loop points
 
 - **[Human-in-the-Loop] Structural ambiguity:** the assistant first reads the article, sources, and
-  existing flow; the author answers only the unresolved boundary, main path, or claim choice that
-  would change the figure. Then the workflow resumes at the brief.
+  existing flow; the author answers only the one-sentence message or the unresolved boundary, main
+  path, or claim choice that would change the figure. Do not expand this into a questionnaire. Then
+  the workflow resumes at the brief.
 - **[Human-in-the-Loop] Rights decision:** the assistant first checks the source page, license text,
   author, publisher terms, and third-party elements; the rights holder or author supplies only a
   missing permission or decides to omit a disputed asset. Then resume at source-mode selection.
@@ -171,8 +186,10 @@ verification status, and unresolved limitations. This handoff does not authorize
 
 ## Completion criteria
 
-The figure task is complete only when the chosen type and source mode are explicit, the brief and
-caption agree with the drawing, evidence and rights are recorded, the source is locally reproducible,
-the actual rendered image has been inspected at target and mobile sizes, every connector has a
-source, target, direction, and clearance that survive the rendered check, and every unresolved check
-is stated. A generated image, a passing linter, or a source file alone is not acceptance.
+The figure task is complete only when the filled design card is delivered and linked, the chosen type
+and source mode are explicit, the brief and caption agree with the drawing, evidence and rights are
+recorded, the source is locally reproducible, the actual rendered image has been inspected at target
+and mobile sizes, every connector has a source, target, direction, and clearance that survive the
+rendered check, and every unresolved check is stated. A generated image, a passing linter, or a
+source file alone is not acceptance. The task is also complete when the design card shows that a
+short text chain or table is clearer and that substitute is delivered; record why no figure was made.

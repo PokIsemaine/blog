@@ -2,6 +2,8 @@
 
 用于 [research skill](../.agents/skills/workflow/research/SKILL.md) 的交付。复制下面结构，保留适用项；调用方有指定格式时以调用方为准。
 
+交付：默认写入 `research/<topic>/README.md`；同目录保留 `search-results.md` 和 `sources.md`，并在“覆盖”节链接。调用方明确要求 chat-only 时，才只交付同结构正文并说明未落文件。
+
 ```markdown
 # 调研：<问题或决定>
 
@@ -23,6 +25,8 @@
 ## 覆盖
 
 - 已搜索 / 已读取：
+- 搜索记录：`search-results.md`（无搜索时写不适用）
+- 读取记录：`sources.md`（无读取时写不适用）
 - 未覆盖 / 失败及原因：
 - 停止原因 / 未决：
 

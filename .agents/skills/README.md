@@ -1,12 +1,12 @@
 # Repository skills
 
-本目录维护博客工作流与原子能力。本地 [research](workflow/research/SKILL.md) 编排研究计划、证据核验与总结；原子 [channel-search](atomic/channel-search/SKILL.md) 与 [source-read](atomic/source-read/SKILL.md) 分别负责渠道发现、选定来源读取、混合内容单元和检索凭据。两者都不依赖 myskills。调研与搜索的可复制交付模板分别在[调研结果模板](../../example/research-brief-template.md)和[搜索结果模板](../../example/search-results-template.md)。其他跨项目能力通过原子 [myskills](atomic/myskills/SKILL.md) 路由到私有 `PokIsemaine/myskills`，不复制其他私有内容到公开仓库。
+本目录维护博客工作流与能力。本地 [research](workflow/research/SKILL.md) 编排研究计划、证据核验与总结；[channel-search](capabilities/channel-search/SKILL.md) 与 [source-read](capabilities/source-read/SKILL.md) 分别负责渠道发现、选定来源读取、混合内容单元和检索凭据。两者都不依赖 myskills。调研与搜索的可复制交付模板分别在[调研结果模板](../../example/research-brief-template.md)和[搜索结果模板](../../example/search-results-template.md)。其他跨项目能力通过 [myskills](capabilities/myskills/SKILL.md) 路由到私有 `PokIsemaine/myskills`，不复制其他私有内容到公开仓库。
 
 ## 统一约定
 
 - **所有 skill：** 明确触发条件、输入、输出、任务边界和完成条件；完成的是当前任务要求的交付，不默认扩成完整文章或实验。
-- **Workflow：** 编排阶段顺序、分支、确认节点与交接；写明何时调用哪个原子 skill，以及接收什么结果。没有必要的原子调用时不强行拆分。
-- **原子 skill：** 围绕一个明确子任务返回可核对结果，可以包含多个步骤，不接管整个文章生命周期。
+- **Workflow：** 编排阶段顺序、分支、确认节点与交接；写明何时调用哪个 capability skill，以及接收什么结果。没有必要的 capability 调用时不强行拆分。
+- **Capability skill：** 围绕一个明确子任务返回可核对结果，可以包含多个步骤，不接管整个文章生命周期。
 - **规则与模板：** 内容验收及禁止/建议强度由 [review-rules](../../review-rules/README.md) 定义；可复制模板放 [example](../../example/)，skill 说明何时采用。方法步骤和输入输出留在 skill，不重复维护另一份内容规则。
 - **生成前的目标：** 写 flow、正文、图表或局部编辑前，按下方[生成前的验收目标](#生成前的验收目标)把适用规则转成当前任务的具体目标、证据和检查方式；随共享 skill 或工具调用传递，交付时按同一目标复核。复用现有记录，不增加确认节点。
 - **授权与依赖：** 沿用已有任务授权，不重复确认、不自行扩张。依赖缺失时说明未完成部分，提供能执行的替代路径；计划、静态核对和实际运行分别报告。
@@ -44,23 +44,22 @@ Review 规则也用于确定首稿目标。在生成或修改 flow、正文、�
 
 ## Workflow skills
 
-| Skill                                                                            | 输入 → 输出                                                 | 分支与交接                                                                                         |
-| -------------------------------------------------------------------------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| [research](workflow/research/SKILL.md)                                           | 研究问题、范围与预算 → 带来源支持的结论、实际覆盖和未决缺口 | 调用 `channel-search` 发现候选，再由 `source-read` 读取选中来源 → 核验综合；必要时回到检索补证     |
-| [blog-writing](workflow/blog-writing/SKILL.md)                                   | 主题/修订任务 → 当前阶段的 flow、正文、预览或发布结果       | 讨论 → flow 确认 → 中文确认 → 翻译/获授权发布；按需调用下列原子能力和实验流程                      |
-| [figure-making](workflow/figure-making/SKILL.md)                                 | 读者问题/主张/来源 → 设计卡、图形资产、图注与核验记录       | 意图 → 类型与来源路径 → 方法 → 工具动作 → 实际渲染核验；统一处理复用、重绘、原创、数据图与交互呈现 |
-| [reproducible-experiment](workflow/reproducible-experiment/SKILL.md)             | 实验主张/结果 → 复现计划或固定证据与验证入口                | 按本地/容器/托管、计划/实跑分支；共享能力经 myskills 路由                                          |
-| [content-expression-experiment](workflow/content-expression-experiment/SKILL.md) | 表达实验问题 → 协议或独立评价报告                           | 区分对象/方法、判定/生成、设计/运行；调用编辑原子 skill，实跑交由复现流程归档                      |
+| Skill                                            | 输入 → 输出                                                                         | 分支与交接                                                                                         |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| [research](workflow/research/SKILL.md)           | 研究问题、范围与预算 → `README.md` 调研 brief + `search-results.md` + `sources.md`  | 调用 `channel-search` 发现候选，再由 `source-read` 读取选中来源 → 核验综合；必要时回到检索补证     |
+| [blog-writing](workflow/blog-writing/SKILL.md)   | 主题/修订任务 → 当前阶段的 flow、正文、预览或发布结果                               | 讨论 → flow 确认 → 中文确认 → 翻译/获授权发布；按需调用下列能力和实验流程                          |
+| [figure-making](workflow/figure-making/SKILL.md) | 读者问题/主张/来源 → 已填写设计卡（独立文件或 flow 小节）、图形资产、图注与核验记录 | 意图 → 类型与来源路径 → 方法 → 工具动作 → 实际渲染核验；统一处理复用、重绘、原创、数据图与交互呈现 |
+| [experiment](workflow/experiment/SKILL.md)       | 实验主张/结果 → 复现计划或固定证据与验证入口                                        | 按本地/容器/托管、计划/实跑分支；共享能力经 myskills 路由                                          |
 
-## Atomic skills
+## Capability skills
 
-| Skill                                                                      | 输入 → 输出                                               | 责任边界                                       |
-| -------------------------------------------------------------------------- | --------------------------------------------------------- | ---------------------------------------------- |
-| [content-expression-ablation](atomic/content-expression-ablation/SKILL.md) | 稳定文本、受保护信息 → 保真编辑及检查                     | 只处理表达；完整实验交回 workflow              |
-| [knowledge-gap-issue](atomic/knowledge-gap-issue/SKILL.md)                 | 陌生概念与上下文 → 解释、归位、草稿或 issue               | 不因“不懂”自动授权外部写入；不跨讨论阶段改正文 |
-| [channel-search](atomic/channel-search/SKILL.md)                           | 研究缺口与搜索预算 → 渠道候选、搜索凭据和覆盖说明         | 只做候选发现；不读取正文或做总体判断           |
-| [source-read](atomic/source-read/SKILL.md)                                 | 选定 URL/ID 与读取预算 → 混合内容单元、读取凭据和外链关系 | 读取文本/媒体/评论/代码；不做总体判断          |
-| [myskills](atomic/myskills/SKILL.md)                                       | 能力需求 → 已核验并读取的共享 skill 或依赖缺口            | 定位与路由，不接管原任务或复制私有内容         |
+| Skill                                                                            | 输入 → 输出                                                         | 责任边界                                       |
+| -------------------------------------------------------------------------------- | ------------------------------------------------------------------- | ---------------------------------------------- |
+| [content-expression-ablation](capabilities/content-expression-ablation/SKILL.md) | 稳定文本、受保护信息 → 保真编辑及检查                               | 只处理表达；完整实验交回 workflow              |
+| [knowledge-gap-issue](capabilities/knowledge-gap-issue/SKILL.md)                 | 陌生概念与上下文 → 解释、归位、草稿或 issue                         | 不因“不懂”自动授权外部写入；不跨讨论阶段改正文 |
+| [channel-search](capabilities/channel-search/SKILL.md)                           | 研究缺口与搜索预算 → `search-results.md` 候选包、搜索凭据和覆盖说明 | 只做候选发现；不读取正文或做总体判断           |
+| [source-read](capabilities/source-read/SKILL.md)                                 | 选定 URL/ID 与读取预算 → `sources.md` 来源单元、读取凭据和外链关系  | 读取文本/媒体/评论/代码；不做总体判断          |
+| [myskills](capabilities/myskills/SKILL.md)                                       | 能力需求 → 已核验并读取的共享 skill 或依赖缺口                      | 定位与路由，不接管原任务或复制私有内容         |
 
 CI reviewer 由 `.github/ai-review.json` 配置，自动加载 `review-rules/`，不另维护一份内容规则。
 

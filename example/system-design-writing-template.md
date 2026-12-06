@@ -88,7 +88,7 @@
 
 ## 图与证据的安排
 
-展开本节的图之前，先按[图片类型索引](../review-rules/05-presentation/figures/README.md)读取通用与对应类型规则，将读者问题、具体目标、依据和检查方式记入现有 flow 或[图形设计卡的目标部分](figure-design-template.md#生成前的验收目标)。交给 [figure-making skill](../.agents/skills/workflow/figure-making/SKILL.md) 时一并传递，成图后按同一目标核验。静态图无需填写交互模型；是否采用交互由统一绘图 workflow 判断。
+展开本节的图之前，先按[图片类型索引](../review-rules/05-presentation/figures/README.md)读取通用与对应类型规则，将读者问题、具体目标、依据和检查方式填入并交付[图形设计卡](figure-design-template.md#生成前的验收目标)，或写入 flow 的图形设计小节；只写在聊天里的说明不算交付。交给 [figure-making skill](../.agents/skills/workflow/figure-making/SKILL.md) 时一并传递，成图后按同一目标核验。静态图无需填写交互模型；是否采用交互由统一绘图 workflow 判断。
 
 按读者问题选择图，不要求凑齐三种：
 
@@ -102,7 +102,7 @@
 
 关键主张的证据写入原有 flow：`argument` 放在章节 flow 的依据列，`practice` 放在主张-证据表中。每项区分来源报告、实测、推导和假设，并记录支持范围与缺口，不再重复建表。
 
-报告实验或一手评测时，沿用[复现实验 workflow](../.agents/skills/workflow/reproducible-experiment/SKILL.md)，在外部仓库固定产物、协议与结果。按[实验章节模板](experiment-section-template.md)由主张选择证据，每个实验串起问题、方法、观察、解释与判断。`argument` 报告实验，以及 `practice` 报告受控对照、消融或明确因果归因时，默认按核心端到端、消融、可扩展性、敏感性安排；可按论证依赖调整并在 flow 中说明，故障恢复、开销与应用评测按主张安排。不适用的类别省略，不补造实验。
+报告实验或一手评测时，沿用[实验 workflow](../.agents/skills/workflow/experiment/SKILL.md)，在外部仓库固定产物、协议与结果。按[实验章节模板](experiment-section-template.md)由主张选择证据，每个实验串起问题、方法、观察、解释与判断。`argument` 报告实验，以及 `practice` 报告受控对照、消融或明确因果归因时，默认按核心端到端、消融、可扩展性、敏感性安排；可按论证依赖调整并在 flow 中说明，故障恢复、开销与应用评测按主张安排。不适用的类别省略，不补造实验。
 
 ## 填写示例：定时提醒如何拆分调度与执行
 

@@ -1,6 +1,6 @@
 ---
 name: content-expression-ablation
-description: Use when stable text needs expression ablation, compression, or comparison without changing facts, evidence, scope, or its argument/practice spine. For controlled method or reader experiments use content-expression-experiment.
+description: Use when stable text needs expression ablation, compression, or comparison without changing facts, evidence, scope, or its argument/practice spine.
 ---
 
 # 表达保真消融
@@ -11,7 +11,7 @@ description: Use when stable text needs expression ablation, compression, or com
 
 - 输入：原文与位置、待比较变体（若有）、目标读者、编辑目标、受保护信息和允许写回的范围。受保护信息包括事实、数字、单位、引用、定义、条件、不确定性、因果关系，以及实践产物、协议与结果。
 - 输出：最小 diff 或保留版本、每个候选的保真检查、未采用与耦合改动、未验证范围。
-- 适用于压缩、删空话、判断必要句；不承担新文写作、事实研究、翻译或完整对照实验。实验转交 [content-expression-experiment](../../workflow/content-expression-experiment/SKILL.md)。
+- 适用于压缩、删空话、判断必要句；不承担新文写作、事实研究、翻译或完整对照实验。
 - 分析请求只交付建议；任务已授权编辑时写回指定范围。文章讨论阶段将解释与建议留在 discussion；不跨越 [blog-writing](../../workflow/blog-writing/SKILL.md) 的正文确认节点。
 
 ## 做法

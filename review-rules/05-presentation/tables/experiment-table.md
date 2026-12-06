@@ -27,7 +27,7 @@
 - <!-- check: 010; conditional --> **严格禁止**：数值最优或加粗本身不构成显著性证据。
 - <!-- check: 011 --> **建议**：集中说明单位、统计口径及符号；加粗最佳值、并列值或显著性标记时交代规则，不让显示精度制造无依据的排名，也不因加粗就要求新增检验。
 
-来源与外推按[证据](../../06-other/evidence.md)，完整计算与运行协议留在[固定版本实验材料](../../06-other/reproducible-experiment.md)，不复制 manifest。
+来源与外推按[证据](../../06-other/evidence.md)，完整计算与运行协议留在[固定版本实验材料](../../02-section/experiments/materials.md)，不复制 manifest。
 
 ## 设计依据
 
