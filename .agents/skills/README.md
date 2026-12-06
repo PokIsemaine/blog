@@ -55,7 +55,9 @@ Review 规则也用于确定首稿目标。在生成或修改 flow、正文、�
 
 | Skill                                                                            | 输入 → 输出                                                         | 责任边界                                       |
 | -------------------------------------------------------------------------------- | ------------------------------------------------------------------- | ---------------------------------------------- |
+| [brainstorming](capabilities/brainstorming/SKILL.md)                             | 模糊选题或设计 → 2–3 个方向卡、推荐与缺口                           | 只做方向发散；确认沿用调用方已有门             |
 | [content-expression-ablation](capabilities/content-expression-ablation/SKILL.md) | 稳定文本、受保护信息 → 保真编辑及检查                               | 只处理表达；完整实验交回 workflow              |
+| [grilling](capabilities/grilling/SKILL.md)                                       | 待压测对象与已知事实 → 决策清单、未定缺口与下一步                   | 只追问；事实自己查，不替作者决策               |
 | [knowledge-gap-issue](capabilities/knowledge-gap-issue/SKILL.md)                 | 陌生概念与上下文 → 解释、归位、草稿或 issue                         | 不因“不懂”自动授权外部写入；不跨讨论阶段改正文 |
 | [channel-search](capabilities/channel-search/SKILL.md)                           | 研究缺口与搜索预算 → `search-results.md` 候选包、搜索凭据和覆盖说明 | 只做候选发现；不读取正文或做总体判断           |
 | [source-read](capabilities/source-read/SKILL.md)                                 | 选定 URL/ID 与读取预算 → `sources.md` 来源单元、读取凭据和外链关系  | 读取文本/媒体/评论/代码；不做总体判断          |

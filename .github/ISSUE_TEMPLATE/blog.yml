@@ -1,0 +1,98 @@
+name: Blog 选题
+description: 提议一篇博客文章，或补全已有选题
+body:
+  - type: markdown
+    attributes:
+      value: |
+        三项缺一不可：**预期读者、选题与信息增量、预期核心产出**。
+        参考资料不足或没有实际读过的，先留在 backlog；完善前会先核对资料并做一轮提问（每轮附推荐答案，可按编号回答），通过后才进入 discussion 和 flow。
+
+  - type: input
+    id: working_title
+    attributes:
+      label: 工作标题
+      description: 一句话说明文章讲什么对象、给读者什么判断或产物。
+      placeholder: 例如：用 Roofline 判断一次 GPU 迁移该不该做
+    validations:
+      required: true
+
+  - type: textarea
+    id: reader
+    attributes:
+      label: 预期读者
+      description: 读者已有什么知识，在什么任务和约束下遇到什么问题，读完能判断、完成或复用什么。
+      placeholder: |
+        读者：
+        场景与约束：
+        读完后能：
+    validations:
+      required: true
+
+  - type: textarea
+    id: topic
+    attributes:
+      label: 选题与信息增量
+      description: 要回答的一个问题；已有资料已经说了什么；这篇新增什么可核对的判断、证据或产物。
+      placeholder: |
+        要回答的问题：
+        已有资料已经说明：
+        本文新增：
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: expected_output
+    attributes:
+      label: 预期核心产出
+      description: 选择实际适用项，至少一项；只写形式名称不算，要能对应具体问题与证据。
+      options:
+        - label: 实验数据图
+        - label: 综述或比较表格
+        - label: 有依据的强观点
+        - label: 可用产物及评测（代码、配置或评测 harness）
+    validations:
+      required: true
+
+  - type: dropdown
+    id: article_type
+    attributes:
+      label: 文章类型
+      description: argument 交付有证据的判断或技术决策；practice 交付一手产物、可比评测和复用边界。
+      options:
+        - argument
+        - practice
+        - 待定
+    validations:
+      required: true
+
+  - type: textarea
+    id: references
+    attributes:
+      label: 参考资料与阅读情况
+      description: 每个来源写链接、类型与版本、读过哪部分、它支持或反驳什么、和哪条来源冲突。列链接不等于读过；搜索页、镜像和聚合页不算独立来源。还没有资料就写“暂无”。
+      placeholder: |
+        - [论文] https://... | 已读 §3、§5 | 支持 ...
+        - [官方文档] https://... | 已读配置与限制章节 | 用于核对 ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: scope
+    attributes:
+      label: 范围与不包含
+      description: 这次写到哪里为止，哪些相邻问题另开文章或 issue。
+      placeholder: |
+        包含：
+        不包含：
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: precheck
+    attributes:
+      label: 提交前自查
+      options:
+        - label: 已检查现有文章、草稿、discussion 和相关 issue，没有同一读者问题与结论
+          required: true
+        - label: 列出的来源我实际读过关键章节，能说明其方法、限制和与其他来源的分歧；仅收藏链接不算
+          required: true
