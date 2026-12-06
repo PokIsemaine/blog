@@ -21,6 +21,8 @@ description: Use when writing, revising, translating, or publishing article arti
 
 **先定验收目标，再生成。** 每次写 flow、正文或制作图表前，按[写作与制图前使用](../../README.md#生成前的验收目标)把适用规则落实成当前对象的读者任务、具体目标、依据和检查方式。Flow 阶段先处理文章核心与章节；正文阶段再补段落组织、句意/句法/衔接及图表目标；图表先选类型再读通用与类型规则，交互另叠加。局部编辑只覆盖受影响内容。目标记入已有 flow、正文安排、设计卡或编辑说明，已读且未变化的规则和已有记录直接复用，不另加用户确认。
 
+选题仍模糊或需要比较方向时，先调用 [brainstorming](../../capabilities/brainstorming/SKILL.md)；方向已定但主线、边界或证据链有争议时调用 [grilling](../../capabilities/grilling/SKILL.md)。两者只返回方向卡或决策清单，不新增确认门；确认仍走第 3 步 flow 节点。
+
 ## 阶段与确认节点
 
 1. **确定任务分支与文章类型。** 新选题或主线变化先按[原创贡献](../../../../review-rules/01-article/general.md)核对信息增量。`argument` 交付有证据的判断，`practice` 交付一手产物、可比评测和复用边界；细则见[实践规则](../../../../review-rules/01-article/practice.md)。仅翻译或局部编辑沿用已确认选题，不重新走选题门。
@@ -51,6 +53,8 @@ description: Use when writing, revising, translating, or publishing article arti
 
 | 触发                                 | 调用                                                                                   | 接收结果                                                                                 |
 | ------------------------------------ | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| 选题仍模糊、需要 2–3 个方向          | [brainstorming](../../capabilities/brainstorming/SKILL.md)                             | 方向卡、推荐与缺口，交回讨论／flow                                                       |
+| 方向已定但主线、边界或证据有争议     | [grilling](../../capabilities/grilling/SKILL.md)                                       | 决策清单、未定缺口与下一步                                                               |
 | 需要研究或补充外部证据               | workflow [research](../research/SKILL.md)                                              | `README.md` 调研 brief、`search-results.md`、`sources.md` 路径，以及结论、覆盖与未决缺口 |
 | 需要共享编辑或审阅能力               | [myskills](../../capabilities/myskills/SKILL.md)                                       | 已核验的共享 skill 路径与能力边界，或依赖缺口                                            |
 | 已有稳定文本，只调整表达             | [content-expression-ablation](../../capabilities/content-expression-ablation/SKILL.md) | 保真删改、未采用项及验证限制                                                             |
