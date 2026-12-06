@@ -23,7 +23,7 @@ description: Use when writing, revising, translating, or publishing articles und
 ## 阶段与确认节点
 
 1. **确定任务分支与文章类型。** 新选题或主线变化先按[原创贡献](../../../../review-rules/01-article/general.md)核对信息增量。`argument` 交付有证据的判断，`practice` 交付一手产物、可比评测和复用边界；细则见[实践规则](../../../../review-rules/01-article/practice.md)。仅翻译或局部编辑沿用已确认选题，不重新走选题门。
-2. **讨论。** 用[讨论模板](../../../../example/discussion-log-template.md)记录问题、资料、假设、反例和备选方向。需要研究或补充外部证据时，直接加载仓库内的 [research](../research/SKILL.md)，记录已有答案和决策缺口，再选择可用来源检索；按需扩展信息源，优先 headless、免鉴权入口，并报告实际覆盖与访问限制。此阶段只更新 `content/blog/<slug>/discussion.md`，只读 `zh.mdx` / `en.mdx`。证据或任务信息缺失时记录缺口，不用猜测填补。
+2. **讨论。** 用[讨论模板](../../../../example/discussion-log-template.md)记录问题、资料、假设、反例和备选方向。需要研究或补充外部证据时，直接加载仓库内的 [research](../research/SKILL.md)，记录已有答案和决策缺口，再选择可用来源检索；按需扩展信息源，优先 headless、免鉴权入口，并报告实际覆盖、具体失败原因与访问限制。此阶段只更新 `content/blog/<slug>/discussion.md`，只读 `zh.mdx` / `en.mdx`。证据或任务信息缺失时记录缺口，不用猜测填补。
 3. **收敛 flow 并确认。[Human-in-the-Loop] 确认文章 flow。** 按类型选[论证 flow](../../../../example/article-flow-template.md)或[实践 flow](../../../../example/article-flow-template-practice.md)。明确标题、稳定 slug、读者、主线、代表性场景/workload、证据与范围；按模板保留需要的证据映射与产物入口。确认前只交付文章核心与章节安排。用户确认后记录 `confirmed`，再展开段落与句间 flow 或正文交接表。主线、证据链或范围变化要重新确认。
 4. **交付中文正文。** 按[正文模板](../../../../example/body-writing-template.md)把已确认的 flow 写入 `zh.mdx`，使用 `lang: zh`、对应 `type`、稳定 `slug` 和 `status: draft`。只使用已选核心与支持材料；次要材料留在讨论。做反向提纲核对章节、段落与句间推进。身份变更按[标题与 slug 规则](../../../../review-rules/01-article/general.md)处理。
 5. **校验、预览并等待中文反馈。[Human-in-the-Loop] 中文定稿。** 按下表执行检查；运行开发服务器，以实际端口打开 `/zh/blog/<slug>/` 并核对真实渲染页面。交付文件路径、可点击预览、已完成检查、证据限制与未解决问题。中文稿尚未确认时停在这里。
@@ -57,6 +57,8 @@ description: Use when writing, revising, translating, or publishing articles und
 | 需要制作、复用、重绘、原创或核验图形 | workflow [figure-making](../figure-making/SKILL.md)                                   | 设计卡、来源台账、图形资产、图注与实际渲染核验          |
 | 文章报告实验或实践评测               | workflow [reproducible-experiment](../reproducible-experiment/SKILL.md)               | 固定证据、运行入口、验证范围；写正文前明确这些入口      |
 | 用户要求受控表达实验                 | workflow [content-expression-experiment](../content-expression-experiment/SKILL.md)   | 计划或实测报告；不把一次编辑当作读者效果证据            |
+
+研究交付使用[调研结果模板](../../../../example/research-brief-template.md)，候选发现使用[搜索结果模板](../../../../example/search-results-template.md)。
 
 正文图形素材在讨论中登记来源、许可与修改计划；选入正文后落地到 `public/blog-assets/<slug>/` 并使用根相对路径，绘图方法、来源路径、工具选择和实际渲染核验统一交给 [figure-making](../figure-making/SKILL.md)，再按[图片规则](../../../../review-rules/05-presentation/figures/image.md)核对。调用绘图 workflow、其他原子能力或工具时，把当前阶段、授权范围、适用规则与目标、证据和检查方式一并交接；接收结果后仍按这些目标核验。绘图 workflow 不改变当前讨论/正文阶段。
 

@@ -246,9 +246,9 @@ The webpack build is explicit. On the tested Windows export, Next's client-route
 - `src/components/interactive/`: browser demos and reusable models.
 - `scripts/`: content/export validation, tests, AI review.
 - `.github/workflows/`: deterministic CI, Markdown review acceptance, Pages deployment.
-- `example/`: article discussion, argument/practice flow, and body-writing templates.
-- `.agents/skills/workflow/`: article writing and reproducible experiment workflows; coordinate stages, handoffs, confirmation gates and delivery.
-- `.agents/skills/atomic/`: bounded tasks for expression ablation, interactive figure design, knowledge-gap issue capture and shared-skill routing. See the [skill catalog](.agents/skills/README.md) for inputs, outputs and responsibilities.
+- `example/`: writing, research, figure, and experiment templates.
+- `.agents/skills/workflow/`: article writing, research, figure-making, reproducible experiment, and content-expression experiment workflows; coordinate stages, handoffs, confirmation gates and delivery.
+- `.agents/skills/atomic/`: bounded tasks for channel search, source reading, expression ablation, knowledge-gap issue capture and shared-skill routing. See the [skill catalog](.agents/skills/README.md) for inputs, outputs and responsibilities.
 
 See `VERIFICATION.md` for the checks performed and external setup still outstanding.
 
@@ -274,7 +274,7 @@ The project skill `.agents/skills/atomic/knowledge-gap-issue/SKILL.md` explains 
 
 ## Research skill
 
-Research is maintained locally in [.agents/skills/workflow/research/SKILL.md](.agents/skills/workflow/research/SKILL.md). Read that workflow for evidence-backed investigations; it invokes the atomic [channel-search](.agents/skills/atomic/channel-search/SKILL.md) and [source-read](.agents/skills/atomic/source-read/SKILL.md) capabilities for channel discovery, selected-source reading, mixed-content units and retrieval receipts. The workflow then checks support, conflicts and remaining gaps before delivering the answer. Neither requires a private checkout or global skill installation. Add a source card or pass an extra source directory to extend retrieval. See the [skill catalog](.agents/skills/README.md) for the boundaries between orchestration and retrieval.
+Research is maintained locally in [.agents/skills/workflow/research/SKILL.md](.agents/skills/workflow/research/SKILL.md). Read that workflow for evidence-backed investigations; it invokes the atomic [channel-search](.agents/skills/atomic/channel-search/SKILL.md) and [source-read](.agents/skills/atomic/source-read/SKILL.md) capabilities for channel discovery, selected-source reading, mixed-content units and retrieval receipts. The workflow then checks support, conflicts and remaining gaps before delivering the answer. Use the [research brief template](example/research-brief-template.md) for the deliverable, keeping only applicable sections, and the [search results template](example/search-results-template.md) for channel-grouped discovery packets. Neither requires a private checkout or global skill installation. Add a source card or pass an extra source directory to extend retrieval. See the [skill catalog](.agents/skills/README.md) for the boundaries between orchestration and retrieval.
 
 ## Shared skills
 

@@ -35,7 +35,7 @@ Complete when every dispatched search action has a receipt, candidate results an
 1. Resolve this directory and inspect matching channel cards under `sources/` plus caller-supplied `extra_source_dirs`. Read only cards needed for the current gaps.
 2. Select a channel that can discover the requested source. Prefer local and headless anonymous search, then an already authorized connector within the allocated budget. Report an explicitly requested channel's failure before substituting another.
 3. Reserve and charge only the caller's allocated search requests. Count retries, pagination, provider fan-out, and failures; do not create a second global reservation.
-4. Keep query results, redirects, login shells, and empty responses distinct. Preserve canonical publisher URLs and stable IDs. A successful HTTP response containing navigation or login text is not a successful search result.
+4. Keep query results, redirects, login shells, and empty responses distinct. Preserve canonical publisher URLs and stable IDs. A successful HTTP response containing navigation or login text is not a successful search result. For each failure, record the concrete cause (HTTP status, authentication wall, timeout, rate limit, empty response, parse error, blocked access), not only the status label.
 5. Retry a transient transport failure at most once when it fits the allocation. Do not rotate identities or backends to evade a rate limit, authentication wall, captcha, or verification challenge.
 6. Return candidates to the workflow, which may dispatch [source-read](../source-read/SKILL.md) for target evidence.
 
@@ -64,4 +64,6 @@ coverage:
 limitations: "Search metadata does not establish video content."
 ```
 
-The receipt records discovery. The parent workflow decides whether to read a result and whether the resulting passage supports a claim.
+The receipt records discovery. Group the handoff by channel, with one receipt per search action. For a failed action, keep the status and record the concrete reason in `limitations` (the compact template may label it `error`); a status such as `auth_required` or `timeout` alone is not enough. The parent workflow decides whether to read a result and whether the resulting passage supports a claim.
+
+For a copyable candidate table plus receipt, use the [search results template](../../../../example/search-results-template.md). The table carries the `results`; keep one inline receipt per action with the requested/returned counts. Search results remain discovery material until `source-read` returns the selected unit and the workflow verifies claim support.

@@ -20,4 +20,6 @@ excerpt: "..."
 limitations: "Image was metadata-only; linked page not expanded."
 ```
 
+When `status` is not `ok`, `limitations` must include the concrete failure reason and observed response, for example `HTTP 403 login wall`, `timeout after 30s`, `rate limited (429)`, `empty body`, or `parse error`. A status label alone is not enough.
+
 `status` describes retrieval. Claim statuses are assigned by the research workflow after source identity, exact support, version, scope, and counterevidence are checked.
