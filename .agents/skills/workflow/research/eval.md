@@ -1,6 +1,6 @@
 # Research skill checks
 
-These are focused behavior checks for the first source-contract revision, not a research-quality benchmark. Keep generated artifacts in a temporary task directory. Do not install providers, modify global skill links, or use paid access for these checks.
+These are focused behavior checks for the local research workflow, not a research-quality benchmark. Keep generated artifacts in a temporary task directory. Do not install providers, modify global skill links, or use paid access for these checks.
 
 ## Baseline observed before editing
 
@@ -8,7 +8,7 @@ An independent agent read the previous `research/SKILL.md` and received a synthe
 
 The agent already preferred anonymous access, rejected the login shell and snippet as proof, distinguished process termination from power loss, and preserved remaining budget on resume. It also found the explicitly named extra descriptor. It conservatively counted a local descriptor read as an external-budget request. The new records contract makes that distinction explicit. Do not describe this mostly successful baseline as a failed quality evaluation or claim the new skill improves correctness from this single case.
 
-Earlier environment checks found optional helper-resolution and CLI-startup failures. The atomic `channel-search` and `source-read` capabilities therefore resolves source cards relative to its loaded directory and uses channel routes directly; the research workflow receives its evidence packet. Neither requires a shared search wrapper or repairs upstream tools.
+Earlier environment checks found optional helper-resolution and CLI-startup failures. The atomic `channel-search` and `source-read` capabilities therefore resolve source cards relative to the loaded directory and use channel routes directly; the research workflow receives its evidence packet. Neither requires a shared search wrapper or repairs upstream tools.
 
 ## Scenario A: extra source without entrypoint changes
 

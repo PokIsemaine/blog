@@ -21,7 +21,7 @@ Input:
 Output:
 
 - content units for text, image, video, caption cue, comment, code, attachment, or external link;
-- retrieval receipts with access mode, status, original URL, version/date, locator, excerpt or artifact reference, and limits;
+- retrieval receipts with access mode, status, failure reason when not `ok`, original URL, version/date, locator, excerpt or artifact reference, and limits;
 - media state and relationship edges, including what was only discovered versus actually downloaded, transcribed, OCR'd, or interpreted;
 - bounded coverage and any unresolved read or link-expansion gap.
 
@@ -38,7 +38,7 @@ Complete when every dispatched read or link-expansion action has a receipt, cont
 3. Keep text, media, captions, comments, code, attachments, and links as separate units with explicit parent/quote/reply/reference edges. Preserve original publisher URLs and stable identifiers.
 4. Classify media state precisely: `metadata_only`, `downloaded`, `ocr`, `transcript`, `vision_interpreted`, or `unavailable`. Do not claim visual or audio content was read from a URL alone.
 5. Expand external links only as an explicit bounded action. Default maximum depth is 1; canonicalize and deduplicate URLs, retain redirect chains, and stop on cycles, auth walls, timeouts, or the caller's allocation. See [external-link expansion](references/external-link-expansion.md).
-6. Return retrieval statuses such as `ok`, `partial`, `empty`, `auth_required`, `rate_limited`, `blocked`, `timeout`, `network_error`, `parse_error`, `unavailable`, or `not_found`. These describe access, not whether a claim is true.
+6. Return retrieval statuses such as `ok`, `partial`, `empty`, `auth_required`, `rate_limited`, `blocked`, `timeout`, `network_error`, `parse_error`, `unavailable`, or `not_found`. These describe access, not whether a claim is true. For a failed read, also record the concrete cause and observed response (for example HTTP 403, login wall, DNS/network error, timeout, rate limit, empty body, or parse error); the status label alone is not enough.
 
 ## Mixed-content handoff
 
@@ -71,4 +71,4 @@ coverage:
   limitations: "Image body and linked page were not read."
 ```
 
-The receipt records what was retrieved. The research workflow assigns `verified`, `partial`, `conflicting`, `unverified`, or `unresolved` claim status after reading the relevant passage.
+The receipt records what was retrieved. For a failed read, put the concrete cause and observed response in `coverage.limitations`; do not reduce the receipt to a status label. The research workflow assigns `verified`, `partial`, `conflicting`, `unverified`, or `unresolved` claim status after reading the relevant passage.

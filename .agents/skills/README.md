@@ -1,6 +1,6 @@
 # Repository skills
 
-本目录维护博客工作流与原子能力。本地 [research](workflow/research/SKILL.md) 编排研究计划、证据核验与总结；原子 [channel-search](atomic/channel-search/SKILL.md) 与 [source-read](atomic/source-read/SKILL.md) 分别负责渠道发现、选定来源读取、混合内容单元和检索凭据。两者都不依赖 myskills。其他跨项目能力通过原子 [myskills](atomic/myskills/SKILL.md) 路由到私有 `PokIsemaine/myskills`，不复制其他私有内容到公开仓库。
+本目录维护博客工作流与原子能力。本地 [research](workflow/research/SKILL.md) 编排研究计划、证据核验与总结；原子 [channel-search](atomic/channel-search/SKILL.md) 与 [source-read](atomic/source-read/SKILL.md) 分别负责渠道发现、选定来源读取、混合内容单元和检索凭据。两者都不依赖 myskills。调研与搜索的可复制交付模板分别在[调研结果模板](../../example/research-brief-template.md)和[搜索结果模板](../../example/search-results-template.md)。其他跨项目能力通过原子 [myskills](atomic/myskills/SKILL.md) 路由到私有 `PokIsemaine/myskills`，不复制其他私有内容到公开仓库。
 
 ## 统一约定
 

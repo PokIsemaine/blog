@@ -86,9 +86,9 @@ Read relevant parts of [evidence quality](references/evidence-quality.md) for id
 
 Before composing the final answer, check material claims against the passages actually read, reconcile duplicate or dependent sources, and preserve conditions and contradictions through compression. Before delivery, audit the citations in the final text again: source identity, exact support, version, and strength. Research-agent output and a valid URL do not establish citation support. This audit can be done by the coordinating agent; another agent is optional.
 
-Follow the caller's output format. For a short task, deliver the answer/decision, claim-linked evidence, consequential limits/counterevidence, and a compact actual-coverage/stopping note; add the next action only when useful. Do not force empty sections or reproduce the working map. Broad/deep work can use the [expanded brief](references/records.md#expanded-brief) and link its evidence artifacts.
+Follow the caller's output format. For a short task, deliver the answer/decision, claim-linked evidence, consequential limits/counterevidence, and a compact actual-coverage/stopping note; add the next action only when useful. Do not force empty sections or reproduce the working map. Broad/deep work can use the [research brief template](../../../../example/research-brief-template.md) and link its evidence artifacts; [records](references/records.md#brief-structure) covers the supporting notes and checkpoints. Keep only the sections the task needs.
 
-Report sources actually queried versus read, important access failures, dates for time-sensitive checks, budget spent, access mode, and planned/completed lanes at a scale suitable for the task. Never count failed/unstarted retrieval as searched coverage. Separate facts from inference; unknown support for a material claim keeps the conclusion bounded.
+Report sources actually queried versus read, important access failures with their concrete causes, dates for time-sensitive checks, budget spent, access mode, and planned/completed lanes at a scale suitable for the task. Never count failed/unstarted retrieval as searched coverage. Separate facts from inference; unknown support for a material claim keeps the conclusion bounded.
 
 If the answer did not change, say so directly. A well-supported unchanged conclusion is a valid research result.
 
