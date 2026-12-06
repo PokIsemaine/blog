@@ -1,13 +1,13 @@
 ---
 name: channel-search
-description: Use when a research workflow needs candidate sources discovered through a specific channel, with bounded search results and channel access status before reading.
+description: Use when a research workflow needs candidate sources discovered through a specific channel, including public web search, with bounded search results and channel access status before reading.
 ---
 
 # Channel search
 
 ## Overview
 
-This atomic skill turns a research gap into a bounded candidate-source packet. It owns channel discovery, search result classification, channel access status, and search receipts. It does not read full source bodies, decide the overall conclusion, merge competing claims, or write the research brief.
+This capability skill turns a research gap into a bounded candidate-source packet. It owns channel discovery, search result classification, channel access status, and search receipts. It does not read full source bodies, decide the overall conclusion, merge competing claims, or write the research brief.
 
 ## Inputs and outputs
 
@@ -20,15 +20,26 @@ Input:
 
 Output:
 
+- a `search-results.md` packet at the caller's task-owned path, or an explicitly requested inline packet;
 - candidate results with canonical URLs/IDs, metadata, access mode, and channel coverage;
 - search receipts with query, status, result counts, pagination, and limitations;
 - a recommendation for the next bounded `source-read` action; search results remain discovery material.
+
+## Deliverable and path
+
+Default to writing `search-results.md` in the caller's task-owned research directory, using
+[the search results template](../../../../example/search-results-template.md), and return its path.
+Inline output is allowed only when the caller explicitly requests no file. A chat summary without
+per-action receipts and coverage is not a delivered search packet.
 
 ## Boundary and completion
 
 Use this skill for candidate discovery through a named channel or search backend. Use [source-read](../source-read/SKILL.md) for a selected URL/ID, body, comment, media, caption, code, or external-link expansion. Use the parent workflow for baseline formation, global budget ownership, claim support, counterevidence, conflict resolution, and final synthesis. Do not install providers, create credentials, copy sessions, purchase access, or infer that a source was searched from a plan or source card.
 
-Complete when every dispatched search action has a receipt, candidate results and failures are classified, and the caller can distinguish discovered sources from sources that were not searched. A search result is not a body read or a verified claim.
+Complete when the search packet is delivered at a path or explicitly inline, every dispatched search
+action has a receipt, candidate results and failures are classified, and the caller can distinguish
+discovered sources from sources that were not searched. A search result is not a body read or a
+verified claim.
 
 ## Search contract
 

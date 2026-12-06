@@ -1,6 +1,8 @@
 # 搜索结果模板
 
-用于 [channel-search skill](../.agents/skills/atomic/channel-search/SKILL.md) 的搜索交接。结果按渠道分组，只记录搜索到的来源，不判断正文；读取交给 [source-read skill](../.agents/skills/atomic/source-read/SKILL.md)。
+用于 [channel-search skill](../.agents/skills/capabilities/channel-search/SKILL.md) 的搜索交接。结果按渠道分组，只记录搜索到的来源，不判断正文；读取交给 [source-read skill](../.agents/skills/capabilities/source-read/SKILL.md)。
+
+交付：默认写入调用方 research 目录的 `search-results.md`，返回路径；调用方明确要求 chat-only 时，才只交付同结构正文。
 
 ```markdown
 # 搜索结果：<gap>

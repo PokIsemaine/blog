@@ -3,6 +3,9 @@ import assert from "node:assert/strict";
 import {
   ARTICLE_LENGTH_RULE,
   ARTICLE_MAX_REVIEW_CHARACTERS,
+  EXPERIMENT_ABLATION_RULE,
+  EXPERIMENT_GENERAL_RULE,
+  EXPERIMENT_MATERIALS_RULE,
   articleCoverageIssues,
   inspectReviewFile,
   ruleApplicability,
@@ -101,10 +104,8 @@ test("decision-only articles do not force image or ablation rules", () => {
     ruleApplicability("review-rules/06-other/statistics.md", facts),
     false,
   );
-  assert.equal(
-    ruleApplicability("review-rules/02-section/experiments.md", facts),
-    false,
-  );
+  assert.equal(ruleApplicability(EXPERIMENT_GENERAL_RULE, facts), false);
+  assert.equal(ruleApplicability(EXPERIMENT_MATERIALS_RULE, facts), false);
   assert.equal(experimentReviewSections(facts).includes("证据顺序"), false);
   assert.equal(
     ruleApplicability("review-rules/04-sentence/notation.md", facts),
@@ -245,10 +246,8 @@ test("experiment-description checks apply to experiment-backed articles", () => 
   const facts = inspectReviewFile(articleFile, source);
   assert.equal(facts.hasExperimentSignals, true);
   assert.equal(facts.declaresNoExperiment, false);
-  assert.equal(
-    ruleApplicability("review-rules/02-section/experiments.md", facts),
-    true,
-  );
+  assert.equal(ruleApplicability(EXPERIMENT_GENERAL_RULE, facts), true);
+  assert.equal(ruleApplicability(EXPERIMENT_MATERIALS_RULE, facts), true);
 
   const noMeasurement = inspectReviewFile(
     articleFile,
@@ -256,7 +255,11 @@ test("experiment-description checks apply to experiment-backed articles", () => 
   );
   assert.equal(noMeasurement.declaresNoExperiment, true);
   assert.equal(
-    ruleApplicability("review-rules/02-section/experiments.md", noMeasurement),
+    ruleApplicability(EXPERIMENT_GENERAL_RULE, noMeasurement),
+    false,
+  );
+  assert.equal(
+    ruleApplicability(EXPERIMENT_MATERIALS_RULE, noMeasurement),
     false,
   );
 });
@@ -298,17 +301,8 @@ test("practice articles use practice-report and evaluation rules without forcing
     false,
   );
   assert.equal(experimentReviewSections(facts).includes("证据顺序"), false);
-  assert.equal(
-    ruleApplicability(
-      "review-rules/06-other/reproducible-experiment.md",
-      facts,
-    ),
-    true,
-  );
-  assert.equal(
-    ruleApplicability("review-rules/02-section/experiments.md", facts),
-    true,
-  );
+  assert.equal(ruleApplicability(EXPERIMENT_GENERAL_RULE, facts), true);
+  assert.equal(ruleApplicability(EXPERIMENT_MATERIALS_RULE, facts), true);
 
   const argumentFacts = inspectReviewFile(
     articleFile,
@@ -340,17 +334,8 @@ test("practice articles without evaluation results only get practice-report", ()
     ruleApplicability("review-rules/01-article/practice.md", facts),
     true,
   );
-  assert.equal(
-    ruleApplicability(
-      "review-rules/06-other/reproducible-experiment.md",
-      facts,
-    ),
-    false,
-  );
-  assert.equal(
-    ruleApplicability("review-rules/02-section/experiments.md", facts),
-    false,
-  );
+  assert.equal(ruleApplicability(EXPERIMENT_GENERAL_RULE, facts), false);
+  assert.equal(ruleApplicability(EXPERIMENT_MATERIALS_RULE, facts), false);
   assert.equal(
     ruleApplicability("review-rules/06-other/ablation.md", facts),
     false,
@@ -375,17 +360,9 @@ test("practice articles with a controlled comparison still get experiment checks
     ruleApplicability("review-rules/06-other/ablation.md", facts),
     true,
   );
-  assert.equal(
-    ruleApplicability(
-      "review-rules/06-other/reproducible-experiment.md",
-      facts,
-    ),
-    true,
-  );
-  assert.equal(
-    ruleApplicability("review-rules/02-section/experiments.md", facts),
-    true,
-  );
+  assert.equal(ruleApplicability(EXPERIMENT_GENERAL_RULE, facts), true);
+  assert.equal(ruleApplicability(EXPERIMENT_MATERIALS_RULE, facts), true);
+  assert.equal(ruleApplicability(EXPERIMENT_ABLATION_RULE, facts), true);
 });
 
 test("practice articles that explicitly skip ablation do not get experiment checks", () => {
@@ -407,7 +384,7 @@ test("practice articles that explicitly skip ablation do not get experiment chec
   assert.equal(experimentReviewSections(facts).includes("证据顺序"), false);
 });
 
-test("practice evaluation with no ablation still gets reproducibility and description rules", () => {
+test("practice evaluation with no ablation still gets material and description rules", () => {
   const source = [
     "---",
     "title: Practice",
@@ -421,17 +398,9 @@ test("practice evaluation with no ablation still gets reproducibility and descri
   assert.equal(facts.declaresNoExperiment, false);
   assert.equal(facts.hasExperimentSignals, true);
   assert.equal(facts.hasControlledComparison, false);
-  assert.equal(
-    ruleApplicability(
-      "review-rules/06-other/reproducible-experiment.md",
-      facts,
-    ),
-    true,
-  );
-  assert.equal(
-    ruleApplicability("review-rules/02-section/experiments.md", facts),
-    true,
-  );
+  assert.equal(ruleApplicability(EXPERIMENT_GENERAL_RULE, facts), true);
+  assert.equal(ruleApplicability(EXPERIMENT_MATERIALS_RULE, facts), true);
+  assert.equal(ruleApplicability(EXPERIMENT_ABLATION_RULE, facts), false);
   assert.equal(
     ruleApplicability("review-rules/06-other/ablation.md", facts),
     false,
@@ -455,13 +424,9 @@ test("practice evaluation with repeated runs is not forced into ablation", () =>
     false,
   );
   assert.equal(experimentReviewSections(facts).includes("证据顺序"), false);
-  assert.equal(
-    ruleApplicability(
-      "review-rules/06-other/reproducible-experiment.md",
-      facts,
-    ),
-    true,
-  );
+  assert.equal(ruleApplicability(EXPERIMENT_GENERAL_RULE, facts), true);
+  assert.equal(ruleApplicability(EXPERIMENT_MATERIALS_RULE, facts), true);
+  assert.equal(ruleApplicability(EXPERIMENT_ABLATION_RULE, facts), false);
 });
 
 test("practice evaluation is not disabled by a statement that no controlled experiment was run", () => {
@@ -476,17 +441,8 @@ test("practice evaluation is not disabled by a statement that no controlled expe
   const facts = inspectReviewFile(articleFile, source);
   assert.equal(facts.articleType, "practice");
   assert.equal(facts.declaresNoExperiment, true);
-  assert.equal(
-    ruleApplicability(
-      "review-rules/06-other/reproducible-experiment.md",
-      facts,
-    ),
-    true,
-  );
-  assert.equal(
-    ruleApplicability("review-rules/02-section/experiments.md", facts),
-    true,
-  );
+  assert.equal(ruleApplicability(EXPERIMENT_GENERAL_RULE, facts), true);
+  assert.equal(ruleApplicability(EXPERIMENT_MATERIALS_RULE, facts), true);
 });
 
 test("practice articles with an explicit attribution claim get controlled-experiment checks", () => {
@@ -507,10 +463,11 @@ test("practice articles with an explicit attribution claim get controlled-experi
     ruleApplicability("review-rules/06-other/ablation.md", facts),
     true,
   );
+  assert.equal(ruleApplicability(EXPERIMENT_ABLATION_RULE, facts), true);
   assert.equal(experimentReviewSections(facts).includes("证据顺序"), true);
 });
 
-test("english practice evaluation results get reproducibility rules", () => {
+test("english practice evaluation results get material and description rules", () => {
   const source = [
     "---",
     "title: Practice",
@@ -522,17 +479,8 @@ test("english practice evaluation results get reproducibility rules", () => {
   const facts = inspectReviewFile(articleFile, source);
   assert.equal(facts.articleType, "practice");
   assert.equal(facts.hasDataClaims, true);
-  assert.equal(
-    ruleApplicability(
-      "review-rules/06-other/reproducible-experiment.md",
-      facts,
-    ),
-    true,
-  );
-  assert.equal(
-    ruleApplicability("review-rules/02-section/experiments.md", facts),
-    true,
-  );
+  assert.equal(ruleApplicability(EXPERIMENT_GENERAL_RULE, facts), true);
+  assert.equal(ruleApplicability(EXPERIMENT_MATERIALS_RULE, facts), true);
   assert.equal(
     ruleApplicability("review-rules/06-other/ablation.md", facts),
     false,
@@ -618,31 +566,37 @@ test("partial article coverage is blocking instead of a partial review", () => {
   );
 });
 
-test("merged experiment rule enables only the applicable internal sections", () => {
+test("experiment groups enable only the applicable sections", () => {
   const ordinary = inspectReviewFile(
     articleFile,
     "---\ntype: practice\n---\n这次评测记录部署耗时和成本，没有做对照实验。",
   );
-  assert.deepEqual(experimentReviewSections(ordinary), ["正文与工程细节"]);
-  assert.equal(
-    ruleApplicability("review-rules/02-section/experiments.md", ordinary),
-    true,
-  );
+  assert.deepEqual(experimentReviewSections(ordinary), [
+    "正文与工程细节",
+    "材料与运行入口",
+  ]);
+  assert.equal(ruleApplicability(EXPERIMENT_GENERAL_RULE, ordinary), true);
+  assert.equal(ruleApplicability(EXPERIMENT_MATERIALS_RULE, ordinary), true);
+  assert.equal(ruleApplicability(EXPERIMENT_ABLATION_RULE, ordinary), false);
   const controlled = inspectReviewFile(
     articleFile,
     "---\ntype: practice\n---\n消融实验比较缓存配置，吞吐提升20%。",
   );
   assert.deepEqual(experimentReviewSections(controlled), [
     "正文与工程细节",
+    "材料与运行入口",
     "证据顺序",
+    "消融变体",
   ]);
+  assert.equal(ruleApplicability(EXPERIMENT_GENERAL_RULE, controlled), true);
+  assert.equal(ruleApplicability(EXPERIMENT_MATERIALS_RULE, controlled), true);
+  assert.equal(ruleApplicability(EXPERIMENT_ABLATION_RULE, controlled), true);
   const conceptual = inspectReviewFile(
     articleFile,
     "本文没有实测，只给出采用建议。",
   );
   assert.deepEqual(experimentReviewSections(conceptual), []);
-  assert.equal(
-    ruleApplicability("review-rules/02-section/experiments.md", conceptual),
-    false,
-  );
+  assert.equal(ruleApplicability(EXPERIMENT_GENERAL_RULE, conceptual), false);
+  assert.equal(ruleApplicability(EXPERIMENT_MATERIALS_RULE, conceptual), false);
+  assert.equal(ruleApplicability(EXPERIMENT_ABLATION_RULE, conceptual), false);
 });

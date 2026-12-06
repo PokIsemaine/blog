@@ -54,6 +54,8 @@ test("repository catalog counts checks separately from semantic groups and prese
     ),
   );
   assert.ok(rules.filter((r) => r.group === "RR-SEC-EXPERIMENTS").length > 2);
+  assert.ok(rules.some((r) => r.group === "RR-SEC-EXPERIMENT-MATERIALS"));
+  assert.ok(rules.some((r) => r.group === "RR-SEC-EXPERIMENT-ABLATION"));
   assert.ok(rules.some((r) => r.group === "RR-SEC-HEADINGS"));
   assert.ok(rules.some((r) => r.group === "RR-PAR-LISTS"));
   assert.ok(rules.some((r) => r.group === "RR-OTH-STATISTICS"));
@@ -338,6 +340,16 @@ test("experiment leaves keep section applicability for ordinary practice evaluat
       .filter((c) => c.section.startsWith("证据顺序"))
       .every((c) => c.result === "不适用"),
   );
+  const materials = createRuleChecks(
+    rules.filter((r) => r.group === "RR-SEC-EXPERIMENT-MATERIALS"),
+    [{ file, role: "article", facts }],
+  );
+  assert.ok(materials.every((c) => c.result === "未审查"));
+  const ablation = createRuleChecks(
+    rules.filter((r) => r.group === "RR-SEC-EXPERIMENT-ABLATION"),
+    [{ file, role: "article", facts }],
+  );
+  assert.ok(ablation.every((c) => c.result === "不适用"));
 });
 
 test("bounded batches preserve all leaf checks and merge only validated complete reports", () => {

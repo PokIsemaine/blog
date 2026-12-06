@@ -40,16 +40,15 @@ clearance.
   prose or flow. An arrow that points against the named action is a semantic error, not a style issue.
 - Straight segments are co-axial. Turns use one curve, or one consistent bus with rounded corners.
   A staircase of elbows is a failure of the chosen routing grammar.
-- Arrowheads are at the target, use `markerUnits="userSpaceOnUse"`, and stop about 5px short of the
-  target edge. The source starts about 5px clear, and at least 6px of visible line remains.
-- Adjacent boxes have 25–30px spacing. Multiple connectors on one side use distinct ports at least
-  12px apart.
-- No connector crosses a box, label, or icon. Crossings are near 90 degrees and offset when two
-  lines would overlap. Detours stay at least 20px outside the obstacle.
+- Arrowheads are at the target, use `markerUnits="userSpaceOnUse"`, and match the clearance and
+  visible-line rules in [connector-routing](connector-routing.md).
+- Adjacent boxes and multiple connectors on one side use the spacing and port separation in
+  [connector-routing](connector-routing.md).
+- No connector crosses a box, label, or icon. Crossings and detours follow
+  [connector-routing](connector-routing.md).
 - A split has one trunk and one arrow per destination. A merge has one shared stem and one arrowhead.
   T-junctions carry a junction dot or an exact stem start; two arrowheads never share one point.
-- Labels are at least 10px from a straight line and 15px from a curve, centered on the gap, and on
-  the side of the bend that does not touch the path.
+- Labels use the offset and side rules in [connector-routing](connector-routing.md).
 - Feedback or loop-back lines are painted above the boxes they cross; ordinary connectors sit below
   the boxes and text.
 

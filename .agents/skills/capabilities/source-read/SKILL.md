@@ -1,13 +1,13 @@
 ---
 name: source-read
-description: Use when a selected URL, identifier, document, comment, media item, caption, code object, or referenced link must be read as bounded evidence after discovery.
+description: Use when a selected URL, identifier, document, comment, media item, caption, code object, or referenced link must be read as bounded evidence, including a known URL, repository, or code object used to justify a design change.
 ---
 
 # Source read
 
 ## Overview
 
-This atomic skill reads a selected source unit and returns a structured evidence packet. It owns body extraction, mixed text/media units, retrieval status, bounded detail expansion, and explicit external-link reads. It does not search an unbounded channel, judge claim truth, reconcile sources, or write the research brief.
+This capability skill reads a selected source unit and returns a structured evidence packet. It owns body extraction, mixed text/media units, retrieval status, bounded detail expansion, and explicit external-link reads. It does not search an unbounded channel, judge claim truth, reconcile sources, or write the research brief.
 
 ## Inputs and outputs
 
@@ -20,16 +20,27 @@ Input:
 
 Output:
 
+- a source section in the caller's `sources.md` at a task-owned path, or an explicitly requested inline packet;
 - content units for text, image, video, caption cue, comment, code, attachment, or external link;
 - retrieval receipts with access mode, status, failure reason when not `ok`, original URL, version/date, locator, excerpt or artifact reference, and limits;
 - media state and relationship edges, including what was only discovered versus actually downloaded, transcribed, OCR'd, or interpreted;
 - bounded coverage and any unresolved read or link-expansion gap.
 
+## Deliverable and path
+
+Default to appending one source section to `sources.md` in the caller's task-owned research
+directory, using one `## <source-id>` section per source and the mixed-content packet below, and
+return the path plus source ID. Inline output is allowed only when the caller explicitly requests no
+file. A URL, excerpt, or summary without units and a retrieval receipt is not a delivered read.
+
 ## Boundary and completion
 
 Use this skill after a source is selected. Use [channel-search](../channel-search/SKILL.md) for candidate discovery. Use the [research workflow](../../workflow/research/SKILL.md) to decide whether a returned unit supports a claim, whether sources are independent, and whether another round is justified.
 
-Complete when every dispatched read or link-expansion action has a receipt, content is classified, relationships and truncation are preserved, and the caller can distinguish metadata from acquired evidence. A media URL is not a downloaded medium; a caption URL is not a transcript; a page link is not a read source.
+Complete when the read packet is delivered at a path or explicitly inline, every dispatched read or
+link-expansion action has a receipt, content is classified, relationships and truncation are
+preserved, and the caller can distinguish metadata from acquired evidence. A media URL is not a
+downloaded medium; a caption URL is not a transcript; a page link is not a read source.
 
 ## Read contract
 

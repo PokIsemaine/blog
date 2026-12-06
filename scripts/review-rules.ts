@@ -2,6 +2,7 @@ import { readdir, readFile, realpath } from "node:fs/promises";
 import { resolve, relative, isAbsolute, sep } from "node:path";
 import { fromMarkdown } from "mdast-util-from-markdown";
 import {
+  EXPERIMENT_GENERAL_RULE,
   SCRIPT_ONLY_RULE_IDS,
   ruleApplicability,
   experimentReviewSections,
@@ -186,7 +187,7 @@ export function createRuleChecks(
           e.file.endsWith(".mdx") &&
           (script ||
             (ruleApplicability(rule.path, e.facts) &&
-              (rule.path !== "review-rules/02-section/experiments.md" ||
+              (rule.path !== EXPERIMENT_GENERAL_RULE ||
                 experimentReviewSections(e.facts).some((section) =>
                   rule.section.startsWith(section),
                 )))),
