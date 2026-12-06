@@ -31,6 +31,28 @@ review; none substitutes for another.
 - For interactive output, check keyboard access, default static state, reset, reduced motion, and a
   no-JavaScript or static summary path.
 
+## Connector checks
+
+Run these against the rendered figure and the source; a source-only check cannot prove direction or
+clearance.
+
+- Every connector has one source, one target, one direction, and one meaning that agrees with the
+  prose or flow. An arrow that points against the named action is a semantic error, not a style issue.
+- Straight segments are co-axial. Turns use one curve, or one consistent bus with rounded corners.
+  A staircase of elbows is a failure of the chosen routing grammar.
+- Arrowheads are at the target, use `markerUnits="userSpaceOnUse"`, and stop about 5px short of the
+  target edge. The source starts about 5px clear, and at least 6px of visible line remains.
+- Adjacent boxes have 25–30px spacing. Multiple connectors on one side use distinct ports at least
+  12px apart.
+- No connector crosses a box, label, or icon. Crossings are near 90 degrees and offset when two
+  lines would overlap. Detours stay at least 20px outside the obstacle.
+- A split has one trunk and one arrow per destination. A merge has one shared stem and one arrowhead.
+  T-junctions carry a junction dot or an exact stem start; two arrowheads never share one point.
+- Labels are at least 10px from a straight line and 15px from a curve, centered on the gap, and on
+  the side of the bend that does not touch the path.
+- Feedback or loop-back lines are painted above the boxes they cross; ordinary connectors sit below
+  the boxes and text.
+
 For a systems or AI paper-style diagram, record claim fidelity, component correctness, system boundary
 and flow clarity, reader path and hierarchy, typography/readability, and artifact readiness as design
 targets. Treat a semantic violation as blocking only when the applicable `review-rules/` item marks it

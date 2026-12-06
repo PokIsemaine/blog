@@ -2,21 +2,21 @@
   <title id="title">Xet 的数据路径</title>
   <desc id="desc">上传与下载路径左右并排。上传时文件按内容切块，块哈希去重后分成命中与未命中：命中复用已有 xorb，不传块字节；未命中写入新 xorb 并上传。两条路径在索引处汇合，再移动命名空间引用；下载时反向解析引用和索引，按范围读取聚合对象并重建文件。</desc>
   <rect width="800" height="650" fill="#ffffff"/>
-  <g font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+  <g font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', system-ui, -apple-system, sans-serif">
     <text x="24" y="44" font-size="30" font-weight="700" fill="#111827">Xet 的数据路径</text>
     <text x="24" y="76" font-size="17" fill="#6b7280">切块、去重、聚合、索引、提交，每一步都在交换成本。</text>
 
-    <text x="24" y="112" font-size="21" font-weight="700" fill="#2563eb">上传</text>
-    <text x="424" y="112" font-size="21" font-weight="700" fill="#16a34a">下载</text>
+    <text x="24" y="108" font-size="21" font-weight="700" fill="#2563eb">上传</text>
+    <text x="424" y="108" font-size="21" font-weight="700" fill="#16a34a">下载</text>
     <line x1="400" y1="96" x2="400" y2="538" stroke="#e5e7eb"/>
 
-    <rect x="24" y="128" width="352" height="60" rx="10" fill="#eef4fb" stroke="#bfd3ea"/>
-    <text x="42" y="152" font-size="21" font-weight="700" fill="#1f2937">文件</text>
-    <text x="42" y="176" font-size="17" fill="#4b5563">Git 或 LFS pointer 提交版本</text>
+    <rect x="24" y="120" width="352" height="60" rx="10" fill="#eef4fb" stroke="#bfd3ea"/>
+    <text x="42" y="144" font-size="21" font-weight="700" fill="#1f2937">文件</text>
+    <text x="42" y="168" font-size="17" fill="#4b5563">Git 或 LFS pointer 提交版本</text>
 
-    <rect x="24" y="212" width="352" height="60" rx="10" fill="#eef4fb" stroke="#bfd3ea"/>
-    <text x="42" y="236" font-size="21" font-weight="700" fill="#1f2937">块</text>
-    <text x="42" y="260" font-size="17" fill="#4b5563">按内容切块并计算哈希</text>
+    <rect x="24" y="208" width="352" height="60" rx="10" fill="#eef4fb" stroke="#bfd3ea"/>
+    <text x="42" y="232" font-size="21" font-weight="700" fill="#1f2937">块</text>
+    <text x="42" y="256" font-size="17" fill="#4b5563">按内容切块并计算哈希</text>
 
     <rect x="24" y="296" width="164" height="60" rx="10" fill="#eef8f1" stroke="#b8dfc5"/>
     <text x="40" y="316" font-size="18" font-weight="700" fill="#166534">去重命中</text>
@@ -28,58 +28,60 @@
     <text x="228" y="337" font-size="14" fill="#4b5563">写入新 xorb</text>
     <text x="228" y="353" font-size="14" fill="#4b5563">上传块字节</text>
 
-    <rect x="24" y="380" width="352" height="60" rx="10" fill="#eef4fb" stroke="#bfd3ea"/>
-    <text x="42" y="404" font-size="21" font-weight="700" fill="#1f2937">提交索引</text>
-    <text x="42" y="428" font-size="17" fill="#4b5563">记录文件范围到块和 xorb</text>
+    <rect x="24" y="384" width="352" height="60" rx="10" fill="#eef4fb" stroke="#bfd3ea"/>
+    <text x="42" y="408" font-size="21" font-weight="700" fill="#1f2937">提交索引</text>
+    <text x="42" y="432" font-size="17" fill="#4b5563">记录文件范围到块和 xorb</text>
 
-    <rect x="24" y="464" width="352" height="60" rx="10" fill="#eef4fb" stroke="#bfd3ea"/>
-    <text x="42" y="488" font-size="21" font-weight="700" fill="#1f2937">命名空间</text>
-    <text x="42" y="512" font-size="17" fill="#4b5563">repo / ref 指向新版本</text>
+    <rect x="24" y="472" width="352" height="60" rx="10" fill="#eef4fb" stroke="#bfd3ea"/>
+    <text x="42" y="496" font-size="21" font-weight="700" fill="#1f2937">命名空间</text>
+    <text x="42" y="520" font-size="17" fill="#4b5563">repo / ref 指向新版本</text>
 
-    <g stroke="#2563eb" stroke-width="2" fill="none">
-      <line x1="200" y1="190" x2="200" y2="210" marker-end="url(#arrow-blue)"/>
-      <path d="M200 272 L200 282 L106 282 L106 294" marker-end="url(#arrow-blue)"/>
-      <path d="M200 272 L200 282 L294 282 L294 294" marker-end="url(#arrow-blue)"/>
-      <path d="M106 356 L106 368 L294 368 L294 356"/>
-      <line x1="200" y1="368" x2="200" y2="378" marker-end="url(#arrow-blue)"/>
-      <line x1="200" y1="442" x2="200" y2="462" marker-end="url(#arrow-blue)"/>
+    <g stroke="#2563eb" stroke-width="1.5" fill="none">
+      <line x1="200" y1="185" x2="200" y2="197" marker-end="url(#arrow-blue)"/>
+      <path d="M200,273 L200,275 Q200,279 196,279 L110,279 Q106,279 106,283 L106,285" marker-end="url(#arrow-blue)"/>
+      <path d="M200,279 L290,279 Q294,279 294,283 L294,285" marker-end="url(#arrow-blue)"/>
+      <path d="M106,361 L106,363 Q106,367 110,367 L196,367 Q200,367 200,371 L200,373" marker-end="url(#arrow-blue)"/>
+      <path d="M294,361 L294,363 Q294,367 290,367 L200,367"/>
+      <line x1="200" y1="449" x2="200" y2="461" marker-end="url(#arrow-blue)"/>
     </g>
+    <circle cx="200" cy="279" r="3" fill="#2563eb"/>
+    <circle cx="200" cy="367" r="3" fill="#2563eb"/>
     <g font-size="14" fill="#2563eb">
-      <text x="212" y="204">分块</text>
-      <text x="212" y="456">提交</text>
+      <text x="212" y="196">分块</text>
+      <text x="212" y="460">提交</text>
     </g>
 
-    <rect x="424" y="128" width="352" height="60" rx="10" fill="#eef8f1" stroke="#b8dfc5"/>
-    <text x="442" y="152" font-size="21" font-weight="700" fill="#1f2937">命名空间</text>
-    <text x="442" y="176" font-size="17" fill="#4b5563">解析 repo / ref 和权限</text>
+    <rect x="424" y="120" width="352" height="60" rx="10" fill="#eef8f1" stroke="#b8dfc5"/>
+    <text x="442" y="144" font-size="21" font-weight="700" fill="#1f2937">命名空间</text>
+    <text x="442" y="168" font-size="17" fill="#4b5563">解析 repo / ref 和权限</text>
 
-    <rect x="424" y="212" width="352" height="60" rx="10" fill="#eef8f1" stroke="#b8dfc5"/>
-    <text x="442" y="236" font-size="21" font-weight="700" fill="#1f2937">解析索引</text>
-    <text x="442" y="260" font-size="17" fill="#4b5563">映射文件范围到聚合对象</text>
+    <rect x="424" y="208" width="352" height="60" rx="10" fill="#eef8f1" stroke="#b8dfc5"/>
+    <text x="442" y="232" font-size="21" font-weight="700" fill="#1f2937">解析索引</text>
+    <text x="442" y="256" font-size="17" fill="#4b5563">映射文件范围到聚合对象</text>
 
     <rect x="424" y="296" width="352" height="60" rx="10" fill="#eef8f1" stroke="#b8dfc5"/>
     <text x="442" y="320" font-size="21" font-weight="700" fill="#1f2937">聚合对象</text>
     <text x="442" y="344" font-size="17" fill="#4b5563">按范围读取并解压</text>
 
-    <rect x="424" y="380" width="352" height="60" rx="10" fill="#eef8f1" stroke="#b8dfc5"/>
-    <text x="442" y="404" font-size="21" font-weight="700" fill="#1f2937">块</text>
-    <text x="442" y="428" font-size="17" fill="#4b5563">校验内容哈希</text>
+    <rect x="424" y="384" width="352" height="60" rx="10" fill="#eef8f1" stroke="#b8dfc5"/>
+    <text x="442" y="408" font-size="21" font-weight="700" fill="#1f2937">块</text>
+    <text x="442" y="432" font-size="17" fill="#4b5563">校验内容哈希</text>
 
-    <rect x="424" y="464" width="352" height="60" rx="10" fill="#eef8f1" stroke="#b8dfc5"/>
-    <text x="442" y="488" font-size="21" font-weight="700" fill="#1f2937">文件</text>
-    <text x="442" y="512" font-size="17" fill="#4b5563">拼接并返回客户端</text>
+    <rect x="424" y="472" width="352" height="60" rx="10" fill="#eef8f1" stroke="#b8dfc5"/>
+    <text x="442" y="496" font-size="21" font-weight="700" fill="#1f2937">文件</text>
+    <text x="442" y="520" font-size="17" fill="#4b5563">拼接并返回客户端</text>
 
-    <g stroke="#16a34a" stroke-width="2" fill="none">
-      <line x1="600" y1="210" x2="600" y2="190" marker-end="url(#arrow-green)"/>
-      <line x1="600" y1="294" x2="600" y2="274" marker-end="url(#arrow-green)"/>
-      <line x1="600" y1="378" x2="600" y2="358" marker-end="url(#arrow-green)"/>
-      <line x1="600" y1="462" x2="600" y2="442" marker-end="url(#arrow-green)"/>
+    <g stroke="#16a34a" stroke-width="1.5" fill="none">
+      <line x1="600" y1="185" x2="600" y2="197" marker-end="url(#arrow-green)"/>
+      <line x1="600" y1="273" x2="600" y2="285" marker-end="url(#arrow-green)"/>
+      <line x1="600" y1="361" x2="600" y2="373" marker-end="url(#arrow-green)"/>
+      <line x1="600" y1="449" x2="600" y2="461" marker-end="url(#arrow-green)"/>
     </g>
     <g font-size="14" fill="#16a34a">
-      <text x="612" y="204">解析</text>
-      <text x="612" y="288">映射</text>
+      <text x="612" y="196">解析</text>
+      <text x="612" y="284">映射</text>
       <text x="612" y="372">取块</text>
-      <text x="612" y="456">拼接</text>
+      <text x="612" y="460">拼接</text>
     </g>
 
     <text x="24" y="558" font-size="16" fill="#374151">命中与未命中在索引处汇合：索引同时记录复用块和新块的位置。</text>
@@ -90,11 +92,11 @@
   </g>
 
   <defs>
-    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 0 L 10 5 L 0 10 z" fill="#2563eb"/>
+    <marker id="arrow-blue" markerWidth="8" markerHeight="8" refX="2" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0,0 L8,4 L0,8 L2,4 z" fill="#2563eb"/>
     </marker>
-    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 0 L 10 5 L 0 10 z" fill="#16a34a"/>
+    <marker id="arrow-green" markerWidth="8" markerHeight="8" refX="2" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0,0 L8,4 L0,8 L2,4 z" fill="#16a34a"/>
     </marker>
   </defs>
 </svg>

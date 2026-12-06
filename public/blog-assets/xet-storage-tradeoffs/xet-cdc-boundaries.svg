@@ -10,7 +10,7 @@
       <path d="M0,0 L8,4 L0,8 Z" fill="#16a34a"/>
     </marker>
   </defs>
-  <g font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+  <g font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', system-ui, -apple-system, sans-serif">
     <text x="24" y="44" font-size="30" font-weight="700" fill="#111827">CDC：切点跟着内容走</text>
     <text x="24" y="72" font-size="17" fill="#6b7280">插入 3 字节后，固定分块的下游全变；CDC 只影响插入点附近。</text>
 
