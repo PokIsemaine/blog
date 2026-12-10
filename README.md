@@ -60,13 +60,13 @@ Before choosing a stable slug or drafting, choose and declare the article type:
 - `argument`: a thesis-driven judgment, decision, or method with an evidence-backed conclusion.
 - `practice`: a first-hand engineering practice with a usable artifact, comparable evaluation, and reusable boundary.
 
-Both types need an original contribution beyond summary plus information gain. A documentation walkthrough, a step list without an artifact, or a result without a protocol fails the topic-quality gate. The type selects the flow template and review branch.
+Both types need an original contribution beyond summary plus information gain. A documentation walkthrough, a step list without an artifact, or a result without a protocol fails the topic-quality gate. The type selects the review branch.
 
-The skill owns the stage details and handoffs. At a high level: discussion, confirmed flow, Chinese draft and rendered preview, author acceptance, translation, then explicit publication approval. Do not create bilingual drafts in one pass. If the author requests another language or order, follow that request. Use [the discussion template](example/discussion-log-template.md), the [argument](example/article-flow-template.md) or [practice](example/article-flow-template-practice.md) flow template, and [the body template](example/body-writing-template.md). Apply the [review rules](review-rules/README.md) before writing or drawing.
+The skill owns the stage details and handoffs. At a high level: discussion, confirmed flow, Chinese draft and rendered preview, author acceptance, translation, then explicit publication approval. Do not create bilingual drafts in one pass. If the author requests another language or order, follow that request. Use [the discussion template](example/discussion-log-template.md) and [the body template](example/body-writing-template.md); there is no flow template — the proposed flow is written directly in `discussion.md`. Apply the [review rules](review-rules/README.md) before writing or drawing.
 
 For articles that report experiments or practice evaluation results, use `.agents/skills/workflow/experiment/SKILL.md`. Pin runnable code, environments, protocols, raw results, and immutable references in an external experiment or artifact repository; keep only decision-relevant setup and analysis in the article, with a pinned link. Use [the experiment section template](example/experiment-section-template.md).
 
-For system-design topics, use [the system-design writing template](example/system-design-writing-template.md) as a supplement to the selected flow. To revise expression without changing facts, evidence, scope, or the main spine, use `.agents/skills/capabilities/content-expression-ablation/SKILL.md`.
+To revise expression without changing facts, evidence, scope, or the main spine, use `.agents/skills/capabilities/content-expression-ablation/SKILL.md`.
 
 An article lives at `content/blog/<stable-id>/`, with the publishable bodies in `{zh,en}.mdx`. Both bodies use the **same slug**. A slug is both URL identity and discussion identity: treat it as permanent. No requirement couples publication status across languages.
 

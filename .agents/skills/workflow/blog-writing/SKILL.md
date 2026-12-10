@@ -28,13 +28,11 @@ description: Use when writing, revising, translating, or publishing article arti
 
 1. **确定任务分支与文章类型。** 新选题或主线变化先按[原创贡献](../../../../review-rules/01-article/general.md)核对信息增量。`argument` 交付有证据的判断，`practice` 交付一手产物、可比评测和复用边界；细则见[实践规则](../../../../review-rules/01-article/practice.md)。仅翻译或局部编辑沿用已确认选题，不重新走选题门。
 2. **讨论。** 用[讨论模板](../../../../example/discussion-log-template.md)记录问题、资料、假设、反例和备选方向。需要研究或补充外部证据时，直接加载仓库内的 [research](../research/SKILL.md)，记录已有答案和决策缺口，再选择可用来源检索；按需扩展信息源，优先 headless、免鉴权入口，并报告实际覆盖、具体失败原因与访问限制。此阶段只更新 `content/blog/<slug>/discussion.md`，只读 `zh.mdx` / `en.mdx`。证据或任务信息缺失时记录缺口，不用猜测填补。
-3. **收敛 flow 并确认。[Human-in-the-Loop] 确认文章 flow。** agent 把拟 flow 作为 `discussion.md` 中的未应用提案，并按类型选[论证 flow](../../../../example/article-flow-template.md)或[实践 flow](../../../../example/article-flow-template-practice.md)。明确标题、稳定 slug、读者、主线、代表性场景/workload、证据与范围；按模板保留需要的证据映射与产物入口。确认前只交付文章核心与章节安排。作者自行把确认版写入 `flow.md` 并记录 `confirmed` 后，才展开段落与句间 flow 或正文交接表。主线、证据链或范围变化要重新确认。
+3. **收敛 flow 并确认。[Human-in-the-Loop] 确认文章 flow。** agent 把拟 flow 作为 `discussion.md` 中的未应用提案（不套 flow 模板，一次写成一页）。明确标题、稳定 slug、读者、主线、代表性场景/workload、章节安排、证据与范围；需要时保留证据映射与产物入口。确认前只交付文章核心与章节安排。作者自行把确认版写入 `flow.md` 并记录 `confirmed` 后，才展开段落与句间 flow。主线、证据链或范围变化要重新确认。
 4. **中文正文由作者落笔。** 作者按[正文模板](../../../../example/body-writing-template.md)把已确认的 flow 写入 `zh.mdx`，agent 至多提交完整的未应用草案提案；使用 `lang: zh`、对应 `type`、稳定 `slug` 和 `status: draft`。只使用已选核心与支持材料；次要材料留在讨论。做反向提纲核对章节、段落与句间推进。身份变更按[标题与 slug 规则](../../../../review-rules/01-article/general.md)处理。
 5. **校验、预览并等待中文反馈。[Human-in-the-Loop] 中文定稿。** 按下表执行检查；运行开发服务器，以实际端口打开 `/zh/blog/<slug>/` 并核对真实渲染页面。交付文件路径、可点击预览、已完成检查、证据限制与未解决问题，以及未应用的修改提案（修订由作者落笔）。中文稿尚未确认时停在这里。
 6. **翻译。** 中文稿确认且任务包含翻译时，agent 提交翻译提案、作者创建 `en.mdx`；相同 slug，`lang: en`，默认 draft。保留数字、引用、术语、范围与证据强度，标题、描述和 TLDR 按目标语言重写；中文有实质修改时同步检查译文，再校验和预览。
 7. **发布。[Human-in-the-Loop] 发布授权。** 只有当前任务已明确授权发布才改对应语言的状态，执行构建与导出检查。两种语言可分别发布；发布授权不自动包含 merge。PR 按[关联规则](../../../../review-rules/06-other/pr-issue-link.md)链接 issue，核验实际发布结果后再报告成功。
-
-系统设计主题在讨论与 flow 阶段可配合[系统设计写作模板](../../../../example/system-design-writing-template.md)，选择方案推导或真实系统演进的展开方式；它补充现有 `argument` / `practice` flow，不新增文章类型或确认节点。Flow 确认后再展开关键设计小节与图。
 
 ## [Human-in-the-Loop] 作者介入点
 

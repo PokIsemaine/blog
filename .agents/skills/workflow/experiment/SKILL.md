@@ -27,7 +27,7 @@ description: Use when an article reports experiments, benchmarks, ablations, dat
 
 ## 先定主张与运行顺序
 
-准备仓库前，把 flow 的主张-证据表转成执行计划；单次小规模检查可只记一行。
+准备仓库前，把 flow 中待验证的主张转成执行计划；单次小规模检查可只记一行。
 
 - **主张与反主张。** 给每条待验证主张一个 ID，写明它要排除的反主张（例如“收益只来自更多参数或更大搜索空间”）和最低可信证据。
 - **must-run 与可选。** 只有能改变文章判断的实验列为 must-run；其余标为可选或删除，避免附录想法拖延核心证据。
