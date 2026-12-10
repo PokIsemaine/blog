@@ -11,7 +11,7 @@ def is_blocked(tool_name, command):
     if not command:
         return False
     if tool_name == "apply_patch":
-        targets = re.findall(r"\*\*\* (?:Update|Add|Delete) File: (.+)", command)
+        targets = re.findall(r"\*\*\* (?:(?:Update|Add|Delete) File|Move to): (.+)", command)
         return any(PROTECTED.search(target) for target in targets)
     if not PROTECTED.search(command):
         return False
@@ -20,7 +20,11 @@ def is_blocked(tool_name, command):
 
 
 def main():
-    payload = json.load(sys.stdin)
+    try:
+        payload = json.load(sys.stdin)
+    except Exception:
+        print("{}")
+        return
     tool_input = payload.get("tool_input", {})
     command = tool_input.get("command", "") if isinstance(tool_input, dict) else ""
     if is_blocked(payload.get("tool_name", ""), command):

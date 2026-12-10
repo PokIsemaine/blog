@@ -27,3 +27,6 @@ extends = ":workspace"
 "content/blog/xet-storage-tradeoffs/flow.md" = "read"
 "content/blog/xet-storage-tradeoffs/zh.mdx" = "read"
 "content/blog/xet-storage-tradeoffs/en.mdx" = "read"
+
+[permissions.blog-authoring.network]
+enabled = true
