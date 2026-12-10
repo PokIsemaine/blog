@@ -81,4 +81,4 @@ description: Use when writing, revising, translating, or publishing article arti
 
 交付前逐项对照写前目标，区分已检查、未满足和未验证；有差异先修正或说明缺口，再报告结果。不能以读过规则、列过目标或工具已生成代替正文和实际渲染核验。
 
-审阅用 [review 结果模板](../../../../example/review-result-template.md)：按分类逐 RR 编码列明所有规则、适用文章和具体条目、依据与结果，汇总总数/已 review/通过/建议/未通过/待核验/未审查/不适用；不按问题或图表个数重复计数。写前目标沿用同一编码及条目便于回查。按规则强度报告结论；禁止项未解决或审查未完成不得报 accept。缺少资料、工具或共享 skill 时说明具体依赖和可执行替代方法，沿用已有授权继续可独立完成的工作，不扩大任务。
+review 必须由与作者不同的单独 agent 执行（Codex `reviewer` 自定义 agent 或 Claude `reviewer` subagent），作者 agent 的自审不计入 review、不能产生 accept；无独立 agent 时状态记 incomplete。AI review 由独立系统执行，天然满足隔离。审阅用 [review 结果模板](../../../../example/review-result-template.md)：按分类逐 RR 编码列明所有规则、适用文章和具体条目、依据与结果，汇总总数/已 review/通过/建议/未通过/待核验/未审查/不适用；不按问题或图表个数重复计数。写前目标沿用同一编码及条目便于回查。按规则强度报告结论；禁止项未解决或审查未完成不得报 accept。缺少资料、工具或共享 skill 时说明具体依赖和可执行替代方法，沿用已有授权继续可独立完成的工作，不扩大任务。
