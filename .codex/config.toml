@@ -1,0 +1,32 @@
+# Agent authoring boundary (issue #162): agents may read article bodies and
+# flows for research and review, but must not modify them. Writing, thinking
+# artifacts ("flow.md") and bodies ("zh.mdx" / "en.mdx") are human-authored;
+# agents contribute research, questions, and reviews in discussion.md.
+# Activate by trusting this project, or launch Codex with this profile as
+# the default permissions (a --sandbox flag overrides the profile).
+# When a new article slug is created, a human adds its three read entries.
+default_permissions = "blog-authoring"
+
+[permissions.blog-authoring]
+extends = ":workspace"
+
+[permissions.blog-authoring.filesystem.":workspace_roots"]
+"." = "write"
+"content/blog/ai-review-test/flow.md" = "read"
+"content/blog/ai-review-test/zh.mdx" = "read"
+"content/blog/ai-review-test/en.mdx" = "read"
+"content/blog/gif-motion-diagram-boundary/flow.md" = "read"
+"content/blog/gif-motion-diagram-boundary/zh.mdx" = "read"
+"content/blog/gif-motion-diagram-boundary/en.mdx" = "read"
+"content/blog/rent-vs-buy/flow.md" = "read"
+"content/blog/rent-vs-buy/zh.mdx" = "read"
+"content/blog/rent-vs-buy/en.mdx" = "read"
+"content/blog/shanghai-nonlocal-fresh-graduate-benefits/flow.md" = "read"
+"content/blog/shanghai-nonlocal-fresh-graduate-benefits/zh.mdx" = "read"
+"content/blog/shanghai-nonlocal-fresh-graduate-benefits/en.mdx" = "read"
+"content/blog/xet-storage-tradeoffs/flow.md" = "read"
+"content/blog/xet-storage-tradeoffs/zh.mdx" = "read"
+"content/blog/xet-storage-tradeoffs/en.mdx" = "read"
+
+[permissions.blog-authoring.network]
+enabled = true

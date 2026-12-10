@@ -12,7 +12,7 @@ description: Use when stable text needs expression ablation, compression, or com
 - 输入：原文与位置、待比较变体（若有）、目标读者、编辑目标、受保护信息和允许写回的范围。受保护信息包括事实、数字、单位、引用、定义、条件、不确定性、因果关系，以及实践产物、协议与结果。
 - 输出：最小 diff 或保留版本、每个候选的保真检查、未采用与耦合改动、未验证范围。
 - 适用于压缩、删空话、判断必要句；不承担新文写作、事实研究、翻译或完整对照实验。
-- 分析请求只交付建议；任务已授权编辑时写回指定范围。文章讨论阶段将解释与建议留在 discussion；不跨越 [blog-writing](../../workflow/blog-writing/SKILL.md) 的正文确认节点。
+- 默认只交付建议或未应用补丁提案，不写回正文；仅当当前任务显式指名文件授权时才写回指定范围（见根目录 `AGENTS.md` 的 Agent authoring boundary）。文章讨论阶段将解释与建议留在 discussion；不跨越 [blog-writing](../../workflow/blog-writing/SKILL.md) 的正文确认节点。
 
 ## 做法
 
@@ -21,7 +21,7 @@ description: Use when stable text needs expression ablation, compression, or com
 3. **生成或接收最小变体。** 已提供变体时直接对照，不另改一版。记录位置、动作、不能丢的信息与 `A1` 等变体。不可避免地改变多个维度时标记耦合，不归因于单一操作。
 4. **逐项核对。** 按写前目标对照原文检查事实、主线关系、范围与强度、术语和指代、语体及句法。按所选规则的实际强度判断，不把个人偏好当作错误；列出目标尚未满足或无法验证的部分。
 5. **重组再检。** 任何受保护信息失真就回退该变体；通过的删改组合后重新核对上下文。先选认知负担更低的版本，再考虑字数，不为了短而让读者补条件。
-6. **交付或写回。** 使用[消融结果模板](../../../../example/expression-ablation-result-template.md)。获授权写回后保留元数据、状态和语言，按写作流程执行对应格式与内容检查。
+6. **交付提案（默认不写回）。** 使用[消融结果模板](../../../../example/expression-ablation-result-template.md)。仅显式指名授权时写回，并保留元数据、状态和语言，按写作流程执行对应格式与内容检查。
 
 ## 完成条件
 

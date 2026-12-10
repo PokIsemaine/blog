@@ -44,8 +44,7 @@ missing, return the exact gap and an executable fallback rather than claiming th
 
 Before drawing, read the applicable common and type rules in
 `review-rules/05-presentation/figures/`. Fill `example/figure-design-template.md` in the task's
-working record: use a stable standalone path such as `content/blog/<slug>/figure-design.md`, or a
-`## Figure design` section in the existing `flow.md`. Use one section per figure when the card holds
+working record as a `## Figure design` section in `discussion.md` (never in `flow.md`, which is human-authored). Use one section per figure when the card holds
 multiple figures. Return the path or link before drawing; a chat-only brief or an unlinked template
 is not a delivered card. At minimum record:
 
