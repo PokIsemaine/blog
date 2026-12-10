@@ -2,17 +2,11 @@
   "permissions": {
     "deny": [
       "Edit(content/blog/*/flow.md)",
-      "Write(content/blog/*/flow.md)",
       "Edit(content/blog/**/flow.md)",
-      "Write(content/blog/**/flow.md)",
       "Edit(content/blog/*/zh.mdx)",
-      "Write(content/blog/*/zh.mdx)",
       "Edit(content/blog/**/zh.mdx)",
-      "Write(content/blog/**/zh.mdx)",
       "Edit(content/blog/*/en.mdx)",
-      "Write(content/blog/*/en.mdx)",
-      "Edit(content/blog/**/en.mdx)",
-      "Write(content/blog/**/en.mdx)"
+      "Edit(content/blog/**/en.mdx)"
     ]
   },
   "hooks": {
