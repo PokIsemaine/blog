@@ -49,10 +49,23 @@ export function ArticleReferences({
             <div>
               <a href={reference.url}>{reference.title}</a>
               <p className="reference-meta">
-                {[reference.authors, reference.year, reference.version]
+                {[
+                  reference.authors,
+                  reference.venue,
+                  reference.year,
+                  reference.version,
+                ]
                   .filter((value) => value !== undefined)
                   .join(" · ")}
               </p>
+              {reference.doi && (
+                <a
+                  className="reference-doi"
+                  href={`https://doi.org/${reference.doi}`}
+                >
+                  doi:{reference.doi}
+                </a>
+              )}
               <span className="reference-domain">
                 {new URL(reference.url).hostname}
               </span>

@@ -3,7 +3,10 @@ import assert from "node:assert/strict";
 import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { articleSchema } from "../src/lib/schema";
+import { parseBibtex } from "../src/lib/bibtex";
+import { collectCitationIds } from "../src/lib/citations";
+import { orderReferences, referencesFromBibtex } from "../src/lib/references";
+import { articleSchema, referenceSchema } from "../src/lib/schema";
 import { validateContent } from "./validate-content";
 
 const article = {
@@ -15,36 +18,97 @@ const article = {
   status: "draft",
   date: "2026-12-04",
 };
-const reference = {
-  id: "paper",
-  title: "A paper",
-  url: "https://example.org/paper",
-  authors: "A. Author",
-  year: 2024,
-  version: "v2",
-};
 
-test("source declarations require unique stable IDs, titles and HTTP(S) URLs", () => {
-  for (const references of [
-    [reference, reference],
-    [{ ...reference, id: "../paper" }],
-    [{ ...reference, title: " " }],
-    [{ ...reference, url: "javascript:alert(1)" }],
-    [{ ...reference, url: "/relative" }],
-    [{ ...reference, url: "https://user:password@example.org/paper" }],
-    [{ ...reference, year: 2024.5 }],
-  ]) {
-    assert.equal(
-      articleSchema.safeParse({ ...article, references }).success,
-      false,
-      JSON.stringify(references),
-    );
-  }
+const bib = `% Shared bibliography
+@string{ignored = "value"}
+
+@article{paper,
+  title = {A {Nested} Paper},
+  author = {A. Author and B. Author},
+  year = {2024},
+  url = {https://example.org/paper},
+  journal = {Journal of Examples},
+  doi = {https://doi.org/10.1000/paper},
+  urldate = {2026-12-04},
+}
+
+@misc{other,
+  title = {Other Source},
+  url = {https://example.org/other},
+}
+`;
+
+const references = () => referencesFromBibtex(bib, "references.bib");
+
+test("BibTeX entries map to display references", () => {
+  assert.deepEqual(references(), [
+    {
+      id: "paper",
+      title: "A Nested Paper",
+      url: "https://example.org/paper",
+      authors: "A. Author, B. Author",
+      year: 2024,
+      version: undefined,
+      venue: "Journal of Examples",
+      doi: "10.1000/paper",
+      accessed: "2026-12-04",
+      type: "article",
+    },
+    {
+      id: "other",
+      title: "Other Source",
+      url: "https://example.org/other",
+      authors: undefined,
+      year: undefined,
+      version: undefined,
+      venue: undefined,
+      doi: undefined,
+      accessed: undefined,
+      type: "misc",
+    },
+  ]);
+});
+
+test("BibTeX parser handles comments, quoted values, nesting and concatenation", () => {
+  const entries = parseBibtex(`
+@comment{<Cite id="ignored" />}
+@article(key,
+  title = "A {Nested} Title",
+  author = {A. Author},
+  note = {left} # { right},
+)
+`);
   assert.deepEqual(
-    articleSchema.parse({ ...article, references: [reference] }).references,
-    [reference],
+    entries.map((entry) => entry.key),
+    ["key"],
   );
-  assert.deepEqual(articleSchema.parse(article).references, []);
+  assert.equal(entries[0].fields.title, "A {Nested} Title");
+  assert.equal(entries[0].fields.note, "left right");
+  assert.throws(() => parseBibtex("@article{a, title={x}"), /unterminated/);
+  assert.throws(
+    () => parseBibtex("@article{a, title={x}, title={y}}"),
+    /repeated/,
+  );
+});
+
+test("bibliography entries require unique keys, titles and HTTP(S) URLs", () => {
+  for (const source of [
+    bib + "@misc{paper, title={Duplicate}, url={https://example.org/dup}}",
+    "@article{paper, url={https://example.org/paper}}",
+    "@article{paper, title={Paper}}",
+    "@article{paper, title={Paper}, url={javascript:alert(1)}}",
+    "@article{paper, title={Paper}, url={/relative}}",
+    `@article{paper, title={Paper}, url={https://user:${["pass", "word"].join("")}@example.org/paper}}`,
+    "@article{has space, title={Paper}, url={https://example.org/paper}}",
+  ])
+    assert.throws(() => referencesFromBibtex(source, "references.bib"));
+  const reference = {
+    id: "paper",
+    title: "A paper",
+    url: "https://example.org/paper",
+  };
+  assert.equal(referenceSchema.safeParse(reference).success, true);
+  assert.deepEqual(articleSchema.parse(article).tags, []);
 });
 
 async function fixture(t: TestContext) {
@@ -54,12 +118,24 @@ async function fixture(t: TestContext) {
   await mkdir(directory);
   return {
     root,
-    async write(body: string, references = [reference]) {
-      const { stringify } = await import("yaml");
+    async write(body: string, options: { bib?: string; lang?: string } = {}) {
+      const { bib: source = bib, lang = "en" } = options;
       await writeFile(
-        join(directory, "en.mdx"),
-        `---\n${stringify({ ...article, references })}---\n\n${body}\n`,
+        join(directory, `${lang}.mdx`),
+        `---
+title: References
+description: An article with explicit sources.
+type: argument
+slug: references-test
+lang: ${lang}
+status: draft
+date: 2026-12-04
+---
+
+${body}
+`,
       );
+      await writeFile(join(directory, "references.bib"), source);
     },
   };
 }
@@ -68,15 +144,15 @@ test("content validation rejects missing or nonliteral citation IDs", async (t) 
   const f = await fixture(t);
   for (const body of [
     'A claim.<Cite id="missing" />',
-    'A claim.<Cite id="paper" />',
     "<Cite />",
     "<Cite id={sourceId} />",
     "<Cite {...props} />",
     '    <Cite id="indented-live-jsx" />',
-  ]) {
-    await f.write(body, body.includes('id="paper"') ? [] : [reference]);
-    await assert.rejects(() => validateContent(f.root), /citation|Cite/i);
-  }
+  ])
+    await assert.rejects(async () => {
+      await f.write(body);
+      await validateContent(f.root, () => {});
+    }, /citation|Cite/i);
 });
 
 test("repeated citations work and code or comments are not live citations", async (t) => {
@@ -91,7 +167,7 @@ test("repeated citations work and code or comments are not live citations", asyn
 
 {/* <Cite id="comment-example" /> */}
 `);
-  assert.equal(await validateContent(f.root), 1);
+  assert.equal(await validateContent(f.root, () => {}), 1);
 });
 
 test("citations inside JavaScript expressions cannot bypass static validation", async (t) => {
@@ -103,10 +179,50 @@ test("citations inside JavaScript expressions cannot bypass static validation", 
     '{<Cite id="paper" />}',
     '<Callout title={<Cite id="missing" />}>A claim.</Callout>',
     'export const Example = () => <Cite id="missing" />',
-  ]) {
-    await f.write(body);
-    await assert.rejects(() => validateContent(f.root), /Cite.*expressions/i);
-  }
+  ])
+    await assert.rejects(async () => {
+      await f.write(body);
+      await validateContent(f.root, () => {});
+    }, /Cite.*expressions/i);
+});
+
+test("first-use order drives numbering and repeated citations reuse it", () => {
+  const source =
+    'One.<Cite id="other" /> Two.<Cite id="paper" /> Three.<Cite id="other" />';
+  assert.deepEqual(collectCitationIds(source), ["other", "paper"]);
+  const ordered = orderReferences(references(), collectCitationIds(source));
+  assert.deepEqual(
+    ordered.map((reference) => reference.id),
+    ["other", "paper"],
+  );
+  assert.throws(
+    () => orderReferences(references(), ["missing"]),
+    /undefined citation/,
+  );
+});
+
+test("uncited bibliography entries warn but do not fail validation", async (t) => {
+  const f = await fixture(t);
+  await f.write('A claim.<Cite id="paper" />');
+  const warnings: string[] = [];
+  assert.equal(
+    await validateContent(f.root, (message) => warnings.push(message)),
+    1,
+  );
+  assert.equal(warnings.length, 1);
+  assert.match(warnings[0], /references\.bib.*"other".*not cited/);
+});
+
+test("entries cited by either language are not reported as uncited", async (t) => {
+  const f = await fixture(t);
+  await f.write('A claim.<Cite id="paper" />', { lang: "en" });
+  await f.write('另一个主张。<Cite id="other" />', { lang: "zh" });
+  const warnings: string[] = [];
+  assert.equal(
+    await validateContent(f.root, (message) => warnings.push(message)),
+    2,
+  );
+  assert.deepEqual(warnings, []);
 });
 
 test("rendered citations share stable numbers and target the one bibliography", async () => {
@@ -114,8 +230,8 @@ test("rendered citations share stable numbers and target the one bibliography", 
   const { renderToStaticMarkup } = await import("react-dom/server");
   const { ArticleReferences, createCitation } =
     await import("../src/components/blog/article-references");
-  const references = [reference, { ...reference, id: "other", title: "Other" }];
-  const Cite = createCitation(references, "zh");
+  const ordered = references();
+  const Cite = createCitation(ordered, "zh");
   const html = renderToStaticMarkup(
     createElement(
       "div",
@@ -123,14 +239,15 @@ test("rendered citations share stable numbers and target the one bibliography", 
       createElement(Cite, { id: "other" }),
       createElement(Cite, { id: "paper" }),
       createElement(Cite, { id: "other" }),
-      createElement(ArticleReferences, { references, lang: "zh" }),
+      createElement(ArticleReferences, { references: ordered, lang: "zh" }),
     ),
   );
   assert.equal((html.match(/href="#article-ref-other"/g) ?? []).length, 2);
   assert.equal((html.match(/id="article-ref-other"/g) ?? []).length, 1);
   assert.match(html, /\[2\]/);
   assert.match(html, /参考文献/);
-  assert.match(html, /A\. Author · 2024 · v2/);
+  assert.match(html, /A\. Author, B\. Author · Journal of Examples · 2024/);
+  assert.match(html, /href="https:\/\/doi\.org\/10\.1000\/paper"/);
   assert.match(html, /href="https:\/\/example.org\/paper"/);
   const { evaluate } = await import("@mdx-js/mdx");
   const runtime = await import("react/jsx-runtime");

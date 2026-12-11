@@ -4,9 +4,13 @@ import { DocsBody, EditOnGitHub } from "fumadocs-ui/layouts/docs/page";
 import Link from "@/components/blog/site-link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { articles, findArticle } from "@/lib/articles";
 import { absolute, articleUrl } from "@/lib/site";
 import { Comments } from "@/components/blog/comments";
+import { collectCitationIds } from "@/lib/citations";
+import { loadReferences, orderReferences } from "@/lib/references";
 import {
   ArticleReferences,
   createCitation,
@@ -43,7 +47,16 @@ export default async function Article({ params }: Props) {
   const other = lang === "en" ? "zh" : "en";
   const translation = findArticle(other, slug);
   const Body = a.body;
-  const Cite = createCitation(a.references, lang);
+  const source = await readFile(
+    join(process.cwd(), "content/blog", slug, `${lang}.mdx`),
+    "utf8",
+  );
+  const references = orderReferences(
+    await loadReferences(slug),
+    collectCitationIds(source),
+    `${slug}/${lang}.mdx`,
+  );
+  const Cite = createCitation(references, lang);
   const footer = (
     <>
       <EditOnGitHub
@@ -88,19 +101,19 @@ export default async function Article({ params }: Props) {
         toc={a.toc}
         lang={lang}
         references={
-          a.references.length ? (
-            <ArticleReferences references={a.references} lang={lang} />
+          references.length ? (
+            <ArticleReferences references={references} lang={lang} />
           ) : undefined
         }
         footer={
-          a.references.length ? (
+          references.length ? (
             <DocsBody className="article-footer">{footer}</DocsBody>
           ) : undefined
         }
       >
         <DocsBody className="article-body">
           <Body components={{ ...mdxComponents, Cite }} />
-          {!a.references.length && footer}
+          {!references.length && footer}
         </DocsBody>
       </ArticleTOC>
     </article>

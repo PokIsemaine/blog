@@ -599,6 +599,13 @@ nav {
   color: var(--muted);
   font-size: 12px;
 }
+.reference-doi {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
 @media screen and (min-width: 1280px) {
   .site-main:has([data-margin-notes="true"]) {
     max-width: 1360px;

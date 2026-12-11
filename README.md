@@ -297,24 +297,29 @@ Official references: [MDX code blocks](https://www.fumadocs.dev/docs/ui/componen
 
 ### Article references
 
-Declare cited sources in optional frontmatter `references`. IDs are unique within an article and use lowercase letters, digits and single hyphens. Each entry requires a real title and an absolute HTTP(S) source URL; `authors`, `year` (an integer) and `version` are optional and should contain verified information only.
+Keep the bibliography in `content/blog/<slug>/references.bib`, next to `zh.mdx` and `en.mdx`. Both languages share one file, so each source is declared once and cited by its BibTeX key. The parser accepts braced, quoted and bare field values, `%` line comments, value concatenation with `#`, and skips `@comment`, `@preamble` and `@string` blocks.
 
-```yaml
-references:
-  - id: mdx-components
-    title: Using MDX — Components
-    url: https://mdxjs.com/docs/using-mdx/#components
+```bibtex
+@misc{mdx-components,
+  title = {Using MDX — Components},
+  url = {https://mdxjs.com/docs/using-mdx/#components},
+  urldate = {2026-12-04},
+}
 ```
 
-Place `<Cite id="mdx-components" />` next to the supported claim. `Cite` is available without an import; its `id` must be a literal string, with no other props or children. Write markers directly in MDX, outside JavaScript expressions, exports or attribute values, so validation can resolve them without executing article code. The marker shows `[1]` and links to the corresponding source; numbering follows declaration order and repeated citations reuse the same number. Add a page, section or figure locator in the surrounding prose when needed to identify the supporting passage. Source titles link directly to their original URLs.
+Every entry requires a verified `title` and an absolute HTTP(S) `url`. When present, `author` or `editor`, `year` or `date`, `version` or `edition`, `journal`, `booktitle`, `publisher`, `school`, `institution`, `howpublished`, `doi` and `urldate` are mapped into the displayed reference; only add verified information. Citation keys must be unique in the file and may contain letters, digits, `.`, `_`, `:` and `-`.
 
-On screens at least 1280px wide, JavaScript places source cards in the right margin near their first body citation, keeping the TOC on the left. Nearby cards move down with a 16px gap to avoid overlapping. Activating a later citation of the same source moves its card beside that occurrence, highlights it and transfers keyboard focus without scrolling away from the passage. Layout updates after resizing, font loading and article/image size changes. Uncited declarations follow the last body passage; consider removing them or separating further reading during review.
+Place `<Cite id="mdx-components" />` next to the supported claim. `Cite` is available without an import; its `id` must be a literal string, with no other props or children. Write markers directly in MDX, outside JavaScript expressions, exports or attribute values, so validation can resolve them without executing article code. The marker shows `[1]` and links to the corresponding source; numbering follows first use in the body, and repeated citations reuse the same number. Add a page, section or figure locator in the surrounding prose when needed to identify the supporting passage. Source titles link directly to their original URLs.
+
+On screens at least 1280px wide, JavaScript places source cards in the right margin near their first body citation, keeping the TOC on the left. Nearby cards move down with a 16px gap to avoid overlapping. Activating a later citation of the same source moves its card beside that occurrence, highlights it and transfers keyboard focus without scrolling away from the passage. Layout updates after resizing, font loading and article/image size changes.
 
 Browser Back/Forward restores the activated occurrence of a repeated citation; a direct fragment URL defaults to the source's first occurrence.
 
-Smaller screens, printing and browsers without JavaScript use a normal bibliography below the body and before the footer. The same source nodes and fragment targets are used at every size, so native navigation and source links also work without JavaScript. Articles without declarations keep their existing layout; ordinary external links remain ordinary links and are not automatically added to the bibliography.
+Smaller screens, printing and browsers without JavaScript use a normal bibliography below the body and before the footer. The same source nodes and fragment targets are used at every size, so native navigation and source links also work without JavaScript. Articles without a `references.bib` keep their existing layout; ordinary external links remain ordinary links and are not automatically added to the bibliography.
 
-`npm run validate` checks duplicate IDs, metadata, URL schemes and unresolved or dynamic citation markers using the MDX syntax tree, excluding code examples and comments. This checks correspondence only; it does not fetch sources or establish that a citation supports a claim. The [citation review rules](review-rules/06-other/citation.md) separately check source identity, faithful attribution, relevant versions, correspondence with the body and the limits of source verification. New numbered checks are discovered automatically by the existing reviewer and included in its per-check ledger and statistics.
+Entries that neither language cites stay in `references.bib`; they are not rendered, and `npm run validate` prints a warning that names them so the author can keep or remove them deliberately.
+
+`npm run validate` parses `references.bib`, checks required metadata, duplicate keys, URL schemes and unresolved or dynamic citation markers using the MDX syntax tree, excluding code examples and comments. This checks correspondence only; it does not fetch sources or establish that a citation supports a claim. The [citation review rules](review-rules/06-other/citation.md) separately check source identity, faithful attribution, relevant versions, correspondence with the body and the limits of source verification. New numbered checks are discovered automatically by the existing reviewer and included in its per-check ledger and statistics.
 
 ### Review rules
 
