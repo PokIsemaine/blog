@@ -67,6 +67,184 @@ function extractEdgeLabelRects(svg: string): Array<Rect & { label: string }> {
   return rects;
 }
 
+type EdgePath = {
+  from: string;
+  to: string;
+  label?: string;
+  d: string;
+  coords: Array<[number, number]>;
+  bends: number;
+  verts: number;
+  hasRoundedCorners: boolean;
+};
+
+type EdgeLabelEntry = Rect & {
+  from: string;
+  to: string;
+  label: string;
+  cx: number;
+  cy: number;
+  tspans: string[];
+};
+
+function extractEdgeLabelEntries(svg: string): EdgeLabelEntry[] {
+  const entries: EdgeLabelEntry[] = [];
+  const pattern =
+    /<g class="edge-label" data-from="([^"]+)" data-to="([^"]+)" data-label="([^"]+)">\s*<rect x="([\d.eE+-]+)" y="([\d.eE+-]+)" width="([\d.eE+-]+)" height="([\d.eE+-]+)"[\s\S]*?<text[^>]*>([\s\S]*?)<\/text>\s*<\/g>/g;
+  for (const match of svg.matchAll(pattern)) {
+    const x = Number(match[4]);
+    const y = Number(match[5]);
+    const width = Number(match[6]);
+    const height = Number(match[7]);
+    const tspans = [
+      ...match[8].matchAll(/<tspan[^>]*>([\s\S]*?)<\/tspan>/g),
+    ].map((t) => t[1]);
+    entries.push({
+      from: match[1],
+      to: match[2],
+      label: match[3],
+      x,
+      y,
+      width,
+      height,
+      cx: x + width / 2,
+      cy: y + height / 2,
+      tspans,
+    });
+  }
+  return entries;
+}
+
+function reconstructOrthogonalPoints(d: string): Array<[number, number]> {
+  const tokens = d.match(/[MLQ]|[-+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?/g) ?? [];
+  const pts: Array<[number, number]> = [];
+  let i = 0;
+  while (i < tokens.length) {
+    const cmd = tokens[i++];
+    if (cmd === "M") {
+      pts.push([Number(tokens[i++]), Number(tokens[i++])]);
+    } else if (cmd === "L") {
+      const x = Number(tokens[i++]);
+      const y = Number(tokens[i++]);
+      if (tokens[i] === "Q") {
+        i++;
+        const cx = Number(tokens[i++]);
+        const cy = Number(tokens[i++]);
+        i += 2;
+        pts.push([cx, cy]);
+      } else {
+        pts.push([x, y]);
+      }
+    }
+  }
+  return pts;
+}
+
+function pointToEdgeDistance(px: number, py: number, edge: EdgePath): number {
+  const pts = reconstructOrthogonalPoints(edge.d);
+  let best = Number.POSITIVE_INFINITY;
+  for (let i = 1; i < pts.length; i++) {
+    const [x1, y1] = pts[i - 1];
+    const [x2, y2] = pts[i];
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const lenSq = dx * dx + dy * dy;
+    const t =
+      lenSq === 0
+        ? 0
+        : Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / lenSq));
+    best = Math.min(best, Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy)));
+  }
+  return best;
+}
+
+function segmentOverlapsRect(
+  p1: [number, number],
+  p2: [number, number],
+  r: Rect,
+): boolean {
+  const minX = Math.min(p1[0], p2[0]);
+  const maxX = Math.max(p1[0], p2[0]);
+  const minY = Math.min(p1[1], p2[1]);
+  const maxY = Math.max(p1[1], p2[1]);
+  return (
+    maxX > r.x + 0.5 &&
+    minX < r.x + r.width - 0.5 &&
+    maxY > r.y + 0.5 &&
+    minY < r.y + r.height - 0.5
+  );
+}
+
+function extractEdgePaths(svg: string): EdgePath[] {
+  const edges: EdgePath[] = [];
+  for (const match of svg.matchAll(/<path\s+class="edge"\s+([^>]+)\/>/g)) {
+    const attrs = match[1];
+    const from = /data-from="([^"]*)"/.exec(attrs)?.[1] ?? "";
+    const to = /data-to="([^"]*)"/.exec(attrs)?.[1] ?? "";
+    const label = /data-label="([^"]*)"/.exec(attrs)?.[1];
+    const d = /\bd="([^"]+)"/.exec(attrs)?.[1] ?? "";
+    const nums = (d.match(/[-+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?/g) ?? []).map(
+      Number,
+    );
+    const coords: Array<[number, number]> = [];
+    for (let i = 0; i + 1 < nums.length; i += 2) {
+      coords.push([nums[i], nums[i + 1]]);
+    }
+    const bends = Math.max(0, (d.match(/\bL\b/g)?.length ?? 0) - 1);
+    edges.push({
+      from,
+      to,
+      label,
+      d,
+      coords,
+      bends,
+      verts: bends + 2,
+      hasRoundedCorners: /\bQ\b/.test(d),
+    });
+  }
+  return edges;
+}
+
+function assertNoNegativeCoordinates(svg: string): void {
+  for (const rectMatch of svg.matchAll(
+    /<g class="(?:subgraph|edge-label|node)"[^>]*>[\s\S]*?<rect\b[^>]*\bx="([\d.eE+-]+)"[^>]*\by="([\d.eE+-]+)"/g,
+  )) {
+    assert.ok(
+      Number(rectMatch[1]) >= 0 && Number(rectMatch[2]) >= 0,
+      `negative rect coordinate: (${rectMatch[1]}, ${rectMatch[2]})`,
+    );
+  }
+  for (const edge of extractEdgePaths(svg)) {
+    for (const [x, y] of edge.coords) {
+      assert.ok(
+        x >= 0 && y >= 0,
+        `negative edge coordinate on ${edge.from}->${edge.to}: (${x}, ${y})`,
+      );
+    }
+  }
+}
+
+function assertNoLabelCollisions(svg: string): void {
+  const labels = extractEdgeLabelRects(svg);
+  const nodes = [...extractNodeRects(svg).entries()];
+  for (let i = 0; i < labels.length; i++) {
+    for (let j = i + 1; j < labels.length; j++) {
+      assert.equal(
+        rectsOverlap(labels[i], labels[j]),
+        false,
+        `edge labels overlap: ${labels[i].label} vs ${labels[j].label}`,
+      );
+    }
+    for (const [nodeId, nodeRect] of nodes) {
+      assert.equal(
+        rectsOverlap(labels[i], nodeRect),
+        false,
+        `edge label overlaps node: ${labels[i].label} vs ${nodeId}`,
+      );
+    }
+  }
+}
+
 function rectsOverlap(a: Rect, b: Rect): boolean {
   return (
     a.x < b.x + b.width &&
@@ -370,19 +548,401 @@ test("avoids edge-label overlaps and subgraph bottom wrap-around for multi-edge 
     );
   assert.ok(sgMatch);
   const sgBottom = Number(sgMatch[1]) + Number(sgMatch[2]);
-  for (const edgeMatch of svg.matchAll(
-    /<polyline class="edge"[^>]*points="([^"]+)"/g,
-  )) {
-    const maxY = Math.max(
-      ...edgeMatch[1]
-        .trim()
-        .split(/\s+/)
-        .map((pair) => Number(pair.split(",")[1])),
-    );
+  const edges = extractEdgePaths(svg);
+  assert.equal(edges.length, 7);
+  for (const edge of edges) {
+    const maxY = Math.max(...edge.coords.map(([, y]) => y));
     assert.ok(
       maxY <= sgBottom + 1,
       `edge wrapped below subgraph bottom (${maxY} > ${sgBottom})`,
     );
+  }
+});
+
+test("keeps single-chain flowchart trunks straight with no rounded bends or negative coordinates", () => {
+  const svg = renderMermaidSvg(
+    `flowchart LR
+      A[输入] --> B[解析] --> C[布局] --> D[渲染]`,
+    { idPrefix: "chain" },
+  );
+  assertNoNegativeCoordinates(svg);
+  const edges = extractEdgePaths(svg);
+  assert.equal(edges.length, 3);
+  for (const edge of edges) {
+    assert.equal(
+      edge.bends,
+      0,
+      `expected straight edge ${edge.from}->${edge.to}`,
+    );
+    assert.equal(edge.hasRoundedCorners, false);
+    assert.equal(edge.coords[0][1], edge.coords[1][1]);
+  }
+});
+
+test("aligns main trunks and rounds branch/back-edge bends without overlaps", () => {
+  const fig2 = renderMermaidSvg(
+    `flowchart LR
+      Q["待调度队列<br/>(单个 Pod)"] --> F["过滤节点<br/>(Filter)"]
+      F -->|有可行节点| S["节点打分<br/>(Score)"]
+      S --> B["绑定节点<br/>(Bind)"]
+      F -->|无可行节点| P["单节点抢占<br/>(PostFilter)"]
+      P --> Q`,
+    { idPrefix: "align-fig2" },
+  );
+  assertNoNegativeCoordinates(fig2);
+  assertNoLabelCollisions(fig2);
+  const e2 = extractEdgePaths(fig2);
+  assert.equal(e2.length, 5);
+  assert.ok(
+    Math.max(...e2.map((e) => e.verts)) <= 4,
+    `expected fig2 maxVerts <= 4, got ${Math.max(...e2.map((e) => e.verts))}`,
+  );
+  assert.ok(
+    e2.reduce((s, e) => s + e.bends, 0) <= 6,
+    `expected fig2 totalBends <= 6, got ${e2.reduce((s, e) => s + e.bends, 0)}`,
+  );
+  const l2 = extractEdgeLabelEntries(fig2);
+  assert.equal(l2.length, 2);
+  for (const lbl of l2) {
+    const edge = e2.find(
+      (e) => e.from === lbl.from && e.to === lbl.to && e.label === lbl.label,
+    );
+    assert.ok(edge, `missing edge for label ${lbl.label}`);
+    assert.ok(
+      pointToEdgeDistance(lbl.cx, lbl.cy, edge) < 1,
+      `expected fig2 label "${lbl.label}" snapped onto its edge`,
+    );
+  }
+  for (const [from, to] of [
+    ["Q", "F"],
+    ["S", "B"],
+  ]) {
+    const edge = e2.find((e) => e.from === from && e.to === to);
+    assert.ok(edge, `missing edge ${from}->${to}`);
+    assert.equal(edge.bends, 0, `expected ${from}->${to} to be straight`);
+  }
+  assert.ok(e2.some((e) => e.bends > 0 && e.hasRoundedCorners));
+
+  const fig4 = renderMermaidSvg(
+    `flowchart LR
+      Cache["Cache 快照<br/>(Session)"] --> Enq["1. enqueue<br/>入队过滤（默认）"]
+      Enq --> Alloc["2. allocate<br/>主分配循环（默认）"]
+      Alloc -->|整组提交| Bind["Binding<br/>写入 API Server"]
+      Alloc --> BF["3. backfill<br/>无请求任务回填（默认）"]
+      BF --> Bind
+      Alloc -.->|非默认| PR["preempt / reclaim<br/>抢占与回收"]
+      PR -.->|驱逐等待释放| Cache`,
+    { idPrefix: "align-fig4" },
+  );
+  assertNoNegativeCoordinates(fig4);
+  assertNoLabelCollisions(fig4);
+  const e4 = extractEdgePaths(fig4);
+  assert.equal(e4.length, 7);
+  assert.ok(Math.max(...e4.map((e) => e.verts)) <= 4);
+  const l4 = extractEdgeLabelEntries(fig4);
+  assert.equal(l4.length, 3);
+  for (const lbl of l4) {
+    const edge = e4.find(
+      (e) => e.from === lbl.from && e.to === lbl.to && e.label === lbl.label,
+    );
+    assert.ok(edge, `missing edge for label ${lbl.label}`);
+    assert.ok(
+      pointToEdgeDistance(lbl.cx, lbl.cy, edge) < 1,
+      `expected fig4 label "${lbl.label}" snapped onto its edge`,
+    );
+  }
+  for (const [from, to] of [
+    ["Cache", "Enq"],
+    ["Enq", "Alloc"],
+    ["Alloc", "Bind"],
+  ]) {
+    const edge = e4.find((e) => e.from === from && e.to === to);
+    assert.ok(edge, `missing edge ${from}->${to}`);
+    assert.equal(edge.bends, 0, `expected ${from}->${to} to be straight`);
+  }
+  assert.ok(e4.some((e) => e.bends > 0 && e.hasRoundedCorners));
+});
+
+test("soft-wraps long single-line edge labels and snaps multi-edge subgraph labels onto their edges", () => {
+  const fig3 = renderMermaidSvg(
+    `flowchart TB
+      User["用户 / 作业提交"] -->|提交 VolcanoJob| API["API Server<br/>(VolcanoJob / PodGroup / Queue / Pod)"]
+
+      subgraph Volcano 控制面
+        VA["volcano-admission<br/>(Webhook 校验 / 默认值注入)"]
+        VC["volcano-controller-manager<br/>(Job / PodGroup / Queue Controller)"]
+        VS["volcano-scheduler<br/>(Session / Action / Plugin)"]
+      end
+
+      API <-->|Webhook 校验/注入| VA
+      API -->|watch| VC
+      VC -->|创建 PodGroup 与 Pod| API
+      API -->|watch| VS
+      VS -->|推进状态 / 写 Binding| API
+      API -->|watch| KL["kubelet / 容器运行时"]`,
+    { idPrefix: "wrap-fig3" },
+  );
+  assertNoNegativeCoordinates(fig3);
+  assertNoLabelCollisions(fig3);
+  const edges3 = extractEdgePaths(fig3);
+  const labels3 = extractEdgeLabelEntries(fig3);
+  assert.equal(edges3.length, 7);
+  assert.equal(labels3.length, 7);
+
+  for (const rawLabel of [
+    "Webhook 校验/注入",
+    "创建 PodGroup 与 Pod",
+    "推进状态 / 写 Binding",
+  ]) {
+    const entry = labels3.find((l) => l.label === rawLabel);
+    assert.ok(entry, `missing wrapped label ${rawLabel}`);
+    assert.ok(
+      entry.tspans.length >= 2,
+      `expected "${rawLabel}" to wrap across >= 2 tspans`,
+    );
+    for (const token of ["Webhook", "PodGroup", "Binding"]) {
+      if (rawLabel.includes(token)) {
+        assert.ok(
+          entry.tspans.some((line) => line.includes(token)),
+          `expected "${token}" not to be split inside "${rawLabel}": ${JSON.stringify(entry.tspans)}`,
+        );
+      }
+    }
+  }
+
+  for (const shortLabel of ["提交 VolcanoJob", "watch"]) {
+    const entry = labels3.find((l) => l.label === shortLabel);
+    assert.ok(entry);
+    assert.equal(
+      entry.tspans.length,
+      0,
+      `expected "${shortLabel}" single-line`,
+    );
+  }
+
+  for (const lbl of labels3) {
+    const ownEdge = edges3.find(
+      (e) => e.from === lbl.from && e.to === lbl.to && e.label === lbl.label,
+    );
+    assert.ok(ownEdge, `missing edge for ${lbl.label}`);
+    assert.ok(
+      pointToEdgeDistance(lbl.cx, lbl.cy, ownEdge) < 1,
+      `expected "${lbl.label}" snapped onto its own edge`,
+    );
+    for (const other of edges3) {
+      if (other === ownEdge) continue;
+      const pts = reconstructOrthogonalPoints(other.d);
+      for (let k = 1; k < pts.length; k++) {
+        assert.equal(
+          segmentOverlapsRect(pts[k - 1], pts[k], lbl),
+          false,
+          `label "${lbl.label}" crosses edge ${other.from}->${other.to}`,
+        );
+      }
+    }
+  }
+
+  const sgLong = renderMermaidSvg(
+    `flowchart TB
+      A["API Server"] -->|创建 PodGroup；非 Pending 后创建 Pod| B["Controller"]
+      B -->|第一行<br/>第二行| C["Scheduler"]`,
+    { idPrefix: "wrap-sg" },
+  );
+  const sgLabels = extractEdgeLabelEntries(sgLong);
+  const semiWrapped = sgLabels.find(
+    (l) => l.label === "创建 PodGroup；非 Pending 后创建 Pod",
+  );
+  assert.ok(semiWrapped);
+  assert.equal(semiWrapped.tspans.length, 2);
+  assert.match(semiWrapped.tspans[0], /；$/);
+  const explicitBreak = sgLabels.find((l) => l.label === "第一行\n第二行");
+  assert.ok(explicitBreak);
+  assert.deepEqual(explicitBreak.tspans, ["第一行", "第二行"]);
+});
+
+test("applies cohesive rounded corners and visual hierarchy strokes", () => {
+  const svg = renderMermaidSvg(
+    `flowchart TB
+      subgraph G["控制面"]
+        A[节点 A] --> B[节点 B]
+      end`,
+    { idPrefix: "style" },
+  );
+  assert.match(
+    svg,
+    /<g class="subgraph"[^>]*>\s*<rect x="[\d.eE+-]+" y="[\d.eE+-]+" width="[\d.eE+-]+" height="[\d.eE+-]+" rx="6" ry="6" fill="var\(--_group-fill\)" stroke="var\(--_inner-stroke\)"/,
+  );
+  assert.match(
+    svg,
+    /<path d="M [\d.]+ [\d.]+ H [\d.]+ Q [\d.]+ [\d.]+ [\d.]+ [\d.]+ V [\d.]+ H [\d.]+ V [\d.]+ Q [\d.]+ [\d.]+ [\d.]+ [\d.]+ Z" fill="var\(--_group-hdr\)" stroke="var\(--_inner-stroke\)"/,
+  );
+  assert.match(
+    svg,
+    /<g class="node" data-id="A"[^>]*>\s*<rect [^>]*rx="3" ry="3"/,
+  );
+  assert.match(svg, /<path class="edge"[^>]*stroke-width="1\.25"/);
+});
+
+test("reduces bends on multi-subgraph cross-layer bidirectional edges with CJK labels", () => {
+  const fig1 = renderMermaidSvg(
+    `flowchart TB
+      subgraph L1["业务语义"]
+        Plat["训练 / 推理平台<br/>(Kubeflow / Ray / 网关)"]
+      end
+
+      subgraph L2["K8s 控制面（本文聚焦）"]
+        API["API Server<br/>(状态中心)"]
+        JC["Job Controller<br/>(监听 Job / 创建 Pod)"]
+        KS["kube-scheduler<br/>(选节点 / 写 Binding)"]
+      end
+
+      subgraph L3["K8s 数据面（节点侧）"]
+        KL["kubelet"]
+        DP["Device Plugin / 驱动<br/>(发现卡 / MIG 切分 / 分配参数)"]
+        Pod["容器运行时 & 业务 Pod<br/>(挂载 GPU / NCCL 通信)"]
+      end
+
+      Plat -->|提交 Job| API
+      API -->|watch Job| JC
+      JC -->|创建 Pod| API
+      API -->|watch Pod| KS
+      KS -->|写入 Binding| API
+      DP -->|注册卡与分配参数| KL
+      KL -->|上报节点 GPU 容量| API
+      API -->|watch 本节点 Pod| KL
+      KL -->|拉起容器并挂载 GPU| Pod`,
+    { idPrefix: "multi-sg" },
+  );
+  assertNoNegativeCoordinates(fig1);
+  assertNoLabelCollisions(fig1);
+  assert.equal(extractEdgeLabelRects(fig1).length, 9);
+  const edges = extractEdgePaths(fig1);
+  assert.equal(edges.length, 9);
+  const totalBends = edges.reduce((sum, e) => sum + e.bends, 0);
+  assert.ok(totalBends <= 20, `expected totalBends <= 20, got ${totalBends}`);
+  for (const [from, to] of [
+    ["API", "KL"],
+    ["KL", "API"],
+  ]) {
+    const edge = edges.find((e) => e.from === from && e.to === to);
+    assert.ok(edge, `missing edge ${from}->${to}`);
+    assert.ok(
+      edge.verts <= 6,
+      `expected ${from}->${to} verts <= 6, got ${edge.verts}`,
+    );
+  }
+  for (const [from, to] of [
+    ["Plat", "API"],
+    ["KL", "Pod"],
+  ]) {
+    const edge = edges.find((e) => e.from === from && e.to === to);
+    assert.ok(edge, `missing edge ${from}->${to}`);
+    assert.equal(edge.bends, 0, `expected ${from}->${to} to be straight`);
+  }
+});
+
+test("keeps top-to-bottom diamond and loop workflow ordered with aligned trunk edges", () => {
+  const fig5 = renderMermaidSvg(
+    `flowchart TB
+      S1["1. 队列配额（QueueOrder）<br/>proportion / capacity"] --> S2["2. 作业排序（JobOrder / TaskOrder）<br/>priority / drf / fairshare"]
+      S2 --> S3["3. 过滤与设备（Predicate）<br/>predicates / deviceshare"]
+      S3 -->|有可行节点| S4["4. 打分与拓扑（NodeOrder）<br/>binpack / network-topology-aware"]
+      S3 -->|无可行节点| S5{"5. 组级约束（JobReady）<br/>gang / 配额 / HyperNode 拓扑"}
+      S4 --> Temp["记入临时试分配账本"]
+      Temp -->|Job 内还有未分配 Task| S3
+      Temp -->|全部 Task 尝试完毕| S5
+      S5 -->|满足| Commit["统一提交并写入 Binding"]
+      S5 -->|不满足| Discard["整组回滚（释放临时占位）"]`,
+    { idPrefix: "tb-loop" },
+  );
+  assertNoNegativeCoordinates(fig5);
+  assertNoLabelCollisions(fig5);
+  const nodes = extractNodeRects(fig5);
+  for (const [above, below] of [
+    ["S1", "S2"],
+    ["S2", "S3"],
+    ["S3", "S4"],
+    ["S4", "Temp"],
+    ["Temp", "S5"],
+    ["S5", "Commit"],
+    ["S5", "Discard"],
+  ]) {
+    assert.ok(
+      nodes.get(above)!.y < nodes.get(below)!.y,
+      `expected ${above} above ${below}`,
+    );
+  }
+  const edges = extractEdgePaths(fig5);
+  assert.equal(edges.length, 9);
+  assert.ok(Math.max(...edges.map((e) => e.verts)) <= 6);
+  for (const [from, to] of [
+    ["S1", "S2"],
+    ["S2", "S3"],
+    ["S3", "S5"],
+    ["Temp", "S5"],
+    ["S5", "Commit"],
+  ]) {
+    const edge = edges.find((e) => e.from === from && e.to === to);
+    assert.ok(edge, `missing edge ${from}->${to}`);
+    assert.equal(edge.bends, 0, `expected ${from}->${to} to be straight`);
+  }
+});
+
+test("handles nested subgraphs, self-loops, and subgraph direction overrides cleanly", () => {
+  const nested = renderMermaidSvg(
+    `flowchart TB
+      subgraph outer["外层集群"]
+        subgraph inner1["控制面"]
+          A[API] --> B[Scheduler]
+        end
+        subgraph inner2["工作节点"]
+          C[Kubelet] --> D[Pod]
+        end
+      end
+      B -->|Binding| C
+      C -->|上报状态| A`,
+    { idPrefix: "nested" },
+  );
+  assertNoNegativeCoordinates(nested);
+  const nestedEdges = extractEdgePaths(nested);
+  assert.equal(nestedEdges.length, 4);
+  for (const edge of nestedEdges) {
+    assert.match(edge.d, /^M\s/);
+  }
+
+  const selfLoop = renderMermaidSvg(
+    `flowchart LR
+      A[开始] --> B[处理]
+      B -->|重试| B
+      B -->|成功| C[完成]
+      B -->|失败| D[告警]
+      D -->|恢复| A`,
+    { idPrefix: "selfloop" },
+  );
+  assertNoNegativeCoordinates(selfLoop);
+  const selfEdges = extractEdgePaths(selfLoop);
+  assert.equal(selfEdges.length, 5);
+  assert.ok(selfEdges.some((e) => e.from === "B" && e.to === "B"));
+  for (const edge of selfEdges) {
+    assert.match(edge.d, /^M\s/);
+  }
+
+  const dirOverride = renderMermaidSvg(
+    `flowchart TB
+      subgraph queue["等待队列 (Queue)"]
+        direction LR
+        A(["作业提交: 8 GPU"]) --> B[("队列存储")]
+      end
+      B --> C{"资源充足?"}
+      C -->|是| D["Gang 调度器"]
+      C -.->|否| E[["抢占/回填评估"]]`,
+    { idPrefix: "dirov" },
+  );
+  assertNoNegativeCoordinates(dirOverride);
+  const dirEdges = extractEdgePaths(dirOverride);
+  assert.equal(dirEdges.length, 4);
+  for (const edge of dirEdges) {
+    assert.match(edge.d, /^M\s/);
   }
 });
 
