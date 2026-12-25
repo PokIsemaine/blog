@@ -11,6 +11,7 @@ type NodeShape = MermaidNode["shape"];
 type EdgeStyle = MermaidEdge["style"];
 
 type Point = { x: number; y: number };
+type RectBox = { x: number; y: number; width: number; height: number };
 
 type PositionedNode = {
   id: string;
@@ -27,6 +28,7 @@ type PositionedEdge = {
   source: string;
   target: string;
   label?: string;
+  displayLabel?: string;
   style: EdgeStyle;
   hasArrowStart: boolean;
   hasArrowEnd: boolean;
@@ -103,8 +105,8 @@ const NODE_PADDING = {
 
 const STROKE_WIDTHS = {
   outerBox: 1,
-  innerBox: 0.75,
-  connector: 1,
+  innerBox: 1,
+  connector: 1.25,
 } as const;
 
 const ARROW_HEAD = {
@@ -114,9 +116,49 @@ const ARROW_HEAD = {
 
 const EDGE_LABEL_PAD_X = 8;
 const EDGE_LABEL_PAD_Y = 5;
+const EDGE_CORNER_RADIUS = 8;
+const MAX_EDGE_LABEL_WIDTH = 96;
+const GROUP_CORNER_RADIUS = 6;
+const MAX_MICRO_JOG = 10;
+const PORT_CORNER_MARGIN = 6;
+const MIN_PORT_GAP = 10;
 const CANVAS_PAD = 16;
 const GROUP_HEADER_HEIGHT = FONT_SIZES.groupHeader + 16;
 const LINE_HEIGHT_RATIO = 1.3;
+
+const EDGE_LABEL_BREAK_AFTER = new Set([
+  "；",
+  ";",
+  "、",
+  "，",
+  ",",
+  "：",
+  ":",
+  "/",
+]);
+const EDGE_LABEL_BREAK_BEFORE = new Set(["（", "("]);
+const WORD_CHAR_REGEX = /[A-Za-z0-9._-]/;
+const RECT_PORT_SHAPES = new Set<NodeShape>([
+  "rectangle",
+  "rounded",
+  "subroutine",
+]);
+
+const SHARED_LAYERED_OPTIONS: LayoutOptions = {
+  "elk.algorithm": "layered",
+  "elk.edgeRouting": "ORTHOGONAL",
+  "elk.contentAlignment": "H_CENTER V_CENTER",
+  "elk.spacing.nodeNode": "24",
+  "elk.layered.spacing.nodeNodeBetweenLayers": "36",
+  "elk.spacing.edgeEdge": "12",
+  "elk.spacing.edgeLabel": "6",
+  "elk.spacing.labelLabel": "12",
+  "elk.spacing.labelNode": "10",
+  "elk.layered.spacing.edgeEdgeBetweenLayers": "12",
+  "elk.layered.spacing.edgeNodeBetweenLayers": "12",
+  "elk.layered.nodePlacement.strategy": "NETWORK_SIMPLEX",
+  "elk.layered.nodePlacement.favorStraightEdges": "true",
+};
 
 const NARROW_CHARS = new Set([
   "i",
@@ -444,18 +486,92 @@ function buildNodeToSubgraphMap(
   return map;
 }
 
-function createElkEdgeLabel(label: string) {
-  const metrics = measureMultilineText(
+function wrapEdgeLabel(label: string): string {
+  if (label.includes("\n") || HAS_FORMAT_TAGS.test(label)) return label;
+  const fullWidth = measureTextWidth(
     label,
     FONT_SIZES.edgeLabel,
     FONT_WEIGHTS.edgeLabel,
   );
+  if (fullWidth <= MAX_EDGE_LABEL_WIDTH) return label;
+
+  const chars = [...label];
+  let best: { text: string; maxW: number } | null = null;
+  let bestScore = Number.POSITIVE_INFINITY;
+
+  for (let i = 1; i < chars.length; i++) {
+    const prev = chars[i - 1]!;
+    const curr = chars[i]!;
+    let penalty: number | null = null;
+
+    if (
+      (EDGE_LABEL_BREAK_AFTER.has(prev) && curr !== " ") ||
+      (prev === " " && EDGE_LABEL_BREAK_AFTER.has(chars[i - 2] ?? ""))
+    ) {
+      penalty = 0;
+    } else if (EDGE_LABEL_BREAK_BEFORE.has(curr)) {
+      penalty = 3;
+    } else if (curr === " ") {
+      penalty = 6;
+    } else if (
+      (WORD_CHAR_REGEX.test(prev) && !WORD_CHAR_REGEX.test(curr)) ||
+      (!WORD_CHAR_REGEX.test(prev) && WORD_CHAR_REGEX.test(curr))
+    ) {
+      if (prev !== " " && curr !== " ") penalty = 10;
+    } else if (!WORD_CHAR_REGEX.test(prev) && !WORD_CHAR_REGEX.test(curr)) {
+      const prevCode = prev.codePointAt(0) ?? 0;
+      const currCode = curr.codePointAt(0) ?? 0;
+      if (isFullwidth(prevCode) && isFullwidth(currCode)) penalty = 16;
+    }
+    if (penalty === null) continue;
+
+    const line1 = chars.slice(0, i).join("").trim();
+    const line2 = chars.slice(i).join("").trim();
+    if (!line1 || !line2) continue;
+    if ([...line1].length < 2 || [...line2].length < 2) continue;
+
+    const w1 = measureTextWidth(
+      line1,
+      FONT_SIZES.edgeLabel,
+      FONT_WEIGHTS.edgeLabel,
+    );
+    const w2 = measureTextWidth(
+      line2,
+      FONT_SIZES.edgeLabel,
+      FONT_WEIGHTS.edgeLabel,
+    );
+    const maxW = Math.max(w1, w2);
+    const score = maxW + Math.abs(w1 - w2) * 0.35 + penalty * 4;
+    if (score < bestScore) {
+      bestScore = score;
+      best = { text: `${line1}\n${line2}`, maxW };
+    }
+  }
+
+  if (!best || best.maxW > fullWidth * 0.85) return label;
+  return best.text;
+}
+
+function edgeStraightnessPriority(
+  edge: MermaidEdge,
+  isBackEdge: boolean,
+): string {
+  if (isBackEdge) return "0";
+  return edge.style === "dotted" ? "2" : "10";
+}
+
+function createElkEdgeLabel(label: string) {
+  const displayLabel = wrapEdgeLabel(label);
+  const metrics = measureMultilineText(
+    displayLabel,
+    FONT_SIZES.edgeLabel,
+    FONT_WEIGHTS.edgeLabel,
+  );
   return {
-    text: label,
+    text: displayLabel,
     width: metrics.width + EDGE_LABEL_PAD_X * 2,
     height: metrics.height + EDGE_LABEL_PAD_Y * 2,
     layoutOptions: {
-      "elk.edgeLabels.inline": "true",
       "elk.edgeLabels.placement": "CENTER",
     },
   };
@@ -466,26 +582,21 @@ function subgraphToElk(
   graph: MermaidGraph,
   edgesBySubgraph: Map<
     string | null,
-    Array<{ index: number; source: string; target: string; edge: MermaidEdge }>
+    Array<{
+      index: number;
+      source: string;
+      target: string;
+      edge: MermaidEdge;
+      isBackEdge: boolean;
+    }>
   >,
   subgraphPorts: Map<string, SubgraphPort[]>,
 ): ElkGraphNode {
   // Do NOT set elk.layered.cycleBreaking.strategy on child subgraphs:
   // elkjs@0.11.1 throws under INCLUDE_CHILDREN when cycleBreaking is set on children.
   const layoutOptions: LayoutOptions = {
-    "elk.algorithm": "layered",
+    ...SHARED_LAYERED_OPTIONS,
     "elk.padding": "[top=40,left=14,bottom=14,right=14]",
-    "elk.edgeRouting": "ORTHOGONAL",
-    "elk.contentAlignment": "H_CENTER V_CENTER",
-    "elk.spacing.nodeNode": "20",
-    "elk.layered.spacing.nodeNodeBetweenLayers": "28",
-    "elk.spacing.edgeEdge": "10",
-    "elk.spacing.edgeLabel": "8",
-    "elk.spacing.labelLabel": "12",
-    "elk.spacing.labelNode": "8",
-    "elk.layered.spacing.edgeEdgeBetweenLayers": "10",
-    "elk.layered.spacing.edgeNodeBetweenLayers": "10",
-    "elk.layered.nodePlacement.bk.fixedAlignment": "BALANCED",
   };
   if (sg.direction) {
     layoutOptions["elk.direction"] = directionToElk(sg.direction);
@@ -522,12 +633,19 @@ function subgraphToElk(
     );
   }
 
-  for (const { index, source, target, edge } of edgesBySubgraph.get(sg.id) ??
-    []) {
+  for (const { index, source, target, edge, isBackEdge } of edgesBySubgraph.get(
+    sg.id,
+  ) ?? []) {
     const elkEdge: ElkExtendedEdge = {
       id: `e${index}`,
       sources: [source],
       targets: [target],
+      layoutOptions: {
+        "elk.layered.priority.straightness": edgeStraightnessPriority(
+          edge,
+          isBackEdge,
+        ),
+      },
     };
     if (edge.label) {
       elkEdge.labels = [createElkEdgeLabel(edge.label)];
@@ -560,7 +678,13 @@ function mermaidToElk(
   const nodeToSubgraph = buildNodeToSubgraphMap(graph.subgraphs);
   const edgesBySubgraph = new Map<
     string | null,
-    Array<{ index: number; source: string; target: string; edge: MermaidEdge }>
+    Array<{
+      index: number;
+      source: string;
+      target: string;
+      edge: MermaidEdge;
+      isBackEdge: boolean;
+    }>
   >();
   edgesBySubgraph.set(null, []);
 
@@ -569,6 +693,7 @@ function mermaidToElk(
     source: string;
     target: string;
     edge: MermaidEdge;
+    isBackEdge: boolean;
     sourceSubgraph: string | undefined;
     targetSubgraph: string | undefined;
   }> = [];
@@ -586,15 +711,18 @@ function mermaidToElk(
       }
       edgesBySubgraph
         .get(sourceSubgraph)!
-        .push({ index, source, target, edge });
+        .push({ index, source, target, edge, isBackEdge: reversed });
     } else if (!sourceSubgraph && !targetSubgraph) {
-      edgesBySubgraph.get(null)!.push({ index, source, target, edge });
+      edgesBySubgraph
+        .get(null)!
+        .push({ index, source, target, edge, isBackEdge: reversed });
     } else {
       crossHierarchyEdges.push({
         index,
         source,
         target,
         edge,
+        isBackEdge: reversed,
         sourceSubgraph,
         targetSubgraph,
       });
@@ -634,25 +762,13 @@ function mermaidToElk(
   const elkGraph: ElkGraphNode = {
     id: "root",
     layoutOptions: {
-      "elk.algorithm": "layered",
+      ...SHARED_LAYERED_OPTIONS,
       "elk.direction": directionToElk(graph.direction),
-      "elk.spacing.nodeNode": "20",
-      "elk.layered.spacing.nodeNodeBetweenLayers": "28",
-      "elk.spacing.edgeEdge": "10",
-      "elk.spacing.edgeLabel": "8",
-      "elk.spacing.labelLabel": "12",
-      "elk.spacing.labelNode": "8",
-      "elk.layered.spacing.edgeEdgeBetweenLayers": "10",
-      "elk.layered.spacing.edgeNodeBetweenLayers": "10",
       "elk.padding": `[top=${CANVAS_PAD},left=${CANVAS_PAD},bottom=${CANVAS_PAD},right=${CANVAS_PAD}]`,
-      "elk.edgeRouting": "ORTHOGONAL",
       "elk.layered.cycleBreaking.strategy": "DEPTH_FIRST",
       "elk.layered.considerModelOrder.strategy": "NODES_AND_EDGES",
-      "elk.layered.nodePlacement.bk.fixedAlignment": "BALANCED",
-      "elk.layered.compaction.postCompaction.strategy":
-        "LEFT_RIGHT_CONSTRAINT_LOCKING",
-      "elk.contentAlignment": "H_CENTER V_CENTER",
-      "elk.layered.thoroughness": "3",
+      "elk.layered.compaction.postCompaction.strategy": "EDGE_LENGTH",
+      "elk.layered.thoroughness": "7",
       "elk.layered.wrapping.strategy": "OFF",
       "elk.hierarchyHandling": hasDirectionOverride
         ? "SEPARATE"
@@ -679,11 +795,19 @@ function mermaidToElk(
     );
   }
 
-  for (const { index, source, target, edge } of edgesBySubgraph.get(null)!) {
+  for (const { index, source, target, edge, isBackEdge } of edgesBySubgraph.get(
+    null,
+  )!) {
     const elkEdge: ElkExtendedEdge = {
       id: `e${index}`,
       sources: [source],
       targets: [target],
+      layoutOptions: {
+        "elk.layered.priority.straightness": edgeStraightnessPriority(
+          edge,
+          isBackEdge,
+        ),
+      },
     };
     if (edge.label) {
       elkEdge.labels = [createElkEdgeLabel(edge.label)];
@@ -702,6 +826,12 @@ function mermaidToElk(
         hasDirectionOverride && item.targetSubgraph
           ? [`${item.targetSubgraph}_in_${item.index}`]
           : [item.target],
+      layoutOptions: {
+        "elk.layered.priority.straightness": edgeStraightnessPriority(
+          item.edge,
+          item.isBackEdge,
+        ),
+      },
     };
     if (item.edge.label) {
       elkEdge.labels = [createElkEdgeLabel(item.edge.label)];
@@ -1090,6 +1220,396 @@ function shiftGroups(groups: PositionedGroup[], dx: number, dy: number): void {
   }
 }
 
+function rectsOverlapWithPad(a: RectBox, b: RectBox, pad = 0): boolean {
+  return (
+    a.x - pad < b.x + b.width &&
+    b.x - pad < a.x + a.width &&
+    a.y - pad < b.y + b.height &&
+    b.y - pad < a.y + a.height
+  );
+}
+
+function segmentIntersectsRect(
+  p1: Point,
+  p2: Point,
+  r: RectBox,
+  pad = 0,
+): boolean {
+  const minX = Math.min(p1.x, p2.x);
+  const maxX = Math.max(p1.x, p2.x);
+  const minY = Math.min(p1.y, p2.y);
+  const maxY = Math.max(p1.y, p2.y);
+  return (
+    maxX > r.x - pad &&
+    minX < r.x + r.width + pad &&
+    maxY > r.y - pad &&
+    minY < r.y + r.height + pad
+  );
+}
+
+function segmentsConflict(
+  a1: Point,
+  a2: Point,
+  b1: Point,
+  b2: Point,
+  clearance = 6,
+): boolean {
+  const aVert = Math.abs(a1.x - a2.x) < 0.5;
+  const aHoriz = Math.abs(a1.y - a2.y) < 0.5;
+  const bVert = Math.abs(b1.x - b2.x) < 0.5;
+  const bHoriz = Math.abs(b1.y - b2.y) < 0.5;
+
+  const aMinX = Math.min(a1.x, a2.x);
+  const aMaxX = Math.max(a1.x, a2.x);
+  const aMinY = Math.min(a1.y, a2.y);
+  const aMaxY = Math.max(a1.y, a2.y);
+  const bMinX = Math.min(b1.x, b2.x);
+  const bMaxX = Math.max(b1.x, b2.x);
+  const bMinY = Math.min(b1.y, b2.y);
+  const bMaxY = Math.max(b1.y, b2.y);
+
+  if (aVert && bVert) {
+    return (
+      Math.abs(a1.x - b1.x) < clearance &&
+      Math.max(aMinY, bMinY) <= Math.min(aMaxY, bMaxY) + 1
+    );
+  }
+  if (aHoriz && bHoriz) {
+    return (
+      Math.abs(a1.y - b1.y) < clearance &&
+      Math.max(aMinX, bMinX) <= Math.min(aMaxX, bMaxX) + 1
+    );
+  }
+  if ((aVert && bHoriz) || (aHoriz && bVert)) {
+    const vx = aVert ? a1.x : b1.x;
+    const vMinY = aVert ? aMinY : bMinY;
+    const vMaxY = aVert ? aMaxY : bMaxY;
+    const hy = aHoriz ? a1.y : b1.y;
+    const hMinX = aHoriz ? aMinX : bMinX;
+    const hMaxX = aHoriz ? aMaxX : bMaxX;
+    return (
+      vx >= hMinX - 1 && vx <= hMaxX + 1 && hy >= vMinY - 1 && hy <= vMaxY + 1
+    );
+  }
+  return rectsOverlapWithPad(
+    { x: aMinX, y: aMinY, width: aMaxX - aMinX, height: aMaxY - aMinY },
+    { x: bMinX, y: bMinY, width: bMaxX - bMinX, height: bMaxY - bMinY },
+    clearance,
+  );
+}
+
+function pointToSegmentDistance(
+  px: number,
+  py: number,
+  p1: Point,
+  p2: Point,
+): number {
+  const dx = p2.x - p1.x;
+  const dy = p2.y - p1.y;
+  const lenSq = dx * dx + dy * dy;
+  if (lenSq === 0) return Math.hypot(px - p1.x, py - p1.y);
+  const t = Math.max(
+    0,
+    Math.min(1, ((px - p1.x) * dx + (py - p1.y) * dy) / lenSq),
+  );
+  return Math.hypot(px - (p1.x + t * dx), py - (p1.y + t * dy));
+}
+
+function flattenGroups(groups: PositionedGroup[]): RectBox[] {
+  const boxes: RectBox[] = [];
+  for (const g of groups) {
+    boxes.push({ x: g.x, y: g.y, width: g.width, height: g.height });
+    boxes.push(...flattenGroups(g.children));
+  }
+  return boxes;
+}
+
+function measureEdgeLabelBox(edge: PositionedEdge): RectBox | null {
+  const text = edge.displayLabel ?? edge.label;
+  if (!text || !edge.labelPosition) return null;
+  const metrics = measureMultilineText(
+    text,
+    FONT_SIZES.edgeLabel,
+    FONT_WEIGHTS.edgeLabel,
+  );
+  const width = metrics.width + EDGE_LABEL_PAD_X * 2;
+  const height = metrics.height + EDGE_LABEL_PAD_Y * 2;
+  return {
+    x: edge.labelPosition.x - width / 2,
+    y: edge.labelPosition.y - height / 2,
+    width,
+    height,
+  };
+}
+
+function collapseEndpointMicroJogs(
+  edges: PositionedEdge[],
+  nodeMap: Map<string, PositionedNode>,
+  labelBoxes: Array<RectBox | null>,
+): void {
+  for (let ei = 0; ei < edges.length; ei++) {
+    const edge = edges[ei]!;
+    for (const isStart of [true, false]) {
+      const pts = edge.points;
+      if (pts.length < 4) continue;
+      const node = nodeMap.get(isStart ? edge.source : edge.target);
+      if (!node || !RECT_PORT_SHAPES.has(node.shape)) continue;
+
+      const p0 = isStart ? pts[0]! : pts[pts.length - 1]!;
+      const p1 = isStart ? pts[1]! : pts[pts.length - 2]!;
+      const p2 = isStart ? pts[2]! : pts[pts.length - 3]!;
+      const p3 = isStart ? pts[3]! : pts[pts.length - 4]!;
+
+      const seg0H = Math.abs(p0.y - p1.y) < 0.5 && Math.abs(p0.x - p1.x) > 0.5;
+      const seg1V = Math.abs(p1.x - p2.x) < 0.5 && Math.abs(p1.y - p2.y) > 0.5;
+      const seg2H = Math.abs(p2.y - p3.y) < 0.5 && Math.abs(p2.x - p3.x) > 0.5;
+
+      const seg0V = Math.abs(p0.x - p1.x) < 0.5 && Math.abs(p0.y - p1.y) > 0.5;
+      const seg1H = Math.abs(p1.y - p2.y) < 0.5 && Math.abs(p1.x - p2.x) > 0.5;
+      const seg2V = Math.abs(p2.x - p3.x) < 0.5 && Math.abs(p2.y - p3.y) > 0.5;
+
+      let newEnd: Point | null = null;
+      let horizontalPort = false;
+
+      if (seg0H && seg1V && seg2H) {
+        const jog = Math.abs(p2.y - p1.y);
+        const onLR =
+          Math.abs(p0.x - node.x) < 1 ||
+          Math.abs(p0.x - (node.x + node.width)) < 1;
+        if (
+          jog <= MAX_MICRO_JOG &&
+          onLR &&
+          p2.y >= node.y + PORT_CORNER_MARGIN &&
+          p2.y <= node.y + node.height - PORT_CORNER_MARGIN
+        ) {
+          newEnd = { x: p0.x, y: p2.y };
+          horizontalPort = true;
+        }
+      } else if (seg0V && seg1H && seg2V) {
+        const jog = Math.abs(p2.x - p1.x);
+        const onTB =
+          Math.abs(p0.y - node.y) < 1 ||
+          Math.abs(p0.y - (node.y + node.height)) < 1;
+        if (
+          jog <= MAX_MICRO_JOG &&
+          onTB &&
+          p2.x >= node.x + PORT_CORNER_MARGIN &&
+          p2.x <= node.x + node.width - PORT_CORNER_MARGIN
+        ) {
+          newEnd = { x: p2.x, y: p0.y };
+          horizontalPort = false;
+        }
+      }
+
+      if (!newEnd) continue;
+
+      let conflict = false;
+      for (let oj = 0; oj < edges.length && !conflict; oj++) {
+        if (oj === ei) continue;
+        const oPts = edges[oj]!.points;
+        for (const ep of [oPts[0], oPts[oPts.length - 1]]) {
+          if (!ep) continue;
+          const sameSide = horizontalPort
+            ? Math.abs(ep.x - newEnd.x) < 1 &&
+              Math.abs(ep.y - newEnd.y) < MIN_PORT_GAP
+            : Math.abs(ep.y - newEnd.y) < 1 &&
+              Math.abs(ep.x - newEnd.x) < MIN_PORT_GAP;
+          if (sameSide) {
+            conflict = true;
+            break;
+          }
+        }
+        if (conflict) break;
+        for (let s = 1; s < oPts.length; s++) {
+          if (segmentsConflict(newEnd, p3, oPts[s - 1]!, oPts[s]!, 6)) {
+            conflict = true;
+            break;
+          }
+        }
+      }
+      if (conflict) continue;
+
+      for (const otherNode of nodeMap.values()) {
+        if (otherNode.id === node.id) continue;
+        if (segmentIntersectsRect(newEnd, p3, otherNode, 2)) {
+          conflict = true;
+          break;
+        }
+      }
+      if (conflict) continue;
+
+      for (let oj = 0; oj < labelBoxes.length; oj++) {
+        if (oj === ei || !labelBoxes[oj]) continue;
+        if (segmentIntersectsRect(newEnd, p3, labelBoxes[oj]!, 2)) {
+          conflict = true;
+          break;
+        }
+      }
+      if (conflict) continue;
+
+      edge.points = isStart
+        ? simplifyOrthogonalPoints([newEnd, ...pts.slice(3)])
+        : simplifyOrthogonalPoints([...pts.slice(0, -3), newEnd]);
+    }
+  }
+}
+
+function snapLabelsOntoEdges(
+  edges: PositionedEdge[],
+  nodes: PositionedNode[],
+  groups: PositionedGroup[],
+): void {
+  const placed = edges.map(measureEdgeLabelBox);
+  const groupBoxes = flattenGroups(groups);
+  const headerBoxes: RectBox[] = groupBoxes.map((g) => ({
+    x: g.x,
+    y: g.y,
+    width: g.width,
+    height: GROUP_HEADER_HEIGHT,
+  }));
+
+  for (let i = 0; i < edges.length; i++) {
+    const edge = edges[i]!;
+    const current = placed[i];
+    if (!current || !edge.labelPosition || edge.points.length < 2) continue;
+
+    const candidates: Array<{
+      k: number;
+      p1: Point;
+      p2: Point;
+      len: number;
+      isVert: boolean;
+      dist: number;
+    }> = [];
+    for (let k = 1; k < edge.points.length; k++) {
+      const p1 = edge.points[k - 1]!;
+      const p2 = edge.points[k]!;
+      const isVert = Math.abs(p2.x - p1.x) < 0.5;
+      const isHoriz = Math.abs(p2.y - p1.y) < 0.5;
+      if (!isVert && !isHoriz) continue;
+      candidates.push({
+        k,
+        p1,
+        p2,
+        len: Math.hypot(p2.x - p1.x, p2.y - p1.y),
+        isVert,
+        dist: pointToSegmentDistance(
+          edge.labelPosition.x,
+          edge.labelPosition.y,
+          p1,
+          p2,
+        ),
+      });
+    }
+    candidates.sort((a, b) => a.dist - b.dist || b.len - a.len);
+
+    let chosen: { x: number; y: number; box: RectBox } | null = null;
+    for (const seg of candidates) {
+      const startClearance = seg.k === 1 ? 12 : EDGE_CORNER_RADIUS;
+      const endClearance =
+        seg.k === edge.points.length - 1 ? 12 : EDGE_CORNER_RADIUS;
+      const c1 = seg.isVert ? seg.p1.y : seg.p1.x;
+      const c2 = seg.isVert ? seg.p2.y : seg.p2.x;
+      const lowClearance = c1 <= c2 ? startClearance : endClearance;
+      const highClearance = c1 <= c2 ? endClearance : startClearance;
+      const halfSpan = seg.isVert ? current.height / 2 : current.width / 2;
+      const minC = Math.min(c1, c2) + halfSpan + lowClearance;
+      const maxC = Math.max(c1, c2) - halfSpan - highClearance;
+      if (minC > maxC) continue;
+
+      const projected = seg.isVert
+        ? edge.labelPosition.y
+        : edge.labelPosition.x;
+      const clamped = Math.max(minC, Math.min(maxC, projected));
+      const mid = (minC + maxC) / 2;
+      const span = maxC - minC;
+      const tryCoords = [clamped, mid, minC + span * 0.3, minC + span * 0.7];
+
+      for (const c of tryCoords) {
+        const cx = seg.isVert ? seg.p1.x : c;
+        const cy = seg.isVert ? c : seg.p1.y;
+        const cand: RectBox = {
+          x: cx - current.width / 2,
+          y: cy - current.height / 2,
+          width: current.width,
+          height: current.height,
+        };
+
+        let ok = true;
+        for (const node of nodes) {
+          if (rectsOverlapWithPad(cand, node, 4)) {
+            ok = false;
+            break;
+          }
+        }
+        if (!ok) continue;
+
+        for (const hdr of headerBoxes) {
+          if (rectsOverlapWithPad(cand, hdr, 3)) {
+            ok = false;
+            break;
+          }
+        }
+        if (!ok) continue;
+
+        for (const g of groupBoxes) {
+          const straddleX = (bx: number) =>
+            cand.x < bx - 1 &&
+            cand.x + cand.width > bx + 1 &&
+            cand.y < g.y + g.height &&
+            cand.y + cand.height > g.y;
+          const straddleY = (by: number) =>
+            cand.y < by - 1 &&
+            cand.y + cand.height > by + 1 &&
+            cand.x < g.x + g.width &&
+            cand.x + cand.width > g.x;
+          if (
+            straddleX(g.x) ||
+            straddleX(g.x + g.width) ||
+            straddleY(g.y) ||
+            straddleY(g.y + g.height)
+          ) {
+            ok = false;
+            break;
+          }
+        }
+        if (!ok) continue;
+
+        for (let j = 0; j < placed.length; j++) {
+          if (j === i || !placed[j]) continue;
+          if (rectsOverlapWithPad(cand, placed[j]!, 4)) {
+            ok = false;
+            break;
+          }
+        }
+        if (!ok) continue;
+
+        for (let j = 0; j < edges.length; j++) {
+          if (j === i) continue;
+          const oPts = edges[j]!.points;
+          for (let s = 1; s < oPts.length; s++) {
+            if (segmentIntersectsRect(oPts[s - 1]!, oPts[s]!, cand, 4)) {
+              ok = false;
+              break;
+            }
+          }
+          if (!ok) break;
+        }
+        if (!ok) continue;
+
+        chosen = { x: cx, y: cy, box: cand };
+        break;
+      }
+      if (chosen) break;
+    }
+
+    if (chosen) {
+      edge.labelPosition = { x: chosen.x, y: chosen.y };
+      placed[i] = chosen.box;
+    }
+  }
+}
+
 function elkToPositioned(
   elkResult: ElkNode,
   graph: MermaidGraph,
@@ -1162,6 +1682,9 @@ function elkToPositioned(
       source: originalEdge.source,
       target: originalEdge.target,
       label: originalEdge.label,
+      displayLabel: originalEdge.label
+        ? wrapEdgeLabel(originalEdge.label)
+        : undefined,
       style: originalEdge.style,
       hasArrowStart: originalEdge.hasArrowStart,
       hasArrowEnd: originalEdge.hasArrowEnd,
@@ -1171,9 +1694,10 @@ function elkToPositioned(
     });
   }
 
-  // Reverse back-edge points BEFORE clipping so arrowheads point into target
-  // and endpoints clip against each node's actual shape boundary.
+  // Collapse tiny offset jogs on rectangular node endpoints and reverse
+  // back-edge points BEFORE clipping so arrowheads and bounds stay aligned.
   const nodeMap = new Map(nodes.map((n) => [n.id, n]));
+  collapseEndpointMicroJogs(edges, nodeMap, edges.map(measureEdgeLabelBox));
   for (const edge of edges) {
     const sourceNode = nodeMap.get(edge.source);
     const targetNode = nodeMap.get(edge.target);
@@ -1183,6 +1707,7 @@ function elkToPositioned(
       edge.points = clipEdgeToShape(edge.points, targetNode, false);
     }
   }
+  snapLabelsOntoEdges(edges, nodes, groups);
 
   let minX = Number.POSITIVE_INFINITY;
   let minY = Number.POSITIVE_INFINITY;
@@ -1207,9 +1732,10 @@ function elkToPositioned(
         p.y + ARROW_HEAD.width,
       );
     }
-    if (edge.label && edge.labelPosition) {
+    const labelText = edge.displayLabel ?? edge.label;
+    if (labelText && edge.labelPosition) {
       const m = measureMultilineText(
-        edge.label,
+        labelText,
         FONT_SIZES.edgeLabel,
         FONT_WEIGHTS.edgeLabel,
       );
@@ -1401,10 +1927,27 @@ function renderMultilineText(
 }
 
 function renderGroup(group: PositionedGroup): string {
+  const r = Math.min(
+    GROUP_CORNER_RADIUS,
+    group.width / 2,
+    GROUP_HEADER_HEIGHT / 2,
+  );
+  const gx = group.x;
+  const gy = group.y;
+  const gw = group.width;
+  const gh = GROUP_HEADER_HEIGHT;
+  const headerPath =
+    `M ${formatCoord(gx + r)} ${formatCoord(gy)} ` +
+    `H ${formatCoord(gx + gw - r)} ` +
+    `Q ${formatCoord(gx + gw)} ${formatCoord(gy)} ${formatCoord(gx + gw)} ${formatCoord(gy + r)} ` +
+    `V ${formatCoord(gy + gh)} ` +
+    `H ${formatCoord(gx)} ` +
+    `V ${formatCoord(gy + r)} ` +
+    `Q ${formatCoord(gx)} ${formatCoord(gy)} ${formatCoord(gx + r)} ${formatCoord(gy)} Z`;
   const parts = [
     `<g class="subgraph" data-id="${escapeAttr(group.id)}" data-label="${escapeAttr(group.label)}">`,
-    `  <rect x="${group.x}" y="${group.y}" width="${group.width}" height="${group.height}" rx="0" ry="0" fill="var(--_group-fill)" stroke="var(--_node-stroke)" stroke-width="${STROKE_WIDTHS.outerBox}" />`,
-    `  <rect x="${group.x}" y="${group.y}" width="${group.width}" height="${GROUP_HEADER_HEIGHT}" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="${STROKE_WIDTHS.outerBox}" />`,
+    `  <rect x="${group.x}" y="${group.y}" width="${group.width}" height="${group.height}" rx="${GROUP_CORNER_RADIUS}" ry="${GROUP_CORNER_RADIUS}" fill="var(--_group-fill)" stroke="var(--_inner-stroke)" stroke-width="${STROKE_WIDTHS.outerBox}" />`,
+    `  <path d="${headerPath}" fill="var(--_group-hdr)" stroke="var(--_inner-stroke)" stroke-width="${STROKE_WIDTHS.outerBox}" />`,
     `  ${renderMultilineText(
       group.label,
       group.x + 12,
@@ -1418,9 +1961,53 @@ function renderGroup(group: PositionedGroup): string {
   return parts.join("\n");
 }
 
+function formatCoord(value: number): string {
+  const rounded = Math.round(value * 100) / 100;
+  return Object.is(rounded, -0) ? "0" : String(rounded);
+}
+
+function buildRoundedEdgePath(points: Point[], radius: number): string {
+  if (points.length < 2) return "";
+  const first = points[0]!;
+  const last = points[points.length - 1]!;
+  if (points.length === 2) {
+    return `M ${formatCoord(first.x)} ${formatCoord(first.y)} L ${formatCoord(last.x)} ${formatCoord(last.y)}`;
+  }
+
+  const parts = [`M ${formatCoord(first.x)} ${formatCoord(first.y)}`];
+  for (let i = 1; i < points.length - 1; i++) {
+    const prev = points[i - 1]!;
+    const curr = points[i]!;
+    const next = points[i + 1]!;
+    const dx1 = curr.x - prev.x;
+    const dy1 = curr.y - prev.y;
+    const len1 = Math.hypot(dx1, dy1);
+    const dx2 = next.x - curr.x;
+    const dy2 = next.y - curr.y;
+    const len2 = Math.hypot(dx2, dy2);
+    const r = Math.min(radius, len1 / 2, len2 / 2);
+
+    if (r < 0.5 || len1 === 0 || len2 === 0) {
+      parts.push(`L ${formatCoord(curr.x)} ${formatCoord(curr.y)}`);
+      continue;
+    }
+
+    const startX = curr.x - (dx1 / len1) * r;
+    const startY = curr.y - (dy1 / len1) * r;
+    const endX = curr.x + (dx2 / len2) * r;
+    const endY = curr.y + (dy2 / len2) * r;
+    parts.push(
+      `L ${formatCoord(startX)} ${formatCoord(startY)}`,
+      `Q ${formatCoord(curr.x)} ${formatCoord(curr.y)} ${formatCoord(endX)} ${formatCoord(endY)}`,
+    );
+  }
+  parts.push(`L ${formatCoord(last.x)} ${formatCoord(last.y)}`);
+  return parts.join(" ");
+}
+
 function renderEdge(edge: PositionedEdge): string {
   if (edge.points.length < 2) return "";
-  const pathData = edge.points.map((p) => `${p.x},${p.y}`).join(" ");
+  const pathData = buildRoundedEdgePath(edge.points, EDGE_CORNER_RADIUS);
   const dashArray = edge.style === "dotted" ? ' stroke-dasharray="4 4"' : "";
   const baseWidth =
     edge.style === "thick"
@@ -1447,22 +2034,23 @@ function renderEdge(edge: PositionedEdge): string {
     `data-arrow-end="${edge.hasArrowEnd}"`,
   ];
   if (edge.label) attrs.push(`data-label="${escapeAttr(edge.label)}"`);
-  return `<polyline ${attrs.join(" ")} points="${pathData}" fill="none" stroke="${strokeColor}" stroke-width="${strokeWidth}"${dashArray}${markers} />`;
+  return `<path ${attrs.join(" ")} d="${pathData}" fill="none" stroke="${strokeColor}" stroke-width="${strokeWidth}" stroke-linejoin="round"${dashArray}${markers} />`;
 }
 
 function renderEdgeLabel(edge: PositionedEdge): string {
   const mid = edge.labelPosition ?? edgeMidpoint(edge.points);
   const label = edge.label!;
+  const displayLabel = edge.displayLabel ?? label;
   const metrics = measureMultilineText(
-    label,
+    displayLabel,
     FONT_SIZES.edgeLabel,
     FONT_WEIGHTS.edgeLabel,
   );
   const bgWidth = metrics.width + EDGE_LABEL_PAD_X * 2;
   const bgHeight = metrics.height + EDGE_LABEL_PAD_Y * 2;
-  const rect = `<rect x="${mid.x - bgWidth / 2}" y="${mid.y - bgHeight / 2}" width="${bgWidth}" height="${bgHeight}" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />`;
+  const rect = `<rect x="${mid.x - bgWidth / 2}" y="${mid.y - bgHeight / 2}" width="${bgWidth}" height="${bgHeight}" rx="4" ry="4" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />`;
   const text = renderMultilineText(
-    label,
+    displayLabel,
     mid.x,
     mid.y,
     FONT_SIZES.edgeLabel,
@@ -1545,7 +2133,7 @@ function renderNodeShape(node: PositionedNode): string {
     }
     case "rectangle":
     default:
-      return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="0" ry="0" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" />`;
+      return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" ry="3" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" />`;
   }
 }
 
