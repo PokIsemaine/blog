@@ -49,6 +49,7 @@ export interface ReviewFileFacts {
   tldr: TldrFact[];
   tldrMalformed: boolean;
   hasImages: boolean;
+  hasMermaidFigures: boolean;
   hasInteractiveFigures: boolean;
   hasTables: boolean;
   hasHeadings: boolean;
@@ -192,6 +193,38 @@ function hasMarkdownList(source: string) {
   return /^\s*(?:[-*+]|\d+[.)])\s+\S/m.test(source);
 }
 
+function hasMermaidFence(source: string): boolean {
+  const body = source.replace(/^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/, "");
+  let fenceChar: "`" | "~" | null = null;
+  let fenceLen = 0;
+
+  for (const line of body.split(/\r?\n/)) {
+    if (fenceChar === null) {
+      const open = /^[ \t]*(`{3,}|~{3,})([^\n]*)$/.exec(line);
+      if (!open) continue;
+      const marker = open[1];
+      const info = open[2];
+      // CommonMark: backtick fence info strings cannot contain backticks.
+      if (marker[0] === "`" && info.includes("`")) continue;
+      fenceChar = marker[0] as "`" | "~";
+      fenceLen = marker.length;
+      const lang = info.trim().split(/\s+/)[0]?.toLowerCase() ?? "";
+      if (lang === "mermaid") return true;
+      continue;
+    }
+
+    const closePattern = new RegExp(
+      `^[ \\t]*${fenceChar}{${fenceLen},}[ \\t]*$`,
+    );
+    if (closePattern.test(line)) {
+      fenceChar = null;
+      fenceLen = 0;
+    }
+  }
+
+  return false;
+}
+
 export function inspectReviewFile(
   file: string,
   source: string,
@@ -243,6 +276,8 @@ export function inspectReviewFile(
       `|(?:the|this|our)\\s+(?:[a-z][a-z-]*\\s+){0,3}(?:change|configuration|optimization|migration|upgrade|fix|switch|approach|implementation)\\b[^。！？.!?\\n]{0,40}\\b(?:improved|reduced|increased|cut|dropped|lowered|raised|sped up|slowed down)\\b`,
     "i",
   ).test(visible);
+  const hasMermaidFigures =
+    hasMermaidFence(source) || /<MermaidDiagram(?:\s|\/?>)/.test(visible);
   return {
     file,
     included: true,
@@ -256,7 +291,9 @@ export function inspectReviewFile(
       /<(?:ArticleImage|ScrollableFigure|AnimatedImage|img|svg|figure)\b/i.test(
         visible,
       ) ||
+      hasMermaidFigures ||
       hasInteractiveFigures,
+    hasMermaidFigures,
     hasInteractiveFigures,
     hasTables: hasMarkdownTable(visible),
     hasHeadings: hasMarkdownHeading(visible),
@@ -391,6 +428,7 @@ export function reviewFactsForPrompt(
         blocks: facts.tldr,
       },
       hasImages: facts.hasImages,
+      hasMermaidFigures: facts.hasMermaidFigures,
       hasInteractiveFigures: facts.hasInteractiveFigures,
       hasTables: facts.hasTables,
       hasHeadings: facts.hasHeadings,

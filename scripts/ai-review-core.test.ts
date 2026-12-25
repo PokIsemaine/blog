@@ -8,6 +8,7 @@ import {
   EXPERIMENT_MATERIALS_RULE,
   articleCoverageIssues,
   inspectReviewFile,
+  reviewFactsForPrompt,
   ruleApplicability,
   experimentReviewSections,
 } from "./ai-review-core";
@@ -182,6 +183,87 @@ test("repository image and table wrappers enable their presentation rules", () =
     const facts = inspectReviewFile(articleFile, `<${component} lang="zh" />`);
     assert.equal(facts.hasTables, true, component);
     assert.equal(facts.hasImages, false);
+  }
+});
+
+test("mermaid fences and MermaidDiagram enable figure rules without triggering interactive rules", () => {
+  const cases = [
+    ["backtick fence", "```mermaid\nflowchart LR\n  A --> B\n```"],
+    ["tilde fence", "~~~mermaid\nflowchart TB\n  A --> B\n~~~"],
+    [
+      "fence with meta",
+      '```mermaid title="整体架构" caption="控制面与数据面关系"\nflowchart LR\n  A --> B\n```',
+    ],
+    ["component", '<MermaidDiagram svg="<svg />" />'],
+    ["component with props", '<MermaidDiagram svg="<svg />" title="图 1" />'],
+    [
+      "fence inside JSX",
+      "<Tab>\n\n```mermaid\nflowchart LR\n  A --> B\n```\n\n</Tab>",
+    ],
+  ] as const;
+
+  for (const [label, source] of cases) {
+    const facts = inspectReviewFile(articleFile, source);
+    assert.equal(facts.hasMermaidFigures, true, label);
+    assert.equal(facts.hasImages, true, label);
+    assert.equal(facts.hasInteractiveFigures, false, label);
+    for (const name of [
+      "image",
+      "architecture-diagram",
+      "method-diagram",
+      "experiment-plot",
+    ]) {
+      assert.equal(
+        ruleApplicability(
+          `review-rules/05-presentation/figures/${name}.md`,
+          facts,
+        ),
+        true,
+        `${label} -> ${name}`,
+      );
+    }
+    assert.equal(
+      ruleApplicability(
+        "review-rules/05-presentation/figures/interactive-figure.md",
+        facts,
+      ),
+      false,
+      `${label} -> interactive-figure`,
+    );
+    const promptFacts = reviewFactsForPrompt(
+      [{ file: articleFile, role: "article", facts }],
+      ["review-rules/05-presentation/figures/image.md"],
+      {
+        contentComplete: true,
+        diffComplete: true,
+        omittedFiles: [],
+        diffTruncatedFiles: [],
+      },
+    );
+    assert.equal(promptFacts.files[0].hasMermaidFigures, true, label);
+  }
+
+  const nonTriggers = [
+    ["ts fence", "```ts\nconst x = 1;\n```"],
+    ["bash fence", "~~~bash\necho mermaid\n~~~"],
+    [
+      "nested inside 4-backtick md",
+      "````md\n```mermaid\nflowchart LR\n  A --> B\n```\n````",
+    ],
+    ["mermaid-js fence", "```mermaid-js\nflowchart LR\n```"],
+    ["inline mermaid", "正文里提到 `mermaid` 语法。"],
+    ["inline component", "正文里提到 `<MermaidDiagram />` 组件。"],
+  ] as const;
+
+  for (const [label, source] of nonTriggers) {
+    const facts = inspectReviewFile(articleFile, source);
+    assert.equal(facts.hasMermaidFigures, false, label);
+    assert.equal(facts.hasImages, false, label);
+    assert.equal(
+      ruleApplicability("review-rules/05-presentation/figures/image.md", facts),
+      false,
+      label,
+    );
   }
 });
 
