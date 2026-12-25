@@ -213,6 +213,50 @@ aside a {
   font-size: 14px;
   line-height: 1.55;
 }
+.mermaid-diagram {
+  margin: 28px 0;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.mermaid-diagram svg {
+  display: block;
+  max-width: none;
+  height: auto;
+  margin: 0 auto;
+  --bg: var(--color-fd-background);
+  --fg: var(--ink);
+  --_text: var(--ink);
+  --_text-sec: var(--muted);
+  --_text-muted: var(--muted);
+  --_text-faint: color-mix(in srgb, var(--ink) 35%, var(--color-fd-background));
+  --_line: color-mix(in srgb, var(--ink) 45%, var(--color-fd-background));
+  --_arrow: var(--accent);
+  --_node-fill: var(--surface);
+  --_node-stroke: color-mix(in srgb, var(--ink) 28%, var(--border));
+  --_group-fill: color-mix(
+    in srgb,
+    var(--soft) 55%,
+    var(--color-fd-background)
+  );
+  --_group-hdr: var(--soft);
+  --_inner-stroke: var(--border);
+  --_key-badge: var(--soft);
+}
+.mermaid-diagram svg text {
+  font-family:
+    system-ui,
+    -apple-system,
+    sans-serif;
+}
+.mermaid-diagram svg .mono {
+  font-family: "Cascadia Code", Consolas, ui-monospace, monospace;
+}
+@media (max-width: 700px) {
+  .mermaid-diagram svg {
+    margin: 0;
+  }
+}
 .prose table {
   min-width: 720px;
 }
