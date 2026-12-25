@@ -1,4 +1,5 @@
 import { defineCollections, defineConfig } from "fumadocs-mdx/config";
+import { remarkMermaid } from "./src/lib/remark-mermaid";
 import { articleSchema } from "./src/lib/schema";
 export const blog = defineCollections({
   type: "doc",
@@ -6,4 +7,8 @@ export const blog = defineCollections({
   files: ["**/*.mdx"],
   schema: articleSchema,
 });
-export default defineConfig();
+export default defineConfig({
+  mdxOptions: {
+    remarkPlugins: [remarkMermaid],
+  },
+});
