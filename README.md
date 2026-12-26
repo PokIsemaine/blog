@@ -45,15 +45,14 @@ New articles start with **one Chinese draft** by default. The repository workflo
 
 Actual human decisions and tasks are marked `[Human-in-the-Loop]` and split by trigger, assistant preparation, minimum input and resume condition. Follow [the shared convention](.agents/skills/README.md#human-in-the-loop-的标记与减负); reuse existing authorization and let the assistant perform routine verification.
 
-The authoring workflow has three layers inside each article directory:
+The authoring workflow has two layers inside each article directory (standalone `flow.md` is retired):
 
 ```text
-discussion.md   messy working discussion: questions, sources, hypotheses, alternatives, rejected material
-flow.md         confirmed core and section flow with evidence; paragraph outline after confirmation
-zh.mdx/en.mdx   publishable body: only core and supporting content selected from the flow
+discussion.md         working discussion, sources, hypotheses, alternatives, rejected material, and ## Flow outline
+article-{zh,en}.mdx   publishable body: only core and supporting content selected from the confirmed ## Flow
 ```
 
-`discussion.md` and `flow.md` are non-publishable working files. The content collection only compiles `.mdx`, validation ignores these two `.md` files, and AI review only reviews changed article `.mdx` files. Do not edit the body during discussion. When the article's main line changes, update the flow and reconfirm it before changing the body.
+`discussion.md` is a non-publishable working file. The content collection only compiles `.mdx`, validation ignores `discussion.md` (and warns on legacy `flow.md` / `{zh,en}.mdx` during migration), and AI review only reviews changed article `.mdx` files. Do not edit the body during discussion. When the article's main line changes, update `## Flow` in `discussion.md` and reconfirm it before changing the body.
 
 Before choosing a stable slug or drafting, choose and declare the article type:
 
@@ -68,7 +67,19 @@ For articles that report experiments or practice evaluation results, use `.agent
 
 To revise expression without changing facts, evidence, scope, or the main spine, use `.agents/skills/capabilities/content-expression-ablation/SKILL.md`.
 
-An article lives at `content/blog/<stable-id>/`, with the publishable bodies in `{zh,en}.mdx`. Both bodies use the **same slug**. A slug is both URL identity and discussion identity: treat it as permanent. No requirement couples publication status across languages.
+An article lives at `content/blog/<stable-id>/`, with the publishable bodies in `article-{zh,en}.mdx` (legacy `{zh,en}.mdx` remain temporarily supported with deprecation warnings during migration). Both bodies use the **same slug**. A slug is both URL identity and discussion identity: treat it as permanent. No requirement couples publication status across languages.
+
+Optional `series` metadata (`id` and `order`) groups related articles into a collapsible `<SeriesNav>` directory with previous/next `<SeriesPager>` links. Add an optional `content/blog/series.yaml` manifest to declare localized series titles, descriptions, and planned (unpublished) entries:
+
+```yaml
+series:
+  - id: gpu-platform
+    title: { zh: "模型算力平台", en: "GPU Platform" }
+    items:
+      - slug: gpu-sharing
+        order: 1
+        title: { zh: "一张 GPU 怎么分", en: "Sharing one GPU" }
+```
 
 Article-specific data snapshots can live under `content/blog/<stable-id>/data/`.
 Content validation and export tests ignore that directory; components can import
@@ -220,8 +231,9 @@ The webpack build is explicit. On the tested Windows export, Next's client-route
 ## Layout
 
 - `content/blog/<id>/`: article working files and published bodies.
-- `content/blog/<id>/discussion.md` and `flow.md`: non-publishable discussion and confirmed thinking flow.
-- `content/blog/<id>/{en,zh}.mdx`: content and language-specific metadata.
+- `content/blog/<id>/discussion.md`: non-publishable discussion, sources, learning path, and confirmed `## Flow` outline (`flow.md` is retired).
+- `content/blog/<id>/article-{en,zh}.mdx`: content and language-specific metadata (legacy `{en,zh}.mdx` temporarily supported with deprecation warnings).
+- `content/blog/series.yaml`: optional series catalog for `<SeriesNav>` / `<SeriesPager>`.
 - `source.config.ts`, `src/lib/schema.ts`: Fumadocs collection and shared schema.
 - `src/app/`: statically generated language lists and article pages.
 - `src/components/blog/`: navigation and giscus integration.
@@ -282,6 +294,7 @@ The centralized `src/components/blog/mdx.tsx` mapping extends `fumadocs-ui/mdx`.
 - Headings: permalink anchors, copy-anchor buttons and section search links.
 - Tables: native responsive overflow wrapper.
 - `Callout`: `title` and `type` (`info`, `warn`, `error`, `success`, `idea`). TL;DR reuses this component.
+- `Note`: collapsible secondary note block (native `<details>`, default collapsed, zero client JS) for pinned system versions, environment scope, or caveats that should not clutter the prose, e.g. `<Note title="核验基线">...</Note>`. Accepts nested `<Cite id="..." />` markers.
 - `Tabs` / `Tab`: `items={["SQL", "Python"]}` with a `<Tab>` per item.
 - `Steps` / `Step`: numbered workflows.
 - `Accordions` / `Accordion`: expandable details.
@@ -319,7 +332,11 @@ Smaller screens, printing and browsers without JavaScript use a normal bibliogra
 
 Entries that neither language cites stay in `references.bib`; they are not rendered, and `npm run validate` prints a warning that names them so the author can keep or remove them deliberately.
 
-`npm run validate` parses `references.bib`, checks required metadata, duplicate keys, URL schemes and unresolved or dynamic citation markers using the MDX syntax tree, excluding code examples and comments. This checks correspondence only; it does not fetch sources or establish that a citation supports a claim. The [citation review rules](review-rules/06-other/citation.md) separately check source identity, faithful attribution, relevant versions, correspondence with the body and the limits of source verification. New numbered checks are discovered automatically by the existing reviewer and included in its per-check ledger and statistics.
+`npm run validate` validates article metadata (rejecting legacy frontmatter `references`), `series.yaml`, `references.bib`, citations, local image/GIF rules, quantitative figure/Mermaid complexity warnings (`scripts/figure-metrics.ts`), and skill frontmatter/line-count budgets (`scripts/skill-policy.ts`: `capabilities` ≤ 60 lines, `workflow` ≤ 80 lines). It does not fetch sources or establish that a citation supports a claim.
+
+AI review runs five orthogonal specialist dimensions in parallel (`reviewer-structure`, `reviewer-evidence`, `reviewer-expression`, `reviewer-presentation`, `reviewer-occam`), bounded by `AI_REVIEW_CONCURRENCY` (default `4`). Each specialist loads only its scoped rules (32,000-character limit per batch) plus full article context and `REVIEW_FACTS.files[].mermaidDiagrams`. Settle all in-flight batches before failing so any established `reject` is preserved.
+
+No GitHub issue form templates are required: when an issue is sparse or lacks primary sources, run `topic-intake` (`.agents/skills/capabilities/topic-intake/SKILL.md`) to clarify scope, gather 3–6 read primary sources, and diagnose familiarity; if unfamiliar, enter `guided-learning` (`.agents/skills/capabilities/guided-learning/SKILL.md`) before drafting.
 
 ### Review rules
 

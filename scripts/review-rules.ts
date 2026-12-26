@@ -267,6 +267,111 @@ export function renderRuleChecks(checks: RuleCheck[]) {
     .join("\n\n");
 }
 
+export type SpecialistId =
+  "structure" | "evidence" | "expression" | "presentation" | "occam";
+
+export interface SpecialistDefinition {
+  id: SpecialistId;
+  label: string;
+  focus: string;
+}
+
+export const REVIEW_SPECIALISTS: readonly SpecialistDefinition[] = [
+  {
+    id: "structure",
+    label: "reviewer-structure",
+    focus:
+      "Article core, thesis, scope, non-experiment sections, content focus (minimizing incidental boundary cases/config values outside implementation articles), and paragraph organization.",
+  },
+  {
+    id: "evidence",
+    label: "reviewer-evidence",
+    focus:
+      "Experiments, materials/reproducibility, ablation, evidence support, statistics, and citation traceability.",
+  },
+  {
+    id: "expression",
+    label: "reviewer-expression",
+    focus:
+      "Sentence clarity, syntax, cohesion, mathematical notation, and terminology discipline (avoiding jargon pile-ups and removing unnecessary terms).",
+  },
+  {
+    id: "presentation",
+    label: "reviewer-presentation",
+    focus:
+      "Tables, figures, Mermaid diagram audit, and quantitative complexity metrics provided in REVIEW_FACTS.files[].mermaidDiagrams.",
+  },
+  {
+    id: "occam",
+    label: "reviewer-occam",
+    focus:
+      "Independent Occam's razor deletion test: prune unnecessary concepts, layers, redundancies, and detours while strictly preserving boundary conditions, evidence, counterexamples, and failure costs.",
+  },
+];
+
+export interface SpecialistRuleBatch extends SpecialistDefinition {
+  part: number;
+  totalParts: number;
+  checks: RuleCheck[];
+}
+
+const EVIDENCE_GROUPS = new Set([
+  "RR-SEC-EXPERIMENTS",
+  "RR-SEC-EXPERIMENT-MATERIALS",
+  "RR-SEC-EXPERIMENT-ABLATION",
+  "RR-OTH-EVIDENCE",
+  "RR-OTH-STATISTICS",
+  "RR-OTH-CITATION",
+  "RR-OTH-ABLATION",
+]);
+
+function assignSpecialist(check: RuleCheck): SpecialistId {
+  if (check.group === "RR-OTH-OCCAM") return "occam";
+  if (EVIDENCE_GROUPS.has(check.group)) return "evidence";
+  if (check.category === "SEN" || check.group === "RR-OTH-TERMINOLOGY")
+    return "expression";
+  if (check.category === "TBL" || check.category === "FIG")
+    return "presentation";
+  return "structure";
+}
+
+/**
+ * Partition eligible model checks across orthogonal specialist reviewers so
+ * each dimension runs independently in parallel; split any specialist over `size`.
+ */
+export function specialistRuleBatches(
+  checks: RuleCheck[],
+  size = 20,
+): SpecialistRuleBatch[] {
+  if (!Number.isInteger(size) || size < 1 || size > 20)
+    throw new Error("Invalid review batch size");
+  const eligible = checks.filter(
+    (c) => c.engine === "model" && c.result !== "不适用",
+  );
+  const grouped = new Map<SpecialistId, RuleCheck[]>();
+  for (const check of eligible) {
+    const id = assignSpecialist(check);
+    const list = grouped.get(id) ?? [];
+    list.push(check);
+    grouped.set(id, list);
+  }
+  const batches: SpecialistRuleBatch[] = [];
+  for (const specialist of REVIEW_SPECIALISTS) {
+    const members = grouped.get(specialist.id);
+    if (!members?.length) continue;
+    const totalParts = Math.ceil(members.length / size);
+    for (let part = 0; part < totalParts; part++) {
+      batches.push({
+        ...specialist,
+        part: part + 1,
+        totalParts,
+        checks: members.slice(part * size, (part + 1) * size),
+      });
+    }
+  }
+  return batches;
+}
+
 // Full article context is supplied to every batch; only the scored checks differ.
 export function modelRuleBatches(checks: RuleCheck[], size = 20) {
   if (!Number.isInteger(size) || size < 1 || size > 20)

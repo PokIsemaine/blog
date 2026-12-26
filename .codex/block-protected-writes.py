@@ -2,7 +2,7 @@ import json
 import re
 import sys
 
-PROTECTED = re.compile(r"content/blog/[^ \t\r\n]*/(flow\.md|zh\.mdx|en\.mdx)")
+PROTECTED = re.compile(r"content/blog/[^ \t\r\n]*/(flow\.md|(?:article-)?(?:zh|en)\.mdx)")
 WRITE_TOKENS = re.compile(r">>|(?<![0-9])>|tee |sed -i|cp |mv |install |dd |truncate|touch |rm |python|perl|node |ruby")
 REDIRECT_NOISE = re.compile(r"[0-9]+>&[0-9]+|[0-9]+>/dev/null|&>")
 
@@ -29,9 +29,10 @@ def main():
     command = tool_input.get("command", "") if isinstance(tool_input, dict) else ""
     if is_blocked(payload.get("tool_name", ""), command):
         reason = (
-            "Blocked by the blog authoring boundary (#162): agents must not "
-            "create or modify content/blog/<slug>/flow.md, zh.mdx, or en.mdx. "
-            "Put research, proposals, and review findings in discussion.md instead."
+            "Blocked by the blog authoring boundary (#162/#181): agents must not "
+            "create or modify content/blog/<slug>/article-{zh,en}.mdx (or legacy "
+            "flow.md, zh.mdx, en.mdx). Put research, outlines, proposals, and review "
+            "findings in discussion.md (plus references.bib / data/) instead."
         )
         print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": reason}}))
     else:

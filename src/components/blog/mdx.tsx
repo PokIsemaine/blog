@@ -5,6 +5,7 @@ import { Accordion, Accordions } from "fumadocs-ui/components/accordion";
 import { ArticleImage } from "./article-image";
 import { AnimatedImage } from "./animated-image";
 import { MermaidDiagram } from "./mermaid-diagram";
+import { Note } from "./note";
 import Link from "./site-link";
 export const mdxComponents = {
   ...defaultComponents,
@@ -12,6 +13,7 @@ export const mdxComponents = {
   img: ArticleImage,
   AnimatedImage,
   MermaidDiagram,
+  Note,
   Tabs,
   Tab,
   Steps,

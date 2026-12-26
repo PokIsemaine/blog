@@ -4,7 +4,7 @@ Review-Status: {{status}}
 
 - 审查版本：{{revision}}
 - 审查范围：{{scope}}
-- Reviewer-Agent：填写执行本次 review 的独立 agent 身份（须与作者不同，见 AGENTS.md；同一 agent 自审无效；CI AI review 填写 `AI review (independent system)`）
+- Reviewer-Agent：填写执行本次 review 的独立 agent 身份（须与作者不同，见 AGENTS.md；并行独立审计时列出全部维度，如 `reviewer-structure + reviewer-evidence + reviewer-expression + reviewer-presentation + reviewer-occam`；同一 agent 自审无效；CI AI review 由脚本填入 `AI review (...)`）
 - 作者-Agent：填写被审变更的作者 agent 或人员身份
 
 ## 审查统计

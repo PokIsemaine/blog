@@ -18,16 +18,52 @@ date: 2026-12-01
 Article body.
 `;
 
-test("validateContent ignores discussion and flow working files", async (t) => {
-  const root = await mkdtemp(join(tmpdir(), "working-files-"));
+test("validateContent accepts canonical article-en.mdx and discussion.md with no warnings", async (t) => {
+  const root = await mkdtemp(join(tmpdir(), "working-files-canonical-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const dir = join(root, "working-files");
+  await mkdir(dir);
+  await writeFile(join(dir, "article-en.mdx"), article);
+  await writeFile(join(dir, "discussion.md"), "# Discussion and outline\n");
+
+  const warnings: string[] = [];
+  assert.equal(
+    await validateContent(root, (message) => warnings.push(message)),
+    1,
+  );
+  assert.deepEqual(warnings, []);
+});
+
+test("validateContent accepts legacy en.mdx and retired flow.md with deprecation warnings", async (t) => {
+  const root = await mkdtemp(join(tmpdir(), "working-files-legacy-"));
   t.after(() => rm(root, { recursive: true, force: true }));
   const dir = join(root, "working-files");
   await mkdir(dir);
   await writeFile(join(dir, "en.mdx"), article);
   await writeFile(join(dir, "discussion.md"), "# Messy discussion\n");
-  await writeFile(join(dir, "flow.md"), "# Confirmed flow\n");
+  await writeFile(join(dir, "flow.md"), "# Legacy flow\n");
 
-  assert.equal(await validateContent(root), 1);
+  const warnings: string[] = [];
+  assert.equal(
+    await validateContent(root, (message) => warnings.push(message)),
+    1,
+  );
+  assert.ok(warnings.some((w) => /flow\.md is retired/.test(w)));
+  assert.ok(warnings.some((w) => /rename to article-en\.mdx/.test(w)));
+});
+
+test("validateContent rejects duplicate canonical and legacy language files", async (t) => {
+  const root = await mkdtemp(join(tmpdir(), "duplicate-lang-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const dir = join(root, "working-files");
+  await mkdir(dir);
+  await writeFile(join(dir, "en.mdx"), article);
+  await writeFile(join(dir, "article-en.mdx"), article);
+
+  await assert.rejects(
+    () => validateContent(root, () => {}),
+    /duplicate language file for en/,
+  );
 });
 
 test("validateContent still rejects unknown files in an article directory", async (t) => {
@@ -35,11 +71,11 @@ test("validateContent still rejects unknown files in an article directory", asyn
   t.after(() => rm(root, { recursive: true, force: true }));
   const dir = join(root, "working-files");
   await mkdir(dir);
-  await writeFile(join(dir, "en.mdx"), article);
+  await writeFile(join(dir, "article-en.mdx"), article);
   await writeFile(join(dir, "notes.txt"), "Unexpected\n");
 
   await assert.rejects(
-    () => validateContent(root),
+    () => validateContent(root, () => {}),
     /Unexpected file: notes\.txt/,
   );
 });

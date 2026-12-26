@@ -4,11 +4,11 @@
 
 ## 统一约定
 
-- **所有 skill：** 明确触发条件、输入、输出、任务边界和完成条件；完成的是当前任务要求的交付，不默认扩成完整文章或实验。
+- **所有 skill：** 明确触发条件、输入、输出、任务边界和完成条件；保持单一职责，按渐进披露将细节下沉至 `references/`。`npm run validate` 强制校验行数上限（`capabilities` ≤ 60 行，`workflow` ≤ 80 行）及 frontmatter `name` 与目录一致（见 `scripts/skill-policy.ts`）。非内容改动优先复用现有依赖与成熟最佳实践（见根目录 [AGENTS.md](../../AGENTS.md#non-content-engineering-principle)）。
 - **Workflow：** 编排阶段顺序、分支、确认节点与交接；写明何时调用哪个 capability skill，以及接收什么结果。没有必要的 capability 调用时不强行拆分。
 - **Capability skill：** 围绕一个明确子任务返回可核对结果，可以包含多个步骤，不接管整个文章生命周期。
 - **规则与模板：** 内容验收及禁止/建议强度由 [review-rules](../../review-rules/README.md) 定义；可复制模板放 [example](../../example/)，skill 说明何时采用。方法步骤和输入输出留在 skill，不重复维护另一份内容规则。
-- **生成前的目标：** 写 flow、正文、图表或局部编辑前，按下方[生成前的验收目标](#生成前的验收目标)把适用规则转成当前任务的具体目标、证据和检查方式；随共享 skill 或工具调用传递，交付时按同一目标复核。复用现有记录，不增加确认节点。
+- **生成前的目标：** 写大纲（`discussion.md` 中的 `## Flow`）、正文、图表或局部编辑前，按下方[生成前的验收目标](#生成前的验收目标)把适用规则转成当前任务的具体目标、证据和检查方式；随共享 skill 或工具调用传递，交付时按同一目标复核。复用现有记录，不增加确认节点。
 - **授权与依赖：** 沿用已有任务授权，不重复确认、不自行扩张。依赖缺失时说明未完成部分，提供能执行的替代路径；计划、静态核对和实际运行分别报告。
 - **人的参与：** 流程中实际依赖人的决定、信息、权限操作或实验评价时，用字面 `[Human-in-the-Loop]` 标出，按下方约定逐项拆分；自动核对与工具执行不标为人的任务。
 
@@ -56,6 +56,8 @@ Review 规则也用于确定首稿目标。在生成或修改 flow、正文、�
 | Skill                                                                            | 输入 → 输出                                                         | 责任边界                                       |
 | -------------------------------------------------------------------------------- | ------------------------------------------------------------------- | ---------------------------------------------- |
 | [brainstorming](capabilities/brainstorming/SKILL.md)                             | 模糊选题或设计 → 2–3 个方向卡、推荐与缺口                           | 只做方向发散；确认沿用调用方已有门             |
+| [topic-intake](capabilities/topic-intake/SKILL.md)                               | 低信息/少资料 issue → 一手来源、认知诊断题与分流结论                | 不写正文；不依赖 issue 模板；不熟悉转学习      |
+| [guided-learning](capabilities/guided-learning/SKILL.md)                         | 认知缺口 + 一手资料 → `discussion.md` 学习路径与掌握度退出判断      | 只带学与检验；不修改正文 `article-{zh,en}.mdx` |
 | [content-expression-ablation](capabilities/content-expression-ablation/SKILL.md) | 稳定文本、受保护信息 → 保真编辑及检查                               | 只处理表达；完整实验交回 workflow              |
 | [grilling](capabilities/grilling/SKILL.md)                                       | 待压测对象与已知事实 → 决策清单、未定缺口与下一步                   | 只追问；事实自己查，不替作者决策               |
 | [knowledge-gap-issue](capabilities/knowledge-gap-issue/SKILL.md)                 | 陌生概念与上下文 → 解释、归位、草稿或 issue                         | 不因“不懂”自动授权外部写入；不跨讨论阶段改正文 |
