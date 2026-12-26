@@ -1,4 +1,4 @@
-import { renderMermaidSvg } from "./mermaid";
+import { validateMermaidSource } from "./mermaid";
 
 type MdastNode = {
   type: string;
@@ -48,7 +48,7 @@ export function parseMermaidMeta(meta?: string | null): MermaidMeta {
   return result;
 }
 
-function makeMermaidElement(svg: string, meta?: MermaidMeta): MdastNode {
+function makeMermaidElement(code: string, meta?: MermaidMeta): MdastNode {
   const attributes: Array<{
     type: "mdxJsxAttribute";
     name: string;
@@ -56,8 +56,8 @@ function makeMermaidElement(svg: string, meta?: MermaidMeta): MdastNode {
   }> = [
     {
       type: "mdxJsxAttribute",
-      name: "svg",
-      value: svg,
+      name: "code",
+      value: code,
     },
   ];
   if (meta?.title) {
@@ -82,45 +82,33 @@ function makeMermaidElement(svg: string, meta?: MermaidMeta): MdastNode {
   };
 }
 
-function hashFilePrefix(input: string): string {
-  let hash = 0x811c9dc5;
-  for (let i = 0; i < input.length; i++) {
-    hash ^= input.charCodeAt(i);
-    hash = Math.imul(hash, 0x01000193);
-  }
-  return (hash >>> 0).toString(36);
-}
-
 /**
- * Remark plugin that pre-renders ```mermaid fenced code blocks into static inline
- * SVG via <MermaidDiagram /> at build time, leaving all other code blocks intact.
+ * Remark plugin that validates ```mermaid fenced code blocks at build time and
+ * replaces them with <MermaidDiagram code={...} /> for on-demand client rendering,
+ * leaving all other code blocks intact and keeping Mermaid source out of search indexes.
  */
 export function remarkMermaid(options: RemarkMermaidOptions = {}) {
   const targetLang = options.lang ?? "mermaid";
 
   return (tree: MdastNode, file?: VFileLike) => {
     const filePath = file?.path;
-    const fileHash = hashFilePrefix(filePath ?? "mermaid");
-    let diagramIndex = 0;
 
     const visit = (node: MdastNode) => {
       if (!Array.isArray(node.children)) return;
       for (let i = 0; i < node.children.length; i++) {
         const child = node.children[i];
         if (child.type === "code" && child.lang === targetLang) {
-          diagramIndex++;
           const line = child.position?.start?.line;
           const location = filePath
             ? `${filePath}:${line ?? 1}`
             : line
               ? `line ${line}`
               : undefined;
-          const svg = renderMermaidSvg(String(child.value ?? ""), {
-            idPrefix: `mmd-${fileHash}-${diagramIndex}`,
+          const code = validateMermaidSource(String(child.value ?? ""), {
             location,
           });
           node.children[i] = makeMermaidElement(
-            svg,
+            code,
             parseMermaidMeta(child.meta),
           );
           continue;

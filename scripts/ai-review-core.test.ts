@@ -194,8 +194,11 @@ test("mermaid fences and MermaidDiagram enable figure rules without triggering i
       "fence with meta",
       '```mermaid title="整体架构" caption="控制面与数据面关系"\nflowchart LR\n  A --> B\n```',
     ],
-    ["component", '<MermaidDiagram svg="<svg />" />'],
-    ["component with props", '<MermaidDiagram svg="<svg />" title="图 1" />'],
+    ["component", '<MermaidDiagram code="flowchart LR\n  A --> B" />'],
+    [
+      "component with props",
+      '<MermaidDiagram code="flowchart LR\n  A --> B" title="图 1" />',
+    ],
     [
       "fence inside JSX",
       "<Tab>\n\n```mermaid\nflowchart LR\n  A --> B\n```\n\n</Tab>",

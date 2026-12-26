@@ -1,89 +1,37 @@
-import { renderMermaidSVG } from "beautiful-mermaid";
-import { renderFlowchartSvg } from "./mermaid-flowchart";
-
-export type RenderMermaidOptions = {
-  /** Optional prefix for SVG <defs> IDs so multiple diagrams on one page stay unique. */
-  idPrefix?: string;
+export type ValidateMermaidOptions = {
   /** Optional source location (e.g. "content/blog/foo/zh.mdx:42") for error messages. */
   location?: string;
 };
 
-const FLOWCHART_HEADER = /^(?:graph|flowchart)\s+(?:TB|TD|BT|RL|LR)\s*;?\s*$/i;
-const DIRECTIVE_LINE =
-  /^(?:subgraph\b|end\s*;?$|direction\s+(?:TB|TD|BT|RL|LR)\s*;?$|classDef\s+|class\s+|style\s+|linkStyle\s+)/i;
-const STANDARD_ARROW_REGEX =
-  /^(<)?(-->|-\.->|==>|---|-\.-|===)(?:\|([^|]*)\|)?/;
-const CLASS_SHORTHAND_REGEX = /^:::([\w][\w-]*)/;
-const BARE_NODE_REGEX = /^([\w-]+)/;
-const DRAWABLE_ELEMENT =
-  /<(?:rect|polygon|circle|ellipse|path|polyline|line|text)\b/;
+const FLOWCHART_HEADER =
+  /^(?:flowchart(?:-v2|-elk)?|graph)(?:\s+(?:TB|TD|BT|RL|LR))?\s*;?$/i;
 
-const NODE_DELIMITERS: Array<{ open: string; close: string }> = [
-  { open: "(((", close: ")))" },
-  { open: "([", close: "])" },
-  { open: "((", close: "))" },
-  { open: "[[", close: "]]" },
-  { open: "[(", close: ")]" },
-  { open: "[/", close: "\\]" },
-  { open: "[\\", close: "/]" },
-  { open: ">", close: "]" },
-  { open: "{{", close: "}}" },
-  { open: "[", close: "]" },
-  { open: "(", close: ")" },
-  { open: "{", close: "}" },
-];
+const OTHER_DIAGRAM_HEADER =
+  /^(?:sequenceDiagram|classDiagram(?:-v2)?|stateDiagram(?:-v2)?|erDiagram|gantt|pie|gitGraph|journey|mindmap|timeline|quadrantChart|requirementDiagram|C4(?:Context|Container|Component|Dynamic|Deployment)|sankey-beta|xychart-beta|block-beta|packet-beta|kanban|architecture-beta|zenuml|radar-beta|treemap-beta|venn-beta|ishikawa-beta|info)(?:[\s;:]|$)/i;
 
-const TEXT_ARROW_PATTERNS: Array<{
-  regex: RegExp;
-  toOp: (match: RegExpExecArray) => string;
-  guardNext: RegExp;
-}> = [
-  {
-    regex: /^(<)?-\.(?!-|>)([^\r\n]+?)\.(->|-)(?!>)/,
-    toOp: (m) => `${m[1] ?? ""}${m[3] === "->" ? "-.->" : "-.-"}`,
-    guardNext: /^-/,
-  },
-  {
-    regex: /^(<)?--(?!-|>)([^\r\n]+?)--(>|-)(?!>)/,
-    toOp: (m) => `${m[1] ?? ""}${m[3] === ">" ? "-->" : "---"}`,
-    guardNext: /^--/,
-  },
-  {
-    regex: /^(<)?==(?!=>|=)([^\r\n]+?)==(>|=)(?!>)/,
-    toOp: (m) => `${m[1] ?? ""}${m[3] === ">" ? "==>" : "==="}`,
-    guardNext: /^==/,
-  },
-];
+const INFO_HEADER = /^info(?:[\s;:]|$)/i;
 
-const EMBEDDED_ARROW_OPERATOR = /(?:-->|---|-\.->|-\.-|==>|===)/;
+const FLOWCHART_DIRECTIVE =
+  /^(?:direction\s+(?:TB|TD|BT|RL|LR)\s*;?$|classDef\s+|class\s+|style\s+|linkStyle\s+|click\s+|accTitle\b|accDescr\b)/i;
 
-function hashSource(input: string): string {
-  let hash = 0x811c9dc5;
-  for (let i = 0; i < input.length; i++) {
-    hash ^= input.charCodeAt(i);
-    hash = Math.imul(hash, 0x01000193);
-  }
-  return (hash >>> 0).toString(36);
-}
-
-function escapeRegExp(value: string): string {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
+const DANGLING_EDGE_REGEX =
+  /(?:^|[\s\w\])}"'])(?:<)?(?:--+>|-{3,}|-\.+-?>|-\.-|==+>|={3,}|--o|--x|o--o|x--x|~~~)(?:\|[^|]*\|)?$/;
 
 function formatError(message: string, location?: string): Error {
   return new Error(location ? `${location}: ${message}` : message);
 }
 
-function findHeaderLineIndex(lines: string[]): number {
-  return lines.findIndex((line) => {
-    const trimmed = line.trim();
-    return trimmed.length > 0 && !trimmed.startsWith("%%");
-  });
-}
-
-function stripTrailingComment(line: string): string {
-  let inDoubleQuote = false;
+function scanLine(
+  line: string,
+  initialInDoubleQuote: boolean,
+): {
+  content: string;
+  startedInQuote: boolean;
+  inDoubleQuote: boolean;
+} {
+  let inDoubleQuote = initialInDoubleQuote;
   let bracketDepth = 0;
+
   for (let i = 0; i < line.length; i++) {
     const ch = line[i];
     if (inDoubleQuote) {
@@ -94,6 +42,7 @@ function stripTrailingComment(line: string): string {
       }
       continue;
     }
+
     if (ch === '"') {
       inDoubleQuote = true;
     } else if (ch === "[" || ch === "(" || ch === "{") {
@@ -101,207 +50,132 @@ function stripTrailingComment(line: string): string {
     } else if (ch === "]" || ch === ")" || ch === "}") {
       bracketDepth = Math.max(0, bracketDepth - 1);
     } else if (bracketDepth === 0 && ch === "%" && line[i + 1] === "%") {
-      return line.slice(0, i).trim();
+      return {
+        content: line.slice(0, i).trim(),
+        startedInQuote: initialInDoubleQuote,
+        inDoubleQuote,
+      };
     }
   }
-  return line.trim();
+
+  return {
+    content: line.trim(),
+    startedInQuote: initialInDoubleQuote,
+    inDoubleQuote,
+  };
 }
 
 function stripTrailingSemicolon(line: string): string {
   return line.replace(/;\s*$/, "").trim();
 }
 
-function findClosingDelimiter(
-  text: string,
-  start: number,
-  close: string,
-): number {
-  let inDoubleQuote = false;
-  for (let i = start; i < text.length; i++) {
-    const ch = text[i];
-    if (inDoubleQuote) {
-      if (ch === "\\" && i + 1 < text.length) {
-        i++;
-      } else if (ch === '"') {
-        inDoubleQuote = false;
+function skipLeadingDirectivesAndComments(
+  lines: string[],
+  startIndex: number,
+  location?: string,
+): { index: number; firstContent: string } {
+  let i = startIndex;
+
+  while (i < lines.length) {
+    const trimmed = lines[i].trim();
+    if (!trimmed) {
+      i++;
+      continue;
+    }
+
+    if (trimmed.startsWith("%%{")) {
+      const closeIdx = trimmed.indexOf("}%%", 3);
+      if (closeIdx !== -1) {
+        const rest = trimmed.slice(closeIdx + 3).trim();
+        if (!rest) {
+          i++;
+          continue;
+        }
+        return { index: i, firstContent: scanLine(rest, false).content };
+      }
+
+      let foundClose = false;
+      for (i = i + 1; i < lines.length; i++) {
+        const line = lines[i];
+        const innerClose = line.indexOf("}%%");
+        if (innerClose !== -1) {
+          foundClose = true;
+          const rest = line.slice(innerClose + 3).trim();
+          if (rest) {
+            return { index: i, firstContent: scanLine(rest, false).content };
+          }
+          i++;
+          break;
+        }
+      }
+      if (!foundClose) {
+        throw formatError("unclosed Mermaid directive", location);
       }
       continue;
     }
-    if (ch === '"') {
-      inDoubleQuote = true;
+
+    if (trimmed.startsWith("%%")) {
+      i++;
       continue;
     }
-    if (text.startsWith(close, i)) {
-      return i + close.length;
+
+    const scanned = scanLine(trimmed, false).content;
+    if (!scanned) {
+      i++;
+      continue;
     }
+
+    return { index: i, firstContent: scanned };
   }
-  return -1;
+
+  return { index: lines.length, firstContent: "" };
 }
 
-function consumeNode(input: string): { token: string; rest: string } | null {
-  const idMatch = BARE_NODE_REGEX.exec(input);
-  if (!idMatch) return null;
-
-  let end = idMatch[0].length;
-  const afterId = input.slice(end);
-  for (const { open, close } of NODE_DELIMITERS) {
-    if (!afterId.startsWith(open)) continue;
-    const closeEnd = findClosingDelimiter(afterId, open.length, close);
-    if (closeEnd !== -1) {
-      end += closeEnd;
-      break;
-    }
-  }
-
-  const classMatch = CLASS_SHORTHAND_REGEX.exec(input.slice(end));
-  if (classMatch) {
-    end += classMatch[0].length;
-  }
-
-  return { token: input.slice(0, end), rest: input.slice(end).trimStart() };
-}
-
-function consumeNodeGroup(
-  input: string,
-): { token: string; rest: string } | null {
-  const first = consumeNode(input);
-  if (!first) return null;
-
-  const parts = [first.token];
-  let rest = first.rest;
-  while (rest.startsWith("&")) {
-    rest = rest.slice(1).trimStart();
-    const next = consumeNode(rest);
-    if (!next) return null;
-    parts.push(next.token);
-    rest = next.rest;
-  }
-
-  return { token: parts.join(" & "), rest };
-}
-
-function consumeAndNormalizeArrow(
-  input: string,
-  lineNumber: number,
+function validateFlowchartBody(
+  lines: string[],
+  startIndex: number,
   location?: string,
-): { token: string; rest: string; incomplete: boolean } | null {
-  const standard = STANDARD_ARROW_REGEX.exec(input);
-  if (standard) {
-    const rest = input.slice(standard[0].length).trimStart();
-    return {
-      token: standard[0],
-      rest,
-      incomplete: rest.length === 0,
-    };
-  }
-
-  for (const pattern of TEXT_ARROW_PATTERNS) {
-    if (!pattern.guardNext.test(input.replace(/^</, ""))) continue;
-    const match = pattern.regex.exec(input);
-    if (!match) continue;
-    const rawLabel = match[2]!.trim();
-    if (!rawLabel || EMBEDDED_ARROW_OPERATOR.test(rawLabel)) continue;
-    if (rawLabel.includes("|")) {
-      throw formatError(
-        `edge label cannot contain "|" in text-embedded arrow: ${JSON.stringify(match[0])} (line ${lineNumber})`,
-        location,
-      );
-    }
-    const rest = input.slice(match[0].length).trimStart();
-    return {
-      token: `${pattern.toOp(match)}|${rawLabel}|`,
-      rest,
-      incomplete: rest.length === 0,
-    };
-  }
-
-  return null;
-}
-
-function processFlowchartLine(
-  line: string,
-  lineNumber: number,
-  location?: string,
-): { normalized: string; hasIncompleteEdge: boolean; invalid: boolean } {
-  const first = consumeNodeGroup(line);
-  if (!first) {
-    return { normalized: line, hasIncompleteEdge: false, invalid: true };
-  }
-
-  const out = [first.token];
-  let rest = first.rest;
-  while (rest.length > 0) {
-    const arrow = consumeAndNormalizeArrow(rest, lineNumber, location);
-    if (!arrow) {
-      return { normalized: line, hasIncompleteEdge: false, invalid: true };
-    }
-    if (arrow.incomplete) {
-      return { normalized: line, hasIncompleteEdge: true, invalid: false };
-    }
-    const nextGroup = consumeNodeGroup(arrow.rest);
-    if (!nextGroup) {
-      return { normalized: line, hasIncompleteEdge: false, invalid: true };
-    }
-    out.push(arrow.token, nextGroup.token);
-    rest = nextGroup.rest;
-  }
-
-  return {
-    normalized: out.join(" "),
-    hasIncompleteEdge: false,
-    invalid: false,
-  };
-}
-
-/**
- * Normalize Mermaid text-embedded arrows (including spaceless forms like
- * `A -.可选配置.-> B`, `A --文字--> B`, `A ==文字==> B`) into `|label|` syntax
- * outside comments, quotes, and node-label delimiters.
- */
-export function normalizeFlowchartSyntax(
-  source: string,
-  location?: string,
-): string {
-  const lines = source.split(/\r?\n/);
-  const headerIndex = findHeaderLineIndex(lines);
-  if (headerIndex === -1 || !FLOWCHART_HEADER.test(lines[headerIndex].trim())) {
-    return source;
-  }
-
-  const result = [...lines];
-  for (let i = headerIndex + 1; i < lines.length; i++) {
-    const raw = lines[i];
-    const withoutComment = stripTrailingSemicolon(stripTrailingComment(raw));
-    if (!withoutComment || DIRECTIVE_LINE.test(withoutComment)) continue;
-
-    const processed = processFlowchartLine(withoutComment, i + 1, location);
-    if (!processed.invalid && !processed.hasIncompleteEdge) {
-      const indent = raw.match(/^[ \t]*/)?.[0] ?? "";
-      result[i] = `${indent}${processed.normalized}`;
-    }
-  }
-  return result.join("\n");
-}
-
-function validateFlowchartSyntax(source: string, location?: string): void {
-  const lines = source.split(/\r?\n/);
-  const headerIndex = findHeaderLineIndex(lines);
-  if (headerIndex === -1 || !FLOWCHART_HEADER.test(lines[headerIndex].trim())) {
-    return;
-  }
-
+): number {
   let subgraphDepth = 0;
-  for (let i = headerIndex + 1; i < lines.length; i++) {
-    const withoutComment = stripTrailingSemicolon(
-      stripTrailingComment(lines[i]),
-    );
-    if (!withoutComment) continue;
+  let inDoubleQuote = false;
+  let inDirective = false;
+  let bodyLines = 0;
 
-    if (/^subgraph\b/i.test(withoutComment)) {
+  for (let i = startIndex; i < lines.length; i++) {
+    let raw = lines[i];
+
+    if (inDirective) {
+      const closeIdx = raw.indexOf("}%%");
+      if (closeIdx === -1) continue;
+      inDirective = false;
+      raw = raw.slice(closeIdx + 3);
+    }
+
+    if (!inDoubleQuote) {
+      const trimmed = raw.trim();
+      if (trimmed.startsWith("%%{")) {
+        const closeIdx = trimmed.indexOf("}%%", 3);
+        if (closeIdx === -1) {
+          inDirective = true;
+          continue;
+        }
+        raw = trimmed.slice(closeIdx + 3);
+      }
+    }
+
+    const scanned = scanLine(raw, inDoubleQuote);
+    inDoubleQuote = scanned.inDoubleQuote;
+    const content = stripTrailingSemicolon(scanned.content);
+    if (!content) continue;
+
+    bodyLines++;
+    if (scanned.startedInQuote) continue;
+
+    if (/^subgraph\b/i.test(content)) {
       subgraphDepth++;
       continue;
     }
-    if (/^end$/i.test(withoutComment)) {
+    if (/^end$/i.test(content)) {
       subgraphDepth--;
       if (subgraphDepth < 0) {
         throw formatError(
@@ -311,120 +185,130 @@ function validateFlowchartSyntax(source: string, location?: string): void {
       }
       continue;
     }
-    if (DIRECTIVE_LINE.test(withoutComment)) continue;
+    if (FLOWCHART_DIRECTIVE.test(content)) continue;
 
-    const processed = processFlowchartLine(withoutComment, i + 1, location);
-    if (processed.hasIncompleteEdge) {
+    if (!inDoubleQuote && DANGLING_EDGE_REGEX.test(content)) {
       throw formatError(
-        `incomplete edge missing target node: ${JSON.stringify(withoutComment)} (line ${i + 1})`,
-        location,
-      );
-    }
-    if (processed.invalid) {
-      throw formatError(
-        `unsupported or invalid flowchart syntax: ${JSON.stringify(withoutComment)} (line ${i + 1})`,
+        `incomplete edge missing target node: ${JSON.stringify(content)} (line ${i + 1})`,
         location,
       );
     }
   }
 
+  if (inDirective) {
+    throw formatError("unclosed Mermaid directive", location);
+  }
   if (subgraphDepth !== 0) {
     throw formatError(
       `unbalanced subgraph/end block (${subgraphDepth} unclosed)`,
       location,
     );
   }
+
+  return bodyLines;
 }
 
-function isFlowchartSource(source: string): boolean {
-  const lines = source.split(/\r?\n/);
-  const headerIndex = findHeaderLineIndex(lines);
-  return headerIndex !== -1 && FLOWCHART_HEADER.test(lines[headerIndex].trim());
-}
+function countNonCommentBodyLines(
+  lines: string[],
+  startIndex: number,
+  location?: string,
+): number {
+  let inDirective = false;
+  let bodyLines = 0;
 
-function sanitizeAndScopeSvg(svg: string, prefix: string): string {
-  // Remove beautiful-mermaid's base <style> block (which imports Google Fonts and
-  // declares global `svg` / `text` selectors). Equivalent scoped styles live in
-  // src/app/style.css under `.mermaid-diagram svg`.
-  let result = svg.replace(/<style>[\s\S]*?<\/style>/g, (block) => {
-    if (block.includes("Derived from --bg and --fg")) return "";
-    return block.replace(/@import\s+url\([^)]*\)\s*;?\s*/gi, "");
-  });
-
-  // Drop inline theme variable overrides on the root <svg> element so light/dark
-  // CSS variables in src/app/style.css control colors without re-rendering.
-  result = result.replace(/^<svg\b([^>]*)>/, (_match, attrs: string) => {
-    const cleaned = attrs.replace(/\sstyle="[^"]*"/, "");
-    return `<svg${cleaned}>`;
-  });
-
-  // Prefix <defs> IDs and corresponding url(#...) references so multiple inline
-  // Mermaid SVGs on the same page never share duplicate HTML IDs.
-  const defsIds = new Set<string>();
-  const defsPattern = /<defs\b[^>]*>([\s\S]*?)<\/defs>/g;
-  for (const defsMatch of result.matchAll(defsPattern)) {
-    for (const idMatch of defsMatch[1].matchAll(/\bid="([^"]+)"/g)) {
-      defsIds.add(idMatch[1]);
+  for (let i = startIndex; i < lines.length; i++) {
+    let raw = lines[i];
+    if (inDirective) {
+      const closeIdx = raw.indexOf("}%%");
+      if (closeIdx === -1) continue;
+      inDirective = false;
+      raw = raw.slice(closeIdx + 3);
     }
+
+    const trimmed = raw.trim();
+    if (!trimmed) continue;
+
+    if (trimmed.startsWith("%%{")) {
+      const closeIdx = trimmed.indexOf("}%%", 3);
+      if (closeIdx === -1) {
+        inDirective = true;
+        continue;
+      }
+      const rest = trimmed.slice(closeIdx + 3).trim();
+      if (!rest) continue;
+      if (scanLine(rest, false).content) bodyLines++;
+      continue;
+    }
+
+    if (trimmed.startsWith("%%")) continue;
+    if (scanLine(trimmed, false).content) bodyLines++;
   }
 
-  for (const id of defsIds) {
-    const scopedId = `${prefix}-${id}`;
-    const escaped = escapeRegExp(id);
-    result = result
-      .replace(new RegExp(`\\bid="${escaped}"`, "g"), `id="${scopedId}"`)
-      .replace(new RegExp(`url\\(#${escaped}\\)`, "g"), `url(#${scopedId})`);
+  if (inDirective) {
+    throw formatError("unclosed Mermaid directive", location);
   }
 
-  return result.trim();
+  return bodyLines;
 }
 
-export function renderMermaidSvg(
+/**
+ * Pure Node build-time validator for Mermaid source blocks.
+ * Preserves valid official Mermaid source verbatim for client-side rendering.
+ */
+export function validateMermaidSource(
   source: string,
-  options: RenderMermaidOptions = {},
+  options: ValidateMermaidOptions = {},
 ): string {
   const { location } = options;
-  const trimmed = source.trim();
-  if (!trimmed) {
+  const normalized = source.replace(/\r\n/g, "\n").trim();
+  if (!normalized) {
     throw formatError("Mermaid code block is empty", location);
   }
 
-  const flowchart = isFlowchartSource(trimmed);
-  const prepared = flowchart
-    ? normalizeFlowchartSyntax(trimmed, location)
-    : trimmed;
-  if (flowchart) {
-    validateFlowchartSyntax(prepared, location);
+  const lines = normalized.split("\n");
+  let cursor = 0;
+
+  while (cursor < lines.length && !lines[cursor].trim()) {
+    cursor++;
   }
 
-  let rawSvg: string;
-  try {
-    rawSvg = flowchart
-      ? renderFlowchartSvg(prepared)
-      : renderMermaidSVG(prepared, { transparent: true });
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    throw formatError(`Mermaid render failed: ${message}`, location);
+  // Optional leading YAML frontmatter.
+  if (cursor < lines.length && /^---\s*$/.test(lines[cursor].trim())) {
+    let closed = false;
+    for (let i = cursor + 1; i < lines.length; i++) {
+      if (/^---\s*$/.test(lines[i].trim())) {
+        cursor = i + 1;
+        closed = true;
+        break;
+      }
+    }
+    if (!closed) {
+      throw formatError("unclosed Mermaid YAML frontmatter", location);
+    }
   }
 
-  const viewBoxMatch = /\bviewBox="[^"]*\s+([\d.eE+-]+)\s+([\d.eE+-]+)"/.exec(
-    rawSvg,
-  );
-  const width = viewBoxMatch ? Number(viewBoxMatch[1]) : 0;
-  const height = viewBoxMatch ? Number(viewBoxMatch[2]) : 0;
-  if (
-    !Number.isFinite(width) ||
-    !Number.isFinite(height) ||
-    width <= 0 ||
-    height <= 0 ||
-    !DRAWABLE_ELEMENT.test(rawSvg)
-  ) {
+  const { index: headerIndex, firstContent: headerLine } =
+    skipLeadingDirectivesAndComments(lines, cursor, location);
+  if (!headerLine) {
+    throw formatError("Mermaid code block has no diagram content", location);
+  }
+
+  const isFlowchart = FLOWCHART_HEADER.test(headerLine);
+  const isOtherDiagram = OTHER_DIAGRAM_HEADER.test(headerLine);
+  if (!isFlowchart && !isOtherDiagram) {
     throw formatError(
-      "Mermaid diagram rendered an empty SVG; check diagram syntax",
+      `unrecognized Mermaid diagram header: ${JSON.stringify(headerLine)}`,
       location,
     );
   }
 
-  const prefix = options.idPrefix ?? `mmd-${hashSource(prepared)}`;
-  return sanitizeAndScopeSvg(rawSvg, prefix);
+  const bodyLines = isFlowchart
+    ? validateFlowchartBody(lines, headerIndex + 1, location)
+    : countNonCommentBodyLines(lines, headerIndex + 1, location);
+
+  if (!INFO_HEADER.test(headerLine) && bodyLines === 0) {
+    throw formatError("Mermaid diagram has no body content", location);
+  }
+
+  return normalized;
 }
