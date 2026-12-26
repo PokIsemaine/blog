@@ -1,0 +1,390 @@
+---
+title: "原生 kube-scheduler 为何不适合 GPU 批调度：以 Volcano 为例拆解调度层接管"
+description: "原生 kube-scheduler 的独立 Pod 假设难以直接应对多卡协同、多租户配额与硬件拓扑约束。本文先拆业务负载与三层职责边界，再以 Volcano 为例拆解调度层接管的核心机制。"
+type: argument
+slug: gpu-cluster-scheduler
+lang: zh
+status: draft
+date: "2026-12-20"
+tags: [GPU, Kubernetes, Scheduling, Volcano, Kueue]
+---
+
+import { TLDR } from "@/components/blog/tldr";
+
+<TLDR>
+
+- 分析 GPU 调度：**先拆业务负载约束，再按业务语义、K8s 控制面与 K8s 数据面分层**。
+- 原生 `kube-scheduler` 默认按单 Pod 独立调度，缺少组级协同、多租户配额与硬件拓扑联合判断。
+- 社区分出准入层控制（如 **Kueue**）与调度层接管（如 **Volcano**）两条路线；下文以 Volcano 为例拆解调度层机制。
+
+</TLDR>
+
+Kubernetes 原生调度器（`kube-scheduler`）是为无状态微服务设计的，它默认每个 Pod 相互独立、找到合适节点并绑定后即可交给节点启动。但在多卡协同训练、硬件拓扑约束和多租户共享同时出现的 GPU 集群里，这套假设难以直接满足。
+
+## 一、分析方法论：先看业务负载，再分层
+
+直接对比各路调度器的插件列表很容易迷失在细节里。更清晰的顺序是先拆业务负载的硬约束，再把职责划到三层，看清每个组件究竟补哪一块。
+
+### 1. 业务负载与约束
+
+不同 AI 负载的目标差异很大；其中多卡任务常需要整组同时启动，即 **Gang 调度**。先从四个维度梳理约束：
+
+{/* prettier-ignore */}
+| 负载类型 | 核心业务目标 | 协同粒度（Gang） | 拓扑敏感度 | 中断与恢复 | 多租户诉求 |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **训练** | 完成时间、有效吞吐 | 多卡/多节点，通常要求整组同时可放置 | 高：同机互联或同机柜/交换机域 | 中至高容忍：可 checkpoint（检查点）与被抢占 | 高：需配额、借用与回收 |
+| **在线推理** | 延迟、吞吐、高可用、发布稳定 | • 单机：单 Pod 或副本集独立扩缩<br/>• 多机并行：多卡/多节点，需整组协同启动 | • 单机：低，单机内完成<br/>• 多机并行：高，对机内/跨机互联拓扑敏感 | 低容忍：要求高可用、不可随意抢占，需平滑切换 | • 单机：中，常需预留保底容量<br/>• 多机并行：高，常需独占保底配额 |
+| **离线推理** | 吞吐、成本 | 多为独立批量任务 | 低至中：对跨机通信不敏感 | 高容忍：可排队、可重试、适合低优先级抢占 | 高：适合消费闲置借用配额 |
+| **开发测试** | 交互性、启动速度、隔离 | 单卡或切分共享 | 低：优先隔离与快速启动 | 中容忍：可随时中断重建 | 中：需防单个团队长期占用 |
+
+仅从约束就能看出冲突：保留整机和同交换机域给多卡训练会容忍短期碎片空闲，而追求离线推理吞吐或开发交互速度则倾向尽早填满零碎空闲资源。
+
+### 2. 分层边界：业务语义、K8s 控制面、K8s 数据面
+
+按职责归属，GPU 集群调度可分为三层：
+
+{/* prettier-ignore */}
+| 层级 | 常见系统 / 组件 | 核心职责 |
+| :--- | :--- | :--- |
+| **业务语义** | 训练平台（Kubeflow / Ray / 自研平台）、推理网关 | 定义服务等级目标（SLO）、优先级与团队配额，把业务任务翻译成 K8s 作业对象 |
+| **K8s 控制面（本文聚焦）** | `kube-scheduler`、Kueue、Volcano | 决定作业能不能准入、按什么顺序跑、放哪台机、资源不够时抢占谁 |
+| **K8s 数据面** | `kubelet`、Device Plugin / MIG（多实例 GPU）切分、NCCL（多卡集合通信）、DCGM（GPU 监控遥测） | 负责节点侧设备挂载与切分、多卡通信和健康遥测，把分配决定变成真实算力 |
+
+```mermaid title="原生 Kubernetes GPU 集群调度三层架构" caption="图 1：原生 Kubernetes 三层架构，实线为作业提交、调度绑定与节点拉起主链路，虚线为数据面向控制面上报节点 GPU 容量。"
+flowchart TB
+    subgraph L1["业务语义"]
+        Plat["训练 / 推理平台<br/>(Kubeflow / Ray / 网关)"]
+    end
+
+    subgraph L2["K8s 控制面（本文聚焦）"]
+        JC["Job Controller<br/>(监听 Job / 创建 Pod)"]
+        API["API Server<br/>(状态中心)"]
+        KS["kube-scheduler<br/>(选节点 / 写 Binding)"]
+        API <-->|watch Job / 创建 Pod| JC
+        API <-->|watch Pod / 写 Binding| KS
+    end
+
+    subgraph L3["K8s 数据面（节点侧）"]
+        DP["Device Plugin / 驱动<br/>(发现卡 / MIG 切分)"]
+        KL["kubelet<br/>(节点代理)"]
+        Pod["容器运行时 & 业务 Pod<br/>(挂载 GPU / NCCL 通信)"]
+        DP -->|注册卡与参数| KL
+        KL -->|拉起并挂载 GPU| Pod
+    end
+
+    Plat -->|提交 Job| API
+    L2 ~~~ L3
+    API -->|watch 本节点 Pod| KL
+    KL -.->|上报 GPU 容量| API
+```
+
+本文聚焦中间的 **K8s 控制面**——先看原生 `kube-scheduler` 为什么兜不住上一节的负载约束。
+
+## 二、原生 `kube-scheduler` 差在哪里？
+
+在 **K8s 控制面**这一层（下文机制与默认状态以 Kubernetes `v1.38.0`、Volcano `v1.16.1` 与 Kueue `v0.21.2` 为核验基线），原生 `kube-scheduler` 每次只从队列取出单个 Pod，逐个同步过滤、打分后异步绑定到节点 <Cite id="k8s-schedule-one" /> <Cite id="k8s-scheduling-algorithm" />：
+
+```mermaid title="原生 kube-scheduler 单 Pod 调度流程" caption="图 2：原生调度器每次只取单个 Pod 过滤、打分并绑定；放不下时仅在单个候选节点内寻找受害 Pod（不做跨节点抢占）。"
+flowchart LR
+    Q["待调度队列<br/>(单个 Pod)"] --> F["过滤节点<br/>(Filter)"]
+    F -->|有可行节点| S["节点打分<br/>(Score)"]
+    S --> B["绑定节点<br/>(Bind)"]
+    F -->|无可行节点| P["单节点抢占<br/>(PostFilter)"]
+    P -->|驱逐受害 Pod，释放后重试| Q
+```
+
+这套机制适合微服务，但在 GPU 集群面前存在结构性短板：
+
+{/* prettier-ignore */}
+| 业务负载约束（对应第一章） | 原生 `kube-scheduler` 现状（默认路径） | 在 GPU 集群里的具体缺口 |
+| :--- | :--- | :--- |
+| **协同粒度（Gang）** | 默认逐 Pod 独立调度（原生组级扩展仍非默认）<Cite id="k8s-was-blog" /> | 多卡任务容易先占部分卡却凑不齐整组，引发部分占位死锁 |
+| **拓扑敏感度** | 默认按节点级资源与基础约束选点 <Cite id="k8s-scheduling-algorithm" />；动态资源分配（DRA）依赖厂商驱动适配 <Cite id="k8s-dra" />，原生工作负载级拓扑感知仍默认关闭 <Cite id="k8s-was-blog" /> | 数据面暴露的卡型、切分与机内/跨机互联拓扑，原生默认路径无法在跨节点作业级联合感知 |
+| **中断与恢复** | 默认仅做单节点、Pod 级抢占 <Cite id="k8s-pod-preemption" />（原生工作负载级跨节点抢占扩展仍默认关闭 <Cite id="k8s-was-blog" />） | 无法把多卡作业当作整体做跨节点抢占，也缺少作业级释放确认 |
+| **多租户诉求** | 单一内部队列，缺乏跨团队配额与借用 <Cite id="k8s-scheduling-queue" /> | 无法把业务语义层的团队额度、闲时借用和公平排序落到调度决策 |
+
+为了补齐这些缺口，社区主要有两条常见路线：
+
+- **准入层控制（如 Kueue）**：不替换 `kube-scheduler`，在 Pod 创建前先暂停作业 <Cite id="kueue-workload" />、完成多租户配额预留后再放行，后续节点绑定仍交由原生调度器完成 <Cite id="kueue-overview" /> <Cite id="kueue-admission" />。
+- **调度层接管（如 Volcano）**：引入独立的批调度器，在同一调度框架内通过可编排的阶段（Action）与插件（Plugin）统一处理配额、整组调度与拓扑放置，并可按需扩展抢占与回收。
+
+下文以 **Volcano** 为例，拆解调度层接管的架构与核心机制。
+
+## 三、调度层接管：以 Volcano 为例
+
+### 1. 整体架构与组件作用
+
+为了让多卡任务的多个 Pod 作为一个整体参与调度，Volcano 引入了 **`PodGroup`**（成组调度的 Pod 集合），并通过指定调度器名称与原生 `kube-scheduler` 并存分流 <Cite id="volcano-architecture" />：
+
+```mermaid title="Volcano 控制面与 Kubernetes 组件协作架构" caption="图 3：VolcanoJob 调度路径；原生 Job 仍由 kube-controller-manager 创建 Pod。"
+flowchart LR
+    User["用户 / 作业提交"] -->|提交 VolcanoJob| API["API Server<br/>(VolcanoJob / PodGroup<br/>/ Queue / Pod)"]
+
+    subgraph VCtl["Volcano 控制面"]
+        direction TB
+        VA["volcano-admission<br/>(准入校验 / 默认值补齐)"]
+        VC["volcano-controller-manager<br/>(Job / PodGroup / Queue)"]
+        VS["volcano-scheduler<br/>(Session / Action / Plugin)"]
+    end
+
+    API <-->|准入校验/补齐| VA
+    API -->|watch| VC
+    VC -->|创建 PodGroup / Pod| API
+    API -->|watch| VS
+    VS -->|写状态 / Binding| API
+    API -->|watch| KL["kubelet / 容器运行时"]
+```
+
+三个控制面组件的职责分工如下：
+
+- `volcano-admission` 负责在提交入口补齐默认队列与调度器归属，并做基础合法性校验 <Cite id="volcano-admission-mutate" />。
+- `volcano-controller-manager` 负责把 `VolcanoJob` 展开为 `PodGroup` 与多角色 `Pod`，等 `PodGroup` 通过调度器入队后再创建 Pod <Cite id="volcano-job-podgroup" />，同时维护队列状态与失败后的重启/终止策略。
+- `volcano-scheduler` 按周期快照执行队列配额、整组调度与拓扑放置，并将分配结果写回 API Server。
+
+### 2. 粗粒度调度流程与核心概念
+
+每个调度周期按流水线依次执行若干顶层阶段（Action），默认只做入队、主分配与回填，抢占与回收按需开启 <Cite id="volcano-scheduler-cycle" />：
+
+```mermaid title="Volcano 单周期 Session 与 Action 流水线" caption="图 4：每个 Session 按顺序执行顶层 Action（默认包含 enqueue、allocate、backfill）；虚线表示按需开启的抢占与回收，驱逐请求发往 API Server 异步释放，在下个调度周期生效。"
+flowchart LR
+    Cache["Cache 快照<br/>(Session)"] --> Enq["enqueue<br/>入队过滤"]
+    Enq --> Alloc["allocate<br/>主分配"]
+    Alloc -->|整组 Binding| API["API Server"]
+    Alloc -.->|按需开启| PR["preempt / reclaim<br/>抢占与回收"]
+    PR -.->|异步驱逐<br/>下周期生效| API
+    Alloc --> BF["backfill<br/>无请求回填"]
+    PR -.-> BF
+    BF -->|Binding| API
+```
+
+流程中涉及三个核心概念：
+
+- **`Session`**：周期开始时拉取 Node、Pod、PodGroup、Queue 内存快照，本周期所有试分配与回滚都在快照上完成。
+- **`Action`**：决定“按什么顺序做什么”，典型单周期按以下顺序推进：
+  - `enqueue`：入队过滤，检查作业资源门槛并推进 `PodGroup` 离开等待态 <Cite id="volcano-actions-doc" />；
+  - `allocate`：主分配循环，为待调度作业挑选节点；
+  - `preempt / reclaim`（按需开启）：资源不足时触发同队列低优先级**抢占**或跨队列**回收**借用资源，整组场景可启用对应的整组驱逐扩展 <Cite id="volcano-preempt-reclaim" /> <Cite id="volcano-reclaim" /> <Cite id="volcano-gang-eviction" />；
+  - `backfill`：将未声明资源请求的轻量任务回填到节点缝隙中 <Cite id="volcano-backfill" />。
+- **`Plugin`**：决定“每一步具体怎么判”，挂载在各 `Action` 的扩展点上按需插拔。
+
+Action 搭出调度周期骨架，每一步具体如何按配额、设备与拓扑做取舍，则由下节五类 Plugin 承担。
+
+### 3. 核心 Plugin 一览
+
+按一次 `allocate` 主分配的决策顺序 <Cite id="volcano-allocate-statement" />，Volcano 围绕 GPU 批调度的核心插件可分为五类：
+
+<table>
+  <thead>
+    <tr>
+      <th>决策环节</th>
+      <th>插件</th>
+      <th>解决什么问题（业务视角）</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th scope="rowgroup" rowSpan={2}>
+        队列配额
+      </th>
+      <td>
+        <code>proportion</code>
+      </td>
+      <td>
+        团队 A 算力闲置时，让团队 B 先借卡跑离线任务；A
+        提交新任务后再按权重拿回份额
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>capacity</code>
+      </td>
+      <td>
+        核心训练团队保底 32 卡不被饿死，同时给实验队列设 64 卡上限防吃光集群{" "}
+        <Cite id="volcano-queue-mgmt" />
+      </td>
+    </tr>
+    <tr>
+      <th scope="rowgroup" rowSpan={3}>
+        作业排序
+      </th>
+      <td>
+        <code>priority</code>
+      </td>
+      <td>线上模型紧急微调或高优评测插队先跑，低优离线任务靠后等待</td>
+    </tr>
+    <tr>
+      <td>
+        <code>drf</code>
+      </td>
+      <td>
+        某业务重度占用 CPU 或内存、GPU
+        占比不高时，按多维主导资源份额做作业级排序公平 <Cite id="volcano-drf" />
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>fairshare</code>
+      </td>
+      <td>
+        同一队列内多个团队命名空间（Namespace）共用算力时，昨天刚占满整池的今天排队靠后，让近期用卡少的优先拿到资源{" "}
+        <Cite id="volcano-fairshare" />
+      </td>
+    </tr>
+    <tr>
+      <th scope="rowgroup" rowSpan={2}>
+        过滤与设备
+      </th>
+      <td>
+        <code>predicates</code>
+      </td>
+      <td>
+        自动剔除卡型不对、显存/内存不够、带专用污点或不满足动态设备（DRA）要求的节点{" "}
+        <Cite id="volcano-how-to-enable-dra" />
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>deviceshare</code>
+      </td>
+      <td>
+        开发调试或小模型推理用不满整张大卡时，把单卡切分（软件 vGPU / 动态
+        MIG）共享给多个任务 <Cite id="volcano-deviceshare" />
+      </td>
+    </tr>
+    <tr>
+      <th scope="rowgroup" rowSpan={2}>
+        打分与拓扑
+      </th>
+      <td>
+        <code>binpack</code>
+      </td>
+      <td>
+        避免把零散 1 卡小任务撒到每台 8
+        卡机上打碎整机，优先凑满同一台机、给多卡训练留出整机{" "}
+        <Cite id="volcano-binpack" />
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>network-topology-aware</code>
+      </td>
+      <td>
+        让多机训练尽量落进同一 <code>HyperNode</code>
+        （机柜或交换机层级域），减少跨交换机通信{" "}
+        <Cite id="volcano-network-topology" />
+      </td>
+    </tr>
+    <tr>
+      <th scope="row">组级约束</th>
+      <td>
+        <code>gang</code>
+      </td>
+      <td>
+        集群只剩 12 卡时让 16 卡训练整组原地等待，避免先占 12
+        卡卡死自己、又挡住别的 8 卡任务
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+> 注：队列配额在 `proportion`（按权重借还）与 `capacity`（保底与上限控制）之间二选一 <Cite id="volcano-queue-mgmt" />；上表中卡切分、装箱、拓扑感知、历史公平与抢占回收均属于按需启用的能力 <Cite id="volcano-scheduler-cycle" />。
+
+### 4. 插件如何协同：一次 `allocate` 分配全流程
+
+前面拆了流水线和五类插件，下面把它们串进最核心的 `allocate` 主分配阶段，看一个多卡任务如何依次经过五类插件完成整组分配 <Cite id="volcano-allocate-statement" />：
+
+```mermaid title="Volcano allocate 阶段五类插件协同流程" caption="图 5：一次 allocate 中五类插件按顺序接力；先在临时账本中为组内各 Pod 试分配，满足 gang 最小门槛与拓扑域要求才统一提交绑定，否则整组回滚。"
+flowchart TB
+    S1["1. 队列配额<br/>proportion / capacity"] --> S2["2. 作业排序<br/>priority / drf / fairshare"]
+    S2 --> S3["3. 过滤与设备<br/>predicates / deviceshare"]
+    S3 -->|有可行节点| S4["4. 打分与拓扑<br/>binpack / network-topology-aware"]
+    S3 -->|节点不足以凑齐| S5{"5. 组级校验<br/>gang 最小门槛 · 拓扑域"}
+    S4 --> Temp["记入临时试分配账本"]
+    Temp -->|组内还有未分配 Pod| S3
+    Temp -->|本组尝试完毕| S5
+    S5 -->|满足| Commit["统一提交并写入 Binding"]
+    S5 -->|不满足| Discard["整组回滚（释放临时占位）"]
+```
+
+整个分配按“选队列 → 选作业 → 逐个过滤与打分 → 整组校验”串联五类插件。为避免多卡任务先占部分卡却凑不齐整组而引发死锁，Volcano 会先在临时账本中按目标拓扑域（`HyperNode`）试分配 <Cite id="volcano-allocate-hypernode" />，确认满足 `gang` 最小门槛才统一提交绑定，否则整组回滚。
+
+## 四、回到业务负载：四类负载如何用 Volcano 分层治理
+
+第一章末尾提到四类负载的约束天然冲突——训练要整机与高速互联，在线推理要保底与高可用，离线推理要吃闲置，开发测试要共享与隔离。如果整个 GPU 集群由同一套 Volcano 调度器承接 **集群级混部**（四类负载共享同一套集群与调度器，而非把在线推理与训练塞进同一张卡），不必按负载拆分多套调度器，而是按 **调度器级 → 节点池级 → 队列级 → 作业级（运行时）** 四级治理实现差异化。
+
+在 Volcano 中，队列、节点池和全局调度策略都是调度器读取的治理规则，而非串在调度器前面的独立网关，整体协作如下：
+
+```mermaid title="多团队共用一套 Volcano GPU 集群的分层治理示意" caption="图 6：多团队同集群混部治理示意（以 3 个典型团队为例，省略 API Server 与 kubelet 中转细节）。胶囊形为角色，双竖线框为平台静态规则，圆角框为负载队列，直角矩形为平台入口与统一调度器，圆柱为物理节点池；实线为运行时作业流与调度绑定，虚线为静态规则下发与落池约束。"
+flowchart TB
+    Admin(["  算力平台管理员  "])
+    T1(["  模型研发团队  "])
+    T2(["  数据与离线团队  "])
+    T3(["  线上推理团队  "])
+
+    NP[["  节点池规则  <br/>  机型划池 · 亲和与隔离  "]]
+    SC[["  全局调度策略  <br/>  配额 · 公平 · 装箱 · 拓扑  "]]
+    GW["算力平台入口<br/>路由队列 · 注入优先级"]
+
+    subgraph QRoot["分层队列树（负载域→团队）"]
+        QOn("在线推理队列<br/>高保底 · 禁回收")
+        QTrain("训练队列<br/>保底 · 可借")
+        QOff("离线推理队列<br/>低保底 · 可回收")
+        QDev("开发测试队列<br/>硬上限 · 封顶")
+    end
+
+    VS["统一 volcano-scheduler"]
+
+    subgraph PHY["物理 GPU 集群"]
+        P3[("高可用推理池")]
+        P2[("高速 8 卡池")]
+        P1[("共享切分池")]
+    end
+
+    Admin -.-> NP
+    Admin -.-> SC
+    Admin -.-> QRoot
+
+    T1 --> GW
+    T2 --> GW
+    T3 --> GW
+
+    GW --> QOn
+    GW --> QTrain
+    GW --> QOff
+    GW --> QDev
+
+    NP -.->|划池隔离| PHY
+    NP -.-> VS
+    SC -.-> VS
+    QRoot -.-> VS
+    VS ==>|统一绑定| PHY
+
+    QOn -.->|硬隔离| P3
+    QTrain -.->|优先亲和| P2
+    QOff -.->|闲时借用| P2
+    QDev -.->|硬隔离| P1
+```
+
+### 1. 四级作用域：谁来定规则、管什么
+
+按“静态底座 → 运行时作业”与权限下放顺序，上图里的治理规则分四级生效：
+
+{/* prettier-ignore */}
+| 作用域 | 治理载体 | 谁来定 | 管什么 |
+| :--- | :--- | :--- | :--- |
+| **调度器级** | 全局调度策略 | 算力平台管理员 | • 选定集群配额模型（混部通常用支持硬保底、权益与层级配额的 `capacity`，替代默认的按权重借还）<Cite id="volcano-queue-mgmt" /><br/>• 统一开启整组、拓扑、装箱、多维公平、单卡切分与节点池亲和等全局策略能力<br/>• 决定是否启用跨队回收与运行期抢占等非默认阶段 <Cite id="volcano-actions-doc" /> |
+| **节点池级** | 物理节点池 <Cite id="volcano-nodegroup" /> | 算力平台管理员 | • 按硬件规格与用途将集群划分为独立资源池（如高可用推理池、高速 8 卡池、共享切分池）<br/>• 定义队列与节点池的落池规则：哪些池对无关任务硬隔离、哪些池优先亲和或允许闲时借用 |
+| **队列级** | 层级队列（`Queue`） | • 算力平台管理员（顶层与负载域队列）<br/>• 业务团队管理员（团队子队列） | • 按“负载域 → 团队子队列”分层（也可先按团队再按负载）<Cite id="volcano-hierarchical-queue" />：平台划分大盘预算与借还边界，团队在对应负载域下管理子队列<br/>• 在父子配额约束下逐级约定各队列的保底容量、权益配额、硬上限、是否允许回收及跨队列优先级 |
+| **作业级（运行时）** | 作业（运行时） | • 业务团队管理员（定队内优先级规则）<br/>• 业务团队普通用户（声明任务诉求） | • 平台入口按规则自动路由队列并注入队内优先级，避免普通用户随意标高优<br/>• 用户只声明业务所需特征（整组协同、同域拓扑、单卡切分或跨机打散），不必操心底层池划分 |
+
+### 2. 四类负载的差异化策略
+
+调度器统一启用全局能力后，四类负载的差异化主要落在各自的队列策略、节点池归属，以及运行时按需触发的调度能力上：
+
+{/* prettier-ignore */}
+| 负载类型 | 策略重点 | 队列与节点池策略 | 运行时调度能力 |
+| :--- | :--- | :--- | :--- |
+| **训练** | • 整组拿齐再跑<br/>• 同互联域聚拢<br/>• 团队间公平 | • 设保底与权益配额，允许闲时借用；队列设中高优先级<br/>• 多团队共用队列时引入历史公平（`fairshare`）防长期垄断<br/>• 优先落入高速 8 卡池 | • 按任务紧急度分配队内优先级<br/>• 触发整组启动（`gang`）与同域拓扑调度（`network-topology-aware`） |
+| **在线推理** | • 硬保底、禁回收<br/>• 单机高可用打散<br/>• 多机整组协同 | • 独立高优队列，高保底且禁止跨队回收<br/>• 硬隔离绑定高可用推理池，防止批任务挤占 | • 单机：强制跨节点打散，优先满足高可用容灾<br/>• 多机并行：触发整组启动（`gang`）与同域拓扑调度 |
+| **离线推理** | • 吃闲置借用算力<br/>• 忙时随时让路<br/>• 防单维资源卡死 | • 低优弹性队列，低/零保底且允许随时回收<br/>• 闲时借用高速 8 卡池空闲算力，不碰硬隔离推理池 | • 挂最低队内优先级，由全局多维公平（`drf`）与装箱（`binpack`）自动填缝 |
+| **开发测试** | • 封顶防长期占卡<br/>• 单卡切分共享<br/>• 不打碎大卡整机 | • 设硬上限与中低优先级，各团队均可下挂开发子队列<br/>• 硬隔离到共享切分池，既防打碎大卡整机、也防训练/推理误入 | • 按需启用单卡切分共享（`deviceshare`） |

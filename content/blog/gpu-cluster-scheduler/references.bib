@@ -1,0 +1,266 @@
+% Shared BibTeX references for content/blog/gpu-cluster-scheduler
+% Baseline versions verified from research/*/sources.md:
+%   - Kubernetes v1.38.0
+%   - Volcano v1.16.1 (docs snapshot v1.16.0)
+%   - Kueue v0.21.2
+
+@misc{k8s-scheduling-queue,
+  title   = {kube-scheduler scheduling_queue.go (activeQ, backoffQ, unschedulableEntities)},
+  author  = {Kubernetes},
+  url     = {https://github.com/kubernetes/kubernetes/blob/v1.38.0/pkg/scheduler/backend/queue/scheduling_queue.go#L60-L84},
+  version = {v1.38.0},
+  year    = {2026},
+  urldate = {2026-12-20},
+}
+
+@misc{k8s-scheduling-algorithm,
+  title   = {kube-scheduler algorithm.go (PreFilter, Filter, PreScore, Score)},
+  author  = {Kubernetes},
+  url     = {https://github.com/kubernetes/kubernetes/blob/v1.38.0/pkg/scheduler/algorithm.go#L158-L220},
+  version = {v1.38.0},
+  year    = {2026},
+  urldate = {2026-12-20},
+}
+
+@misc{k8s-schedule-one,
+  title   = {kube-scheduler schedule_one.go (SchedulingCycle and BindingCycle)},
+  author  = {Kubernetes},
+  url     = {https://github.com/kubernetes/kubernetes/blob/v1.38.0/pkg/scheduler/schedule_one.go#L66-L197},
+  version = {v1.38.0},
+  year    = {2026},
+  urldate = {2026-12-20},
+}
+
+@online{k8s-pod-preemption,
+  title   = {Pod Priority and Preemption},
+  author  = {Kubernetes},
+  url     = {https://kubernetes.io/docs/concepts/scheduling-eviction/pod-priority-preemption/},
+  version = {v1.38.0},
+  year    = {2026},
+  urldate = {2026-12-20},
+}
+
+@online{k8s-was-blog,
+  title   = {Kubernetes v1.38: Workload-Aware Scheduling},
+  author  = {Kubernetes},
+  url     = {https://kubernetes.io/blog/2026/12/17/kubernetes-v1-38-workload-aware-scheduling/},
+  version = {v1.38.0},
+  year    = {2026},
+  urldate = {2026-12-20},
+}
+
+@online{k8s-dra,
+  title   = {Dynamic Resource Allocation},
+  author  = {Kubernetes},
+  url     = {https://kubernetes.io/docs/concepts/resource-management/dynamic-resource-allocation/},
+  version = {v1.38.0},
+  year    = {2026},
+  urldate = {2026-12-20},
+}
+
+@misc{volcano-architecture,
+  title   = {Volcano Architecture},
+  author  = {Volcano},
+  url     = {https://github.com/volcano-sh/website/blob/c49bb393adf3ff87e05872527940c1791a5edd38/versioned_docs/version-v1.16.0/Home/Architecture.md},
+  version = {v1.16.0},
+  year    = {2026},
+  urldate = {2026-12-20},
+}
+
+@misc{volcano-reclaim,
+  title   = {Volcano reclaim.go (cross-queue resource reclaim)},
+  author  = {Volcano},
+  url     = {https://github.com/volcano-sh/volcano/blob/v1.16.1/pkg/scheduler/actions/reclaim/reclaim.go#L57-L262},
+  version = {v1.16.1},
+  year    = {2026},
+  urldate = {2026-12-20},
+}
+
+@misc{volcano-how-to-enable-dra,
+  title   = {Volcano how_to_enable_dra.md (predicates DRA enablement)},
+  author  = {Volcano},
+  url     = {https://github.com/volcano-sh/volcano/blob/v1.16.1/docs/user-guide/how_to_enable_dra.md},
+  version = {v1.16.1},
+  year    = {2026},
+  urldate = {2026-12-20},
+}
+
+@misc{volcano-deviceshare,
+  title   = {Volcano how_to_use_volcano_vgpu.md (deviceshare vGPU and dynamic MIG)},
+  author  = {Volcano},
+  url     = {https://github.com/volcano-sh/volcano/blob/v1.16.1/docs/user-guide/how_to_use_volcano_vgpu.md},
+  version = {v1.16.1},
+  year    = {2026},
+  urldate = {2026-12-20},
+}
+
+@misc{volcano-binpack,
+  title   = {Volcano binpack.go (BestFit resource bin packing NodeOrder plugin)},
+  author  = {Volcano},
+  url     = {https://github.com/volcano-sh/volcano/blob/v1.16.1/pkg/scheduler/plugins/binpack/binpack.go#L112-L246},
+  version = {v1.16.1},
+  year    = {2026},
+  urldate = {2026-12-26},
+}
+
+@misc{volcano-scheduler-cycle,
+  title   = {Volcano scheduler util.go (default actions and plugins)},
+  author  = {Volcano},
+  url     = {https://github.com/volcano-sh/volcano/blob/v1.16.1/pkg/scheduler/util.go#L38-L52},
+  version = {v1.16.1},
+  year    = {2026},
+  urldate = {2026-12-20},
+}
+
+@misc{volcano-actions-doc,
+  title   = {Volcano Scheduler Actions},
+  author  = {Volcano},
+  url     = {https://github.com/volcano-sh/website/blob/c49bb393adf3ff87e05872527940c1791a5edd38/versioned_docs/version-v1.16.0/Scheduler/Actions.md},
+  version = {v1.16.0},
+  year    = {2026},
+  urldate = {2026-12-20},
+}
+
+@misc{volcano-job-podgroup,
+  title   = {Volcano job_controller_actions.go (PodGroup non-Pending Pod sync)},
+  author  = {Volcano},
+  url     = {https://github.com/volcano-sh/volcano/blob/v1.16.1/pkg/controllers/job/job_controller_actions.go#L433-L450},
+  version = {v1.16.1},
+  year    = {2026},
+  urldate = {2026-12-20},
+}
+
+@misc{volcano-allocate-statement,
+  title   = {Volcano allocate.go (Statement try-commit-rollback, NeedContinueAllocating, SubJobReady)},
+  author  = {Volcano},
+  url     = {https://github.com/volcano-sh/volcano/blob/v1.16.1/pkg/scheduler/actions/allocate/allocate.go#L950-L1091},
+  version = {v1.16.1},
+  year    = {2026},
+  urldate = {2026-12-26},
+}
+
+@misc{volcano-allocate-hypernode,
+  title   = {Volcano allocate.go (HyperNode gradient screening and best-domain Statement recovery)},
+  author  = {Volcano},
+  url     = {https://github.com/volcano-sh/volcano/blob/v1.16.1/pkg/scheduler/actions/allocate/allocate.go#L458-L565},
+  version = {v1.16.1},
+  year    = {2026},
+  urldate = {2026-12-26},
+}
+
+@misc{volcano-backfill,
+  title   = {Volcano backfill.go (tasks without requests or DRA claims)},
+  author  = {Volcano},
+  url     = {https://github.com/volcano-sh/volcano/blob/v1.16.1/pkg/scheduler/actions/backfill/backfill.go#L120-L170},
+  version = {v1.16.1},
+  year    = {2026},
+  urldate = {2026-12-20},
+}
+
+@misc{volcano-queue-mgmt,
+  title   = {Volcano QueueResourceManagement (capacity vs proportion)},
+  author  = {Volcano},
+  url     = {https://github.com/volcano-sh/website/blob/c49bb393adf3ff87e05872527940c1791a5edd38/versioned_docs/version-v1.16.0/KeyFeatures/QueueResourceManagement.md},
+  version = {v1.16.0},
+  year    = {2026},
+  urldate = {2026-12-20},
+}
+
+@misc{volcano-hierarchical-queue,
+  title   = {Volcano HierarchicalQueue (parent-child queue capacity)},
+  author  = {Volcano},
+  url     = {https://github.com/volcano-sh/website/blob/c49bb393adf3ff87e05872527940c1791a5edd38/versioned_docs/version-v1.16.0/KeyFeatures/HierarchicalQueue.md},
+  version = {v1.16.0},
+  year    = {2026},
+  urldate = {2026-12-20},
+}
+
+@misc{volcano-fairshare,
+  title   = {Volcano how_to_use_fairshare_plugin.md},
+  author  = {Volcano},
+  url     = {https://github.com/volcano-sh/volcano/blob/v1.16.1/docs/user-guide/how_to_use_fairshare_plugin.md},
+  version = {v1.16.1},
+  year    = {2026},
+  urldate = {2026-12-20},
+}
+
+@misc{volcano-network-topology,
+  title   = {Volcano NetworkTopologyAware (HyperNode, UFM/RoCE limits)},
+  author  = {Volcano},
+  url     = {https://github.com/volcano-sh/website/blob/c49bb393adf3ff87e05872527940c1791a5edd38/versioned_docs/version-v1.16.0/KeyFeatures/NetworkTopologyAware.md},
+  version = {v1.16.0},
+  year    = {2026},
+  urldate = {2026-12-20},
+}
+
+@misc{volcano-preempt-reclaim,
+  title   = {Volcano preempt.go (intra-queue job preemption and networkTopology skip)},
+  author  = {Volcano},
+  url     = {https://github.com/volcano-sh/volcano/blob/v1.16.1/pkg/scheduler/actions/preempt/preempt.go#L128-L234},
+  version = {v1.16.1},
+  year    = {2026},
+  urldate = {2026-12-26},
+}
+
+@misc{volcano-nodegroup,
+  title   = {Volcano how_to_use_nodegroup_plugin.md (Queue and NodeGroup affinity)},
+  author  = {Volcano},
+  url     = {https://github.com/volcano-sh/volcano/blob/v1.16.1/docs/user-guide/how_to_use_nodegroup_plugin.md},
+  version = {v1.16.1},
+  year    = {2026},
+  urldate = {2026-12-20},
+}
+
+@misc{kueue-admission,
+  title   = {Kueue Two-Phase Admission and AdmissionChecks},
+  author  = {Kubernetes SIG Scheduling},
+  url     = {https://github.com/kubernetes-sigs/kueue/blob/v0.21.2/site/content/en/docs/concepts/admission.md},
+  version = {v0.21.2},
+  year    = {2026},
+  urldate = {2026-12-20},
+}
+
+@misc{kueue-overview,
+  title   = {Kueue Overview (responsibility boundary with kube-scheduler)},
+  author  = {Kubernetes SIG Scheduling},
+  url     = {https://github.com/kubernetes-sigs/kueue/blob/v0.21.2/site/content/en/docs/overview/_index.md},
+  version = {v0.21.2},
+  year    = {2026},
+  urldate = {2026-12-20},
+}
+
+@misc{kueue-workload,
+  title   = {Kueue Workload (admission unit, suspend, Admitted)},
+  author  = {Kubernetes SIG Scheduling},
+  url     = {https://github.com/kubernetes-sigs/kueue/blob/v0.21.2/site/content/en/docs/concepts/workload.md},
+  version = {v0.21.2},
+  year    = {2026},
+  urldate = {2026-12-20},
+}
+
+@misc{volcano-admission-mutate,
+  title   = {Volcano mutate_job.go (admission webhook default queue, schedulerName, and minAvailable)},
+  author  = {Volcano},
+  url     = {https://github.com/volcano-sh/volcano/blob/v1.16.1/pkg/webhooks/admission/jobs/mutate/mutate_job.go#L115-L184},
+  version = {v1.16.1},
+  year    = {2026},
+  urldate = {2026-12-26},
+}
+
+@misc{volcano-drf,
+  title   = {Volcano drf.go (Dominant Resource Fairness JobOrder and optional hierarchical QueueOrder)},
+  author  = {Volcano},
+  url     = {https://github.com/volcano-sh/volcano/blob/v1.16.1/pkg/scheduler/plugins/drf/drf.go#L148-L388},
+  version = {v1.16.1},
+  year    = {2026},
+  urldate = {2026-12-26},
+}
+
+@misc{volcano-gang-eviction,
+  title   = {Volcano gang-aware-eviction-design.md (dedicated opt-in gangPreempt and gangReclaim actions)},
+  author  = {Volcano},
+  url     = {https://github.com/volcano-sh/volcano/blob/v1.16.1/docs/design/gang-aware-eviction-design.md#L78-L90},
+  version = {v1.16.1},
+  year    = {2026},
+  urldate = {2026-12-26},
+}
