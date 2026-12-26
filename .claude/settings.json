@@ -1,6 +1,10 @@
 {
   "permissions": {
     "deny": [
+      "Edit(content/blog/*/article-zh.mdx)",
+      "Edit(content/blog/**/article-zh.mdx)",
+      "Edit(content/blog/*/article-en.mdx)",
+      "Edit(content/blog/**/article-en.mdx)",
       "Edit(content/blog/*/flow.md)",
       "Edit(content/blog/**/flow.md)",
       "Edit(content/blog/*/zh.mdx)",
