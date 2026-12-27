@@ -1,10 +1,10 @@
-# Agent authoring boundary (issue #162): agents may read article bodies and
-# flows for research and review, but must not modify them. Writing, thinking
-# artifacts ("flow.md") and bodies ("zh.mdx" / "en.mdx") are human-authored;
-# agents contribute research, questions, and reviews in discussion.md.
+# Agent authoring boundary (issues #162, #181): agents may read article bodies
+# (article-{zh,en}.mdx and legacy {zh,en}.mdx / flow.md) for research and review,
+# but must not modify them. Agents may write discussion.md (including outlines),
+# references.bib, and data/.
 # Activate by trusting this project, or launch Codex with this profile as
 # the default permissions (a --sandbox flag overrides the profile).
-# When a new article slug is created, a human adds its three read entries.
+# When a new article slug is created, a human adds its read-only entries.
 default_permissions = "blog-authoring"
 
 [permissions.blog-authoring]
@@ -12,18 +12,28 @@ extends = ":workspace"
 
 [permissions.blog-authoring.filesystem.":workspace_roots"]
 "." = "write"
+"content/blog/ai-review-test/article-zh.mdx" = "read"
+"content/blog/ai-review-test/article-en.mdx" = "read"
 "content/blog/ai-review-test/flow.md" = "read"
 "content/blog/ai-review-test/zh.mdx" = "read"
 "content/blog/ai-review-test/en.mdx" = "read"
+"content/blog/gif-motion-diagram-boundary/article-zh.mdx" = "read"
+"content/blog/gif-motion-diagram-boundary/article-en.mdx" = "read"
 "content/blog/gif-motion-diagram-boundary/flow.md" = "read"
 "content/blog/gif-motion-diagram-boundary/zh.mdx" = "read"
 "content/blog/gif-motion-diagram-boundary/en.mdx" = "read"
+"content/blog/rent-vs-buy/article-zh.mdx" = "read"
+"content/blog/rent-vs-buy/article-en.mdx" = "read"
 "content/blog/rent-vs-buy/flow.md" = "read"
 "content/blog/rent-vs-buy/zh.mdx" = "read"
 "content/blog/rent-vs-buy/en.mdx" = "read"
+"content/blog/shanghai-nonlocal-fresh-graduate-benefits/article-zh.mdx" = "read"
+"content/blog/shanghai-nonlocal-fresh-graduate-benefits/article-en.mdx" = "read"
 "content/blog/shanghai-nonlocal-fresh-graduate-benefits/flow.md" = "read"
 "content/blog/shanghai-nonlocal-fresh-graduate-benefits/zh.mdx" = "read"
 "content/blog/shanghai-nonlocal-fresh-graduate-benefits/en.mdx" = "read"
+"content/blog/xet-storage-tradeoffs/article-zh.mdx" = "read"
+"content/blog/xet-storage-tradeoffs/article-en.mdx" = "read"
 "content/blog/xet-storage-tradeoffs/flow.md" = "read"
 "content/blog/xet-storage-tradeoffs/zh.mdx" = "read"
 "content/blog/xet-storage-tradeoffs/en.mdx" = "read"

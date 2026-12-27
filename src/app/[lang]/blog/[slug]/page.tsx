@@ -5,12 +5,17 @@ import Link from "@/components/blog/site-link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { readFile } from "node:fs/promises";
-import { join } from "node:path";
 import { articles, findArticle } from "@/lib/articles";
+import {
+  resolveArticleSourcePath,
+  type ArticleLang,
+} from "@/lib/article-paths";
 import { absolute, articleUrl } from "@/lib/site";
 import { Comments } from "@/components/blog/comments";
 import { collectCitationIds } from "@/lib/citations";
 import { loadReferences, orderReferences } from "@/lib/references";
+import { loadSeriesCatalog, resolveArticleSeries } from "@/lib/series";
+import { SeriesNav, SeriesPager } from "@/components/blog/series-nav";
 import {
   ArticleReferences,
   createCitation,
@@ -47,20 +52,27 @@ export default async function Article({ params }: Props) {
   const other = lang === "en" ? "zh" : "en";
   const translation = findArticle(other, slug);
   const Body = a.body;
-  const source = await readFile(
-    join(process.cwd(), "content/blog", slug, `${lang}.mdx`),
-    "utf8",
+  const resolvedSource = await resolveArticleSourcePath(
+    slug,
+    lang as ArticleLang,
   );
+  const source = await readFile(resolvedSource.path, "utf8");
   const references = orderReferences(
     await loadReferences(slug),
     collectCitationIds(source),
-    `${slug}/${lang}.mdx`,
+    `${slug}/${resolvedSource.filename}`,
   );
+  const series = a.series
+    ? resolveArticleSeries(a, articles, await loadSeriesCatalog())
+    : undefined;
   const Cite = createCitation(references, lang);
   const footer = (
     <>
+      {series ? (
+        <SeriesPager prev={series.prev} next={series.next} lang={lang} />
+      ) : null}
       <EditOnGitHub
-        href={`https://github.com/PokIsemaine/blog/edit/main/content/blog/${slug}/${lang}.mdx`}
+        href={`https://github.com/PokIsemaine/blog/edit/main/content/blog/${slug}/${resolvedSource.filename}`}
       >
         {lang === "zh" ? "在 GitHub 上编辑" : "Edit on GitHub"}
       </EditOnGitHub>
@@ -97,6 +109,7 @@ export default async function Article({ params }: Props) {
           </span>
         )}
       </div>
+      {series ? <SeriesNav series={series} lang={lang} /> : null}
       <ArticleTOC
         toc={a.toc}
         lang={lang}

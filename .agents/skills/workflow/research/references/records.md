@@ -57,3 +57,40 @@ This illustrates the state to retain, not a required file format. Only report a 
 On resume, reconcile the latest budget reservations and request receipts, including unfinished lanes and requests issued since the last evidence checkpoint. Do not reuse a checkpoint's old balance simply because the files exist. Keep outstanding allocations reserved; conservatively charge requests whose dispatch is known but whose completion is unknown. Confirm task scope and source versions still match; refresh time-sensitive evidence selectively. Resume the open gap without automatically rerunning completed lanes.
 
 If post-checkpoint activity cannot be reconstructed, label remaining budget uncertain and subtract the maximum possible outstanding lane allocations before deciding whether more requests fit. If that bound is unknown, stop external dispatch and deliver the coverage gap rather than claiming the original cap is guaranteed. Recover existing results and perform local synthesis meanwhile. Do not reset spent requests to zero.
+
+## Baseline and focused round templates
+
+Freeze the baseline before searching externally:
+
+| Field                  | Record                                                                   |
+| ---------------------- | ------------------------------------------------------------------------ |
+| Question or decision   | What must the reader or caller decide or understand?                     |
+| Requested output       | The caller's deliverable and the evidence needed to finish it            |
+| Current answer         | A supported candidate, competing hypotheses, or unknown                  |
+| Known evidence         | Local results, prior notes, official facts, and their limitations        |
+| Decision-critical gaps | Numbered unknowns; each must be able to change the answer                |
+| Scope                  | Time window, product/paper versions, geography, workload, and exclusions |
+| Change test            | What evidence would weaken, reverse, or materially narrow the answer     |
+
+Each focused round targets one named gap:
+
+```text
+Gap:
+Evidence that would close it:
+Queries or local files read, with source and retrieval outcome:
+What changed:
+Evidence effect: conclusion / confidence / mechanism / scope / comparison / conflict / none
+Remaining uncertainty:
+```
+
+## Claim status definitions
+
+- **Verified:** source support within that scope.
+- **Partial:** narrower support than claimed.
+- **Conflicting:** credible disagreement across independent sources.
+- **Unverified:** completed, relevant searches found no support.
+- **Unresolved:** access, timeout, auth wall, or budget prevented determination.
+
+Do not merge unverified with unresolved, and do not count mirrors/syndicated posts as independent
+corroboration. Stop when gaps close, uncertainty is bounded, two consecutive completed relevant
+rounds add no decision-relevant evidence, or budget ends.

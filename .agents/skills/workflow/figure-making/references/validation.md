@@ -27,7 +27,10 @@ review; none substitutes for another.
 - Check reading start/path, whitespace, overlap, clipping, crossing lines, arrowheads, label size,
   contrast, grayscale, and color-independent meaning.
 - Check SVG viewBox, local image dimensions, embedded or locally available fonts, and absence of remote
-  references. Check GIF poster, dimensions, size budget, and reduced-motion fallback where applicable.
+  references. Check quantitative complexity metrics from `scripts/figure-metrics.ts` (Mermaid node,
+  edge, density, cyclomatic complexity, nesting, fan-out, label length; SVG element/text/font counts;
+  raster size/width/aspect ratio). Check GIF poster, dimensions, size budget, and reduced-motion
+  fallback where applicable.
 - For interactive output, check keyboard access, default static state, reset, reduced motion, and a
   no-JavaScript or static summary path.
 

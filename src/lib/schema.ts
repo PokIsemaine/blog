@@ -20,6 +20,41 @@ export const referenceSchema = z.object({
 });
 export type ArticleReference = z.infer<typeof referenceSchema>;
 
+export const seriesRefSchema = z.object({
+  id: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+  order: z.number().int().min(1),
+});
+export type SeriesRef = z.infer<typeof seriesRefSchema>;
+
+const localizedTextSchema = z
+  .object({
+    zh: z.string().trim().min(1).optional(),
+    en: z.string().trim().min(1).optional(),
+  })
+  .refine(
+    (value) => Boolean(value.zh || value.en),
+    "At least one localized title (zh or en) is required",
+  );
+
+export const seriesItemDeclSchema = z.object({
+  slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+  order: z.number().int().min(1),
+  title: localizedTextSchema,
+});
+
+export const seriesDeclSchema = z.object({
+  id: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+  title: localizedTextSchema,
+  description: localizedTextSchema.optional(),
+  items: z.array(seriesItemDeclSchema).default([]),
+});
+
+export const seriesCatalogSchema = z.object({
+  series: z.array(seriesDeclSchema).default([]),
+});
+export type SeriesCatalog = z.infer<typeof seriesCatalogSchema>;
+export type SeriesDeclaration = z.infer<typeof seriesDeclSchema>;
+
 export const articleSchema = z.object({
   title: z.string().min(1),
   description: z.string().min(1),
@@ -37,4 +72,5 @@ export const articleSchema = z.object({
       "Invalid date",
     ),
   tags: z.array(z.string()).default([]),
+  series: seriesRefSchema.optional(),
 });

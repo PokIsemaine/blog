@@ -243,14 +243,9 @@ globalThis.fetch=async (url,init)=>{
     assert.ok(context.includes("CUSTOM_PROMPT"));
     assert.ok(context.includes("CUSTOM_SKILL"));
     assert.ok(context.includes("RULE_SENTINEL"));
-    assert.ok(context.includes("FIGURE_RULE_SENTINEL"));
+    assert.ok(!context.includes("FIGURE_RULE_SENTINEL"));
     assert.ok(!context.includes("INDEX_NOT_GUIDANCE"));
-    assert.ok(
-      context.indexOf("REVIEW RULE review-rules/01-article/correctness.md") <
-        context.indexOf(
-          "REVIEW RULE review-rules/05-presentation/figures/quality.md",
-        ),
-    );
+    assert.ok(context.includes("reviewer-structure"));
     assert.ok(context.includes("previous conclusion"));
     assert.ok(!context.includes("UNRELATED_SENTINEL"));
     const posted = await readFile(join(dir, "posted.json"), "utf8");
@@ -557,7 +552,12 @@ globalThis.fetch=async (url,init)=>{
         ["--import", tsx, "--import", pathToFileURL(mock).href, runner],
         {
           cwd: dir,
-          env: { ...env, BATCH_MODE: "1", ...overrides },
+          env: {
+            ...env,
+            BATCH_MODE: "1",
+            AI_REVIEW_CONCURRENCY: "1",
+            ...overrides,
+          },
           encoding: "utf8",
         },
       );
@@ -610,6 +610,191 @@ globalThis.fetch=async (url,init)=>{
       lengthComment.includes("review-rules/06-other/article-length.md"),
     );
     assert.match(lengthComment, /^Review-Status: reject$/m);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("AI review runs orthogonal specialists in parallel with scoped guidance and preserves reject", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "writing-review-parallel-"));
+  try {
+    await installReportTemplate(dir);
+    const git = (...args: string[]) =>
+      execFileSync("git", args, { cwd: dir, encoding: "utf8" }).trim();
+    git("init", "--quiet");
+    git("config", "user.name", "Test");
+    git("config", "user.email", "test@example.com");
+    await mkdir(join(dir, "content/blog/post"), { recursive: true });
+    await writeFile(join(dir, "content/blog/post/article-zh.mdx"), "旧文。");
+    git("add", ".");
+    git("commit", "--quiet", "-m", "base");
+    const base = git("rev-parse", "HEAD");
+    await writeFile(
+      join(dir, "content/blog/post/article-zh.mdx"),
+      "![图](/a.svg)\n\n正文。",
+    );
+    git("add", ".");
+    git("commit", "--quiet", "-m", "update");
+    const head = git("rev-parse", "HEAD");
+
+    await mkdir(join(dir, "review-rules/01-article"), { recursive: true });
+    await mkdir(join(dir, "review-rules/05-presentation/figures"), {
+      recursive: true,
+    });
+    await mkdir(join(dir, "review-rules/06-other"), { recursive: true });
+    await writeFile(
+      join(dir, "review-rules/01-article/general.md"),
+      "# Core\n<!-- review-rule: RR-ART-GENERAL -->\n## 严格禁止\n- <!-- check: 001 --> CORE_ONLY_SENTINEL",
+    );
+    await writeFile(
+      join(dir, "review-rules/05-presentation/figures/image.md"),
+      "# Fig\n<!-- review-rule: RR-FIG-GENERAL -->\n## 严格禁止\n- <!-- check: 001 --> FIG_ONLY_SENTINEL",
+    );
+    await writeFile(
+      join(dir, "review-rules/06-other/occams-razor.md"),
+      "# Occam\n<!-- review-rule: RR-OTH-OCCAM -->\n## 严格禁止\n- <!-- check: 001 --> OCCAM_ONLY_SENTINEL",
+    );
+
+    const mock = join(dir, "mock-parallel.mjs");
+    await writeFile(
+      mock,
+      `import { appendFileSync, writeFileSync } from "node:fs";
+let inflight = 0;
+let maxInflight = 0;
+globalThis.fetch = async (url, init) => {
+  if (url.includes("/chat/completions")) {
+    inflight++;
+    maxInflight = Math.max(maxInflight, inflight);
+    const body = JSON.parse(init.body);
+    const system = body.messages[0].content;
+    const user = body.messages[1].content;
+    const facts = JSON.parse(user.slice(user.indexOf("{")).split("\\n\\nPREVIOUS REVIEW")[0].split("\\n\\nARTICLE CONTEXT")[0]);
+    const codes = facts.ruleCatalog.map((r) => r.code);
+    appendFileSync("specialists.log", JSON.stringify({
+      codes,
+      hasCore: system.includes("CORE_ONLY_SENTINEL"),
+      hasFig: system.includes("FIG_ONLY_SENTINEL"),
+      hasOccam: system.includes("OCCAM_ONLY_SENTINEL"),
+    }) + "\\n");
+    await new Promise((r) => setTimeout(r, 80));
+    writeFileSync("max-inflight.txt", String(maxInflight));
+    inflight--;
+    if (process.env.FAIL_OCCAM && codes.includes("RR-OTH-OCCAM.001")) {
+      return new Response("fail occam", { status: 401 });
+    }
+    const rejectHere = Boolean(process.env.REJECT_FIG && codes.includes("RR-FIG-GENERAL.001"));
+    const rows = facts.ruleCatalog.map((r) =>
+      "| " + r.code + " | Rule | " + (rejectHere ? "未通过" : "通过") + " | " + r.scope.join("；") + " | 依据。 |"
+    ).join("\\n");
+    const text = [
+      "# Review 结果",
+      "Review-Status: " + (rejectHere ? "reject" : "accept"),
+      "",
+      "## 审查统计",
+      "placeholder",
+      "",
+      "## 分类逐项审查",
+      "| 编码 | Rule | 结果 | 覆盖对象与具体条目 | 依据与结论 |",
+      "| --- | --- | --- | --- | --- |",
+      rows,
+      "",
+      "## 文章核心",
+      "单篇测试。",
+      "",
+      "## 结构与表达检查",
+      "已完成。",
+      "",
+      "## 严格禁止项",
+      rejectHere ? "- 违禁项。" : "无。",
+      "",
+      "## 建议",
+      "无。",
+      "",
+      "## 待核验与限制",
+      "无。",
+    ].join("\\n");
+    return Response.json({ choices: [{ finish_reason: "stop", message: { content: text } }] });
+  }
+  return Response.json({});
+};`,
+    );
+
+    const env = {
+      ...process.env,
+      AI_API_KEY: "fake-key",
+      AI_MODEL: "mock-model",
+      AI_PROVIDER: "openai-compatible",
+      AI_BASE_URL: "https://mock.invalid/v1",
+      AI_REVIEW_CONCURRENCY: "4",
+      PR_BODY: "Closes #181",
+      BASE_SHA: base,
+      HEAD_SHA: head,
+    };
+
+    const ok = spawnSync(
+      process.execPath,
+      ["--import", tsx, "--import", pathToFileURL(mock).href, runner],
+      { cwd: dir, env, encoding: "utf8" },
+    );
+    assert.equal(ok.status, 0, ok.stderr);
+    const maxInflight = Number(
+      await readFile(join(dir, "max-inflight.txt"), "utf8"),
+    );
+    assert.ok(
+      maxInflight >= 2,
+      `expected parallel requests, got ${maxInflight}`,
+    );
+    const log = (await readFile(join(dir, "specialists.log"), "utf8"))
+      .trim()
+      .split("\n")
+      .map((line) => JSON.parse(line));
+    assert.equal(log.length, 3);
+    assert.deepEqual(
+      log.find((x) => x.codes.includes("RR-ART-GENERAL.001")),
+      {
+        codes: ["RR-ART-GENERAL.001"],
+        hasCore: true,
+        hasFig: false,
+        hasOccam: false,
+      },
+    );
+    assert.deepEqual(
+      log.find((x) => x.codes.includes("RR-FIG-GENERAL.001")),
+      {
+        codes: ["RR-FIG-GENERAL.001"],
+        hasCore: false,
+        hasFig: true,
+        hasOccam: false,
+      },
+    );
+    assert.deepEqual(
+      log.find((x) => x.codes.includes("RR-OTH-OCCAM.001")),
+      {
+        codes: ["RR-OTH-OCCAM.001"],
+        hasCore: false,
+        hasFig: false,
+        hasOccam: true,
+      },
+    );
+    const okReport = await readFile(join(dir, "ai-review.md"), "utf8");
+    assert.match(okReport, /^Review-Status: accept$/m);
+    assert.match(
+      okReport,
+      /AI review \(reviewer-structure \+ reviewer-presentation \+ reviewer-occam\)/,
+    );
+
+    const partialReject = spawnSync(
+      process.execPath,
+      ["--import", tsx, "--import", pathToFileURL(mock).href, runner],
+      {
+        cwd: dir,
+        env: { ...env, REJECT_FIG: "1", FAIL_OCCAM: "1" },
+        encoding: "utf8",
+      },
+    );
+    assert.equal(partialReject.status, 1);
+    const rejectReport = await readFile(join(dir, "ai-review.md"), "utf8");
+    assert.match(rejectReport, /^Review-Status: reject$/m);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

@@ -121,7 +121,7 @@ async function fixture(t: TestContext) {
     async write(body: string, options: { bib?: string; lang?: string } = {}) {
       const { bib: source = bib, lang = "en" } = options;
       await writeFile(
-        join(directory, `${lang}.mdx`),
+        join(directory, `article-${lang}.mdx`),
         `---
 title: References
 description: An article with explicit sources.
@@ -268,5 +268,35 @@ test("rendered citations share stable numbers and target the one bibliography", 
   assert.throws(
     () => renderToStaticMarkup(createElement(Cite, { id: "missing" })),
     /undefined citation/,
+  );
+});
+
+test("content validation rejects legacy frontmatter references metadata", async (t) => {
+  const root = await mkdtemp(join(tmpdir(), "legacy-frontmatter-refs-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const dir = join(root, "legacy-refs");
+  await mkdir(dir);
+  await writeFile(
+    join(dir, "article-en.mdx"),
+    `---
+title: Legacy Refs
+description: Should fail validation.
+type: argument
+slug: legacy-refs
+lang: en
+status: draft
+date: 2026-12-04
+references:
+  - id: old
+    title: Old source
+    url: https://example.org/old
+---
+
+Body.
+`,
+  );
+  await assert.rejects(
+    () => validateContent(root, () => {}),
+    /frontmatter "references" is no longer supported/,
   );
 });

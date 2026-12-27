@@ -6,6 +6,7 @@ import { join } from "node:path";
 import {
   loadRuleCatalog,
   modelRuleBatches,
+  specialistRuleBatches,
   mergeModelReports,
   createRuleChecks,
   summarizeRuleChecks,
@@ -45,7 +46,7 @@ const row = (status = "通过", scope = entries.map((e) => e.file).join("；")) 
 
 test("repository catalog counts checks separately from semantic groups and preserves specializations", async () => {
   const rules = await loadRuleCatalog(process.cwd());
-  assert.equal(new Set(rules.map((r) => r.path)).size, 30);
+  assert.equal(new Set(rules.map((r) => r.path)).size, 32);
   assert.ok(rules.length > 100);
   assert.equal(new Set(rules.map((r) => r.code)).size, rules.length);
   assert.ok(
@@ -59,6 +60,11 @@ test("repository catalog counts checks separately from semantic groups and prese
   assert.ok(rules.some((r) => r.group === "RR-SEC-HEADINGS"));
   assert.ok(rules.some((r) => r.group === "RR-PAR-LISTS"));
   assert.ok(rules.some((r) => r.group === "RR-OTH-STATISTICS"));
+  assert.ok(rules.some((r) => r.group === "RR-FIG-MERMAID"));
+  assert.ok(rules.some((r) => r.group === "RR-OTH-OCCAM"));
+  assert.ok(rules.some((r) => r.code === "RR-SEC-GENERAL.012"));
+  assert.ok(rules.some((r) => r.code === "RR-OTH-TERMINOLOGY.007"));
+  assert.ok(rules.some((r) => r.code === "RR-OTH-TERMINOLOGY.008"));
   for (const name of ["general", "argument", "practice", "summary"]) {
     assert.ok(
       rules.some((r) => r.path === `review-rules/01-article/${name}.md`),
@@ -418,6 +424,48 @@ test("only explicitly conditional leaves may exclude a supplied article, with fu
   } finally {
     await rm(root, { recursive: true, force: true });
   }
+});
+
+test("specialistRuleBatches partitions eligible checks into five orthogonal dimensions", () => {
+  const specs = [
+    ...Array.from({ length: 22 }, (_, i) =>
+      rule(
+        `RR-ART-GENERAL.${String(i + 1).padStart(3, "0")}`,
+        "review-rules/01-article/general.md",
+      ),
+    ),
+    rule("RR-OTH-EVIDENCE.001", "review-rules/06-other/evidence.md"),
+    rule("RR-OTH-TERMINOLOGY.001", "review-rules/06-other/terminology.md"),
+    rule("RR-FIG-GENERAL.001", "review-rules/05-presentation/figures/image.md"),
+    rule("RR-OTH-OCCAM.001", "review-rules/06-other/occams-razor.md"),
+  ];
+  const entriesWithFigure = [
+    {
+      file: "content/blog/post/article-zh.mdx",
+      role: "article context",
+      facts: inspectReviewFile(
+        "content/blog/post/article-zh.mdx",
+        "![图](/a.svg)",
+        1,
+      ),
+    },
+  ];
+  const checks = createRuleChecks(specs, entriesWithFigure);
+  const batches = specialistRuleBatches(checks, 20);
+  assert.deepEqual(
+    batches.map((b) => [b.id, b.part, b.totalParts, b.checks.length]),
+    [
+      ["structure", 1, 2, 20],
+      ["structure", 2, 2, 2],
+      ["evidence", 1, 1, 1],
+      ["expression", 1, 1, 1],
+      ["presentation", 1, 1, 1],
+      ["occam", 1, 1, 1],
+    ],
+  );
+  const allCodes = batches.flatMap((b) => b.checks.map((c) => c.code));
+  assert.equal(new Set(allCodes).size, checks.length);
+  assert.equal(allCodes.length, checks.length);
 });
 
 test("catalog ignores fenced examples and retains multiline requirements", async () => {

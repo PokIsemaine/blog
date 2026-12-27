@@ -4,6 +4,10 @@ import {
   TLDR_MAX_UNITS,
 } from "../src/lib/tldr-length";
 import { frontmatter } from "../src/lib/frontmatter";
+import {
+  extractArticleMermaidMetrics,
+  type MermaidMetrics,
+} from "./figure-metrics";
 
 export const PR_DESCRIPTION_FILE = "PR_DESCRIPTION";
 export const ARTICLE_LENGTH_RULE = "review-rules/06-other/article-length.md";
@@ -50,6 +54,7 @@ export interface ReviewFileFacts {
   tldrMalformed: boolean;
   hasImages: boolean;
   hasMermaidFigures: boolean;
+  mermaidDiagrams: MermaidMetrics[];
   hasInteractiveFigures: boolean;
   hasTables: boolean;
   hasHeadings: boolean;
@@ -294,6 +299,9 @@ export function inspectReviewFile(
       hasMermaidFigures ||
       hasInteractiveFigures,
     hasMermaidFigures,
+    mermaidDiagrams: hasMermaidFigures
+      ? extractArticleMermaidMetrics(source)
+      : [],
     hasInteractiveFigures,
     hasTables: hasMarkdownTable(visible),
     hasHeadings: hasMarkdownHeading(visible),
@@ -365,6 +373,8 @@ export function ruleApplicability(ruleId: string, facts: ReviewFileFacts) {
   if (ruleId === "review-rules/02-section/headings.md")
     return facts.hasHeadings;
   if (ruleId === "review-rules/03-paragraph/lists.md") return facts.hasLists;
+  if (ruleId === "review-rules/05-presentation/figures/mermaid.md")
+    return facts.hasMermaidFigures;
   if (ruleId === "review-rules/05-presentation/figures/interactive-figure.md")
     return facts.hasInteractiveFigures;
   if (ruleId.startsWith("review-rules/05-presentation/figures/"))
@@ -429,6 +439,7 @@ export function reviewFactsForPrompt(
       },
       hasImages: facts.hasImages,
       hasMermaidFigures: facts.hasMermaidFigures,
+      mermaidDiagrams: facts.mermaidDiagrams,
       hasInteractiveFigures: facts.hasInteractiveFigures,
       hasTables: facts.hasTables,
       hasHeadings: facts.hasHeadings,

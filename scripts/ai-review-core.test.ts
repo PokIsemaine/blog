@@ -212,6 +212,7 @@ test("mermaid fences and MermaidDiagram enable figure rules without triggering i
     assert.equal(facts.hasInteractiveFigures, false, label);
     for (const name of [
       "image",
+      "mermaid",
       "architecture-diagram",
       "method-diagram",
       "experiment-plot",
@@ -244,7 +245,18 @@ test("mermaid fences and MermaidDiagram enable figure rules without triggering i
       },
     );
     assert.equal(promptFacts.files[0].hasMermaidFigures, true, label);
+    assert.equal(promptFacts.files[0].mermaidDiagrams.length, 1, label);
+    assert.equal(promptFacts.files[0].mermaidDiagrams[0].nodeCount, 2, label);
+    assert.equal(promptFacts.files[0].mermaidDiagrams[0].edgeCount, 1, label);
   }
+  const plainImage = inspectReviewFile(articleFile, "![静态图](/x.svg)");
+  assert.equal(
+    ruleApplicability(
+      "review-rules/05-presentation/figures/mermaid.md",
+      plainImage,
+    ),
+    false,
+  );
 
   const nonTriggers = [
     ["ts fence", "```ts\nconst x = 1;\n```"],

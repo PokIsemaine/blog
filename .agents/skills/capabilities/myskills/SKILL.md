@@ -15,7 +15,7 @@ description: Use when blog work needs reusable research, retrieval, editing, or 
 
 ## 定位与加载
 
-正文任务在调用共享 skill 前，先按[写作与制图前使用](../../README.md#生成前的验收目标)核对已有目标；缺项时读取对应规则并补入原有 flow 或编辑说明。将目标、证据、禁止/建议强度、当前阶段和授权边界随原任务传递，返回后由原任务按同一目标核验；不把规则留到共享 skill 生成后才读。
+正文任务在调用共享 skill 前，先按[写作与制图前使用](../../README.md#生成前的验收目标)核对已有目标；缺项时读取对应规则并补入原有 `discussion.md` 或编辑说明。将目标、证据、禁止/建议强度、当前阶段和授权边界随原任务传递，返回后由原任务按同一目标核验；不把规则留到共享 skill 生成后才读。
 
 1. 依次检查 `$MYSKILLS_HOME`、仓库根目录的 `../myskills`、`~/myskills`。
 2. 用 `git -C <checkout> remote get-url origin` 核对远端确实为 `PokIsemaine/myskills`，不只匹配目录名；不匹配时跳过并说明。

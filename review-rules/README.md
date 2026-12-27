@@ -44,8 +44,8 @@
 - **段落**：[通用要求](03-paragraph/general.md)集中单段意图、材料选择、段内组织与段间推进；[分点与编号](03-paragraph/lists.md)处理列表形式和关系保真。
 - **句子**：[通用要求](04-sentence/general.md)集中句意、句法、语体与句间关系；[公式与符号](04-sentence/notation.md)单独核对数学表达。
 - **表格展示**：先看[类型与组成要素](05-presentation/tables/README.md)，再应用通用要求和对应类型规则。
-- **图片展示**：先看[类型与组成要素](05-presentation/figures/README.md)，再应用通用要求、对应类型及交互等附加规则。
-- **其他**：[证据](06-other/evidence.md)、[统计与定量报告](06-other/statistics.md)、[引用](06-other/citation.md)、[术语](06-other/terminology.md)、[消融](06-other/ablation.md)、[审查长度](06-other/article-length.md)、[PR 关联](06-other/pr-issue-link.md)。
+- **图片展示**：先看[类型与组成要素](05-presentation/figures/README.md)，再应用通用要求、对应类型及交互／[Mermaid 审计](05-presentation/figures/mermaid.md)等附加规则。
+- **其他**：[证据](06-other/evidence.md)、[统计与定量报告](06-other/statistics.md)、[引用](06-other/citation.md)、[术语](06-other/terminology.md)、[消融](06-other/ablation.md)、[奥卡姆剃刀](06-other/occams-razor.md)、[审查长度](06-other/article-length.md)、[PR 关联](06-other/pr-issue-link.md)。
 
 ## 固定编码与统计单位
 
@@ -150,4 +150,4 @@ Reviewer 递归发现规则目录下名称符合 `[a-zA-Z0-9_-]+.md` 的文件�
 
 Review 结果、本地 `ai-review.md`、PR review comment 和 CI 摘要共用 [Markdown 模板](../example/review-result-template.md)。先给分类统计与逐检查项明细，再给文章核心、结构与表达检查及问题详情；严格禁止项与建议分开，缺证据列为待核验。报告生成器根据固定编码的明细行汇总统计，并核对编码、状态、适用对象覆盖和脚本结果；缺失/重复/未知/非法或未覆盖全部适用文章的行修复重试一次，仍不合法则 incomplete。模型判断语义仍由模型负责。CI checker 继续只核对唯一一行 `Review-Status` 是否为 `accept`；代码块、引用块和注释里的状态示例不算。审查长度和 PR 关联仍由脚本先检查。
 
-适用的模型检查项每批最多 20 条，各批使用相同完整正文，只缩小本批评分清单。每批独立校验并至多修复一次，汇总前验证所有适用项恰好覆盖一次；脚本项和确定不适用项由脚本补回。任一批不完整不能接受，已发现的禁止项保留。批量划分不缩减内容范围。
+适用的模型检查项按五个正交维度拆给独立审计 agent 并行执行（结构与核心 `structure`、实验证据与引用 `evidence`、句子与术语 `expression`、图表与 Mermaid 量化指标 `presentation`、奥卡姆剃刀 `occam`）；单维度超过 20 条时再细分。各批使用相同完整正文，只注入并评分本维度规则，每批独立校验并至多修复一次，汇总前验证所有适用项恰好覆盖一次；脚本项和确定不适用项由脚本补回。任一批不完整不能接受，已发现的禁止项保留。并行分工不缩减内容范围。

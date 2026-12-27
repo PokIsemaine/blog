@@ -734,4 +734,198 @@ nav {
   .article-references ol {
     height: auto !important;
   }
+  .series-nav__box > :not(summary),
+  .article-note__details > :not(summary) {
+    display: block;
+  }
+}
+
+.series-nav {
+  margin: 0 0 28px;
+  max-width: 100%;
+}
+.series-nav__box {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  overflow: hidden;
+}
+.series-nav__summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 12px;
+  padding: 12px 16px;
+  cursor: pointer;
+  list-style-position: inside;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.series-nav__summary:hover {
+  background: var(--soft);
+}
+.series-nav__summary:focus-visible,
+.series-nav__item a:focus-visible,
+.series-pager__link:focus-visible,
+.article-note__summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.series-nav__eyebrow {
+  font-size: 11px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 700;
+}
+.series-nav__title {
+  font-weight: 600;
+  color: var(--ink);
+}
+.series-nav__count {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.series-nav__description {
+  margin: 0;
+  padding: 0 16px 10px;
+  font-size: 13px;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+}
+.series-nav__list {
+  list-style: none;
+  margin: 0;
+  padding: 8px 12px 12px;
+  border-top: 1px solid var(--border);
+}
+.series-nav__description + .series-nav__list {
+  border-top: 0;
+}
+.series-nav__item {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.series-nav__item.is-current {
+  background: var(--soft);
+}
+.series-nav__order {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+.series-nav__current {
+  color: var(--ink);
+  font-weight: 700;
+}
+.series-nav__planned {
+  color: var(--muted);
+}
+.series-nav__badge {
+  margin-left: auto;
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.series-pager {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 32px 0 24px;
+}
+.series-pager__link {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  text-decoration: none;
+  color: var(--ink);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.series-pager__link:hover {
+  border-color: var(--accent);
+}
+.series-pager__link small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.series-pager__link span {
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--accent);
+}
+.series-pager__next {
+  text-align: right;
+}
+@media (max-width: 700px) {
+  .series-nav__count {
+    margin-left: 0;
+    width: 100%;
+  }
+  .series-pager {
+    grid-template-columns: 1fr;
+  }
+  .series-pager__next {
+    text-align: left;
+  }
+}
+
+.article-note {
+  margin: 20px 0;
+  border: 1px solid var(--border);
+  border-inline-start: 3px solid var(--accent);
+  border-radius: 6px;
+  background: var(--soft);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.article-note__summary {
+  padding: 10px 14px;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--ink);
+  list-style-position: inside;
+}
+.article-note__summary:hover {
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+}
+.article-note__title {
+  margin: 0;
+  padding: 10px 14px 0;
+  font-weight: 600;
+  color: var(--ink);
+}
+.article-note__body {
+  padding: 4px 14px 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.article-note__details[open] .article-note__body {
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}
+.article-note__body > :first-child {
+  margin-top: 0;
+}
+.article-note__body > :last-child {
+  margin-bottom: 0;
 }

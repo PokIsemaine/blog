@@ -1,5 +1,7 @@
 # Article references implementation plan
 
+> **Superseded notice:** Frontmatter `references` metadata described in this historical plan was replaced by shared `content/blog/<slug>/references.bib` + `<Cite id="..." />` in PR #168 (#167). See `README.md` (`Article references`) for the current contract.
+
 **Goal:** Implement issue #126 as option B, confirmed by the author: list an article's cited sources on the right and link to them from the body. Extend citation review alongside the feature.
 
 **Design:** Declare optional `references` in article frontmatter; each source has a stable ID, title and HTTP(S) URL, with optional author, year and version. `<Cite id="source-id" />` resolves the declaration to a numbered fragment link. Preserve the left TOC; put the bibliography on the right on wide screens and below the body on smaller screens. Articles without references retain their layout. Source declarations are explicit; ordinary external links are not automatically classified as citations.
