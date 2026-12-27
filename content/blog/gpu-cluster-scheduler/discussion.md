@@ -4492,3 +4492,10 @@ flowchart LR
   2. 图 3 移除子图内 `direction TB`（消除 `mixed layout directions inside subgraphs`）并把 `VC` 节点标签从 `(Job / PodGroup / Queue)` 缩为 `(Job / PodGroup)`（消除 `maxLabelChars=51 exceeds 48`）。
 - **校验结果（`verify-v33.mts`）**：`prettier --check` 通过、`FILENAME_CHECK: {"lang":"zh","legacy":false}`、`SCHEMA_OK: true`、`TLDR: 98/120`、`BIB_TOTAL: 29 / CITED_UNIQUE: 29 / UNUSED: []`、`CHAR_LEN: 13465 / 18000`、`MERMAID_1..6: VALID`、`FIGURE_METRICS_WARNINGS: []`、`MDX_COMPILE_OK: true`、`LITERAL_DOUBLE_STAR_LINES: 0`。
 - **渲染抽检**：Playwright 重绘图 3（`706.0×304.9`，aspect `2.32`，`overflow=False`）并目视核验，`VA` / `VC` / `VS` 仍垂直整齐堆叠，无截断、无重叠。
+
+### 已应用记录：`article-zh-v33` 落盘并更新 PR
+
+- **授权来源**：用户明确授权“可以重命名并 apply 到 `content/blog/gpu-cluster-scheduler/article-zh.mdx`（删除 `content/blog/gpu-cluster-scheduler/zh.mdx`）并更新 PR”。
+- **已落盘文件与哈希**：
+  - 新增 `content/blog/gpu-cluster-scheduler/article-zh.mdx`：`8151769413df9000b0626491cdcb4136f58b438573f638faa2295cec2a35bab1`
+  - 删除 `content/blog/gpu-cluster-scheduler/zh.mdx`

@@ -82,7 +82,13 @@ flowchart TB
 
 ## 二、原生 `kube-scheduler` 差在哪里？
 
-在 **K8s 控制面**这一层（下文机制与默认状态以 Kubernetes `v1.38.0`、Volcano `v1.16.1` 与 Kueue `v0.21.2` 为核验基线），原生 `kube-scheduler` 每次只从队列取出单个 Pod，逐个同步过滤、打分后异步绑定到节点 <Cite id="k8s-schedule-one" /> <Cite id="k8s-scheduling-algorithm" />：
+<Note title="核验基线">
+
+下文机制与默认状态以 Kubernetes `v1.38.0`、Volcano `v1.16.1` 与 Kueue `v0.21.2` 为核验基线。
+
+</Note>
+
+在 **K8s 控制面**这一层，原生 `kube-scheduler` 每次只从队列取出单个 Pod，逐个同步过滤、打分后异步绑定到节点 <Cite id="k8s-schedule-one" /> <Cite id="k8s-scheduling-algorithm" />：
 
 ```mermaid title="原生 kube-scheduler 单 Pod 调度流程" caption="图 2：原生调度器每次只取单个 Pod 过滤、打分并绑定；放不下时仅在单个候选节点内寻找受害 Pod（不做跨节点抢占）。"
 flowchart LR
@@ -121,9 +127,8 @@ flowchart LR
     User["用户 / 作业提交"] -->|提交 VolcanoJob| API["API Server<br/>(VolcanoJob / PodGroup<br/>/ Queue / Pod)"]
 
     subgraph VCtl["Volcano 控制面"]
-        direction TB
         VA["volcano-admission<br/>(准入校验 / 默认值补齐)"]
-        VC["volcano-controller-manager<br/>(Job / PodGroup / Queue)"]
+        VC["volcano-controller-manager<br/>(Job / PodGroup)"]
         VS["volcano-scheduler<br/>(Session / Action / Plugin)"]
     end
 
