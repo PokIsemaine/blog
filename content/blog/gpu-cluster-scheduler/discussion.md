@@ -4499,3 +4499,8 @@ flowchart LR
 - **已落盘文件与哈希**：
   - 新增 `content/blog/gpu-cluster-scheduler/article-zh.mdx`：`8151769413df9000b0626491cdcb4136f58b438573f638faa2295cec2a35bab1`
   - 删除 `content/blog/gpu-cluster-scheduler/zh.mdx`
+
+### 已发布记录：`status: published`
+
+- **授权来源**：用户明确授权“可以修改 `content/blog/gpu-cluster-scheduler/article-zh.mdx` 为 published，提 PR 并 merge（Refs #104）”。
+- **改动**：仅将 frontmatter `status: draft` 改为 `status: published`（保留 `date: "2026-12-20"` 与全部正文不变）。
