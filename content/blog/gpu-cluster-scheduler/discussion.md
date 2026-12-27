@@ -4475,3 +4475,20 @@ flowchart LR
   - `content/blog/gpu-cluster-scheduler/zh.mdx`：`6a0b88ab74361af943837868b6f584c196c8c2aac17af0665ba39e8497655745`
   - `content/blog/gpu-cluster-scheduler/references.bib`：`71df9966548b1575f6bac2eb1865be11708a04b4c5427c3209baef7f96a671c6`
 - **提交范围**：仅包含 `content/blog/gpu-cluster-scheduler/` 下文章相关文件（不包含本地 `next-env.d.ts` 及 gitignore 的 `research/`）；关联 `Refs #104`，保留 `status: draft`。
+
+## 2026-12-27：同步 `main`（`8dc826d`）与非内容改进
+
+### 已落地（非受保护文件）
+
+- **合并 `origin/main`（`8dc826d`，PR #183 / Issue #181）**：无冲突完成 merge 并执行 `npm ci`，引入 5 路并行独立 AI Review（解决此前 PR #182 `stage=review setup` 失败）、可折叠 `<Note>` 组件、`article-{zh,en}.mdx` 标准命名、`scripts/figure-metrics.ts` 图片/Mermaid 量化审计及 `scripts/skill-policy.ts`。
+- **更新 `.codex/config.toml`**：按新规范补齐 `content/blog/gpu-cluster-scheduler/{article-zh.mdx,article-en.mdx,flow.md,zh.mdx,en.mdx}` 5 条只读保护条目。
+
+### [提案｜未应用] `article-zh-v33`（受保护正文非内容结构升级）
+
+- **状态**：未应用（按 `AGENTS.md` 创作边界，`content/blog/gpu-cluster-scheduler/zh.mdx` 未修改、未重命名，哈希仍为 `6a0b88ab74361af943837868b6f584c196c8c2aac17af0665ba39e8497655745`）。
+- **草稿文件**：`/home/zsl/.gemini/antigravity-cli/brain/a05219cc-268e-46c3-99a9-fc9f47d1418a/scratch/article-zh-v33.mdx`（SHA-256：`8151769413df9000b0626491cdcb4136f58b438573f638faa2295cec2a35bab1`；目标路径：`content/blog/gpu-cluster-scheduler/article-zh.mdx`，替换旧名 `zh.mdx`）。
+- **改动内容（零正文观点改动）**：
+  1. 将 `## 二、原生 kube-scheduler 差在哪里？` 下的版本基线括注移入全局免 import 的可折叠 `<Note title="核验基线">`；
+  2. 图 3 移除子图内 `direction TB`（消除 `mixed layout directions inside subgraphs`）并把 `VC` 节点标签从 `(Job / PodGroup / Queue)` 缩为 `(Job / PodGroup)`（消除 `maxLabelChars=51 exceeds 48`）。
+- **校验结果（`verify-v33.mts`）**：`prettier --check` 通过、`FILENAME_CHECK: {"lang":"zh","legacy":false}`、`SCHEMA_OK: true`、`TLDR: 98/120`、`BIB_TOTAL: 29 / CITED_UNIQUE: 29 / UNUSED: []`、`CHAR_LEN: 13465 / 18000`、`MERMAID_1..6: VALID`、`FIGURE_METRICS_WARNINGS: []`、`MDX_COMPILE_OK: true`、`LITERAL_DOUBLE_STAR_LINES: 0`。
+- **渲染抽检**：Playwright 重绘图 3（`706.0×304.9`，aspect `2.32`，`overflow=False`）并目视核验，`VA` / `VC` / `VS` 仍垂直整齐堆叠，无截断、无重叠。
