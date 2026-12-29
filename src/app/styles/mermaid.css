@@ -18,14 +18,15 @@
 .mermaid-diagram__canvas.is-updating {
   opacity: 0.72;
 }
-.mermaid-diagram svg {
+.mermaid-diagram__canvas svg {
   display: block;
   width: min(100%, var(--mermaid-width, 100%));
   min-width: calc(var(--mermaid-width, 0px) * 0.55);
   height: auto;
   margin: 0 auto;
 }
-.mermaid-diagram svg text {
+.mermaid-diagram__canvas svg text,
+.mermaid-zoom-dialog__canvas svg text {
   font-family:
     system-ui,
     -apple-system,
@@ -34,11 +35,13 @@
     "Microsoft YaHei",
     sans-serif;
 }
-.mermaid-diagram svg foreignObject p {
+.mermaid-diagram__canvas svg foreignObject p,
+.mermaid-zoom-dialog__canvas svg foreignObject p {
   margin: 0;
   line-height: 1.45;
 }
-.mermaid-diagram svg foreignObject div {
+.mermaid-diagram__canvas svg foreignObject div,
+.mermaid-zoom-dialog__canvas svg foreignObject div {
   line-height: 1.45;
 }
 .mermaid-diagram__zoom-btn {
@@ -56,11 +59,18 @@
   color: var(--muted);
   font-size: 12px;
   line-height: 1.2;
+  white-space: nowrap;
   opacity: 0;
   transition:
     opacity 150ms ease,
     color 150ms ease,
     border-color 150ms ease;
+}
+.mermaid-diagram__zoom-btn svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
 }
 .mermaid-diagram__stage:hover .mermaid-diagram__zoom-btn,
 .mermaid-diagram__stage:focus-within .mermaid-diagram__zoom-btn,
@@ -218,9 +228,11 @@
   margin: 0 auto;
 }
 .mermaid-zoom-dialog__canvas svg {
+  display: block;
   width: 100%;
   min-width: 0;
   height: auto;
+  margin: 0 auto;
 }
 .mermaid-zoom-dialog__caption {
   margin: 0;
@@ -231,11 +243,15 @@
   line-height: 1.5;
 }
 @media (max-width: 700px) {
-  .mermaid-diagram svg {
+  .mermaid-diagram__canvas svg {
     min-width: calc(var(--mermaid-width, 0px) * 0.72);
   }
   .mermaid-diagram__zoom-btn {
-    opacity: 0.92;
+    position: static;
+    display: flex;
+    width: fit-content;
+    margin: 0 0 8px auto;
+    opacity: 1;
   }
   .mermaid-zoom-dialog__header {
     flex-wrap: wrap;

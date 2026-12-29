@@ -387,11 +387,54 @@ a {
   border-inline-start: 0;
 }
 
+@media (min-width: 701px) {
+  .prose table th:first-child,
+  .prose table td:first-child {
+    min-width: 7em;
+  }
+}
+
 @media (max-width: 700px) {
   .prose table {
     display: block;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
+    background-color: var(--surface);
+    background-image:
+      linear-gradient(to right, var(--surface) 55%, transparent),
+      linear-gradient(to left, var(--surface) 55%, transparent),
+      linear-gradient(
+        to right,
+        var(--table-scroll-shadow),
+        color-mix(in srgb, var(--table-scroll-shadow) 32%, transparent) 48%,
+        transparent
+      ),
+      linear-gradient(
+        to left,
+        var(--table-scroll-shadow),
+        color-mix(in srgb, var(--table-scroll-shadow) 32%, transparent) 48%,
+        transparent
+      );
+    background-position:
+      left center,
+      right center,
+      left center,
+      right center;
+    background-repeat: no-repeat;
+    background-size:
+      48px 100%,
+      48px 100%,
+      24px 100%,
+      24px 100%;
+    background-attachment: local, local, scroll, scroll;
+  }
+
+  .prose table th {
+    background: color-mix(in srgb, var(--accent) 8%, transparent);
+  }
+
+  .dark .prose table th {
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
   }
 
   .prose table th,
@@ -450,6 +493,7 @@ button {
   --surface: #fff;
   --soft: #ecf2e8;
   --border: #dce3da;
+  --table-scroll-shadow: rgba(25, 45, 42, 0.22);
   --color-fd-primary: #146b52;
   --color-fd-background: #f8f9f5;
   --color-fd-foreground: #192d2a;
@@ -468,6 +512,7 @@ button {
   --surface: #1b2924;
   --soft: #22372c;
   --border: #35483e;
+  --table-scroll-shadow: rgba(0, 0, 0, 0.52);
   --color-fd-primary: #80d4ad;
   --color-fd-background: #142019;
   --color-fd-foreground: #e0e9e3;
