@@ -5,7 +5,13 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parseBibtex } from "../src/lib/bibtex";
 import { collectCitationIds } from "../src/lib/citations";
-import { orderReferences, referencesFromBibtex } from "../src/lib/references";
+import {
+  formatReferenceMeta,
+  orderReferences,
+  referencesFromBibtex,
+  unescapeLatex,
+} from "../src/lib/references";
+import { detectSourceKind } from "../src/lib/source-kind";
 import { articleSchema, referenceSchema } from "../src/lib/schema";
 import { validateContent } from "./validate-content";
 
@@ -269,6 +275,119 @@ test("rendered citations share stable numbers and target the one bibliography", 
     () => renderToStaticMarkup(createElement(Cite, { id: "missing" })),
     /undefined citation/,
   );
+});
+
+test("unescapeLatex decodes common LaTeX escapes and dashes without touching braces inside escapes", () => {
+  assert.equal(unescapeLatex("nvmlUtilization\\_t"), "nvmlUtilization_t");
+  assert.equal(unescapeLatex("A \\& B 50\\% \\$1 \\#2"), "A & B 50% $1 #2");
+  assert.equal(unescapeLatex("Map \\{a, b\\} {Grouped}"), "Map {a, b} Grouped");
+  assert.equal(unescapeLatex("2020--2026 and a---b"), "2020–2026 and a—b");
+  assert.equal(unescapeLatex("foo~bar"), "foo\u00A0bar");
+  assert.equal(
+    unescapeLatex("\\textasciitilde/a \\textbackslash b"),
+    "~/a \\ b",
+  );
+
+  const parsed = referencesFromBibtex(
+    `@misc{escaped,
+  title = {nvmlUtilization\\_t \\& 50\\% -- overview},
+  url = {https://github.com/org/repo/blob/main/a_b},
+  howpublished = {release v0.0.15},
+  version = {v0.0.15},
+}`,
+    "references.bib",
+  );
+  assert.equal(parsed[0].title, "nvmlUtilization_t & 50% – overview");
+  assert.equal(parsed[0].url, "https://github.com/org/repo/blob/main/a_b");
+  assert.equal(parsed[0].venue, "release v0.0.15");
+  assert.equal(parsed[0].version, "v0.0.15");
+});
+
+test("formatReferenceMeta deduplicates version already contained in venue", () => {
+  assert.equal(
+    formatReferenceMeta({
+      authors: "NVIDIA",
+      venue: "release v0.0.15",
+      year: 2026,
+      version: "v0.0.15",
+    }),
+    "NVIDIA · release v0.0.15 · 2026",
+  );
+  assert.equal(
+    formatReferenceMeta({
+      authors: "NVIDIA",
+      venue: "Release V0.0.15",
+      year: undefined,
+      version: "v0.0.15",
+    }),
+    "NVIDIA · Release V0.0.15",
+  );
+  assert.equal(
+    formatReferenceMeta({
+      authors: "Kubernetes",
+      venue: "Official Docs",
+      year: 2026,
+      version: "v1.38.0",
+    }),
+    "Kubernetes · Official Docs · 2026 · v1.38.0",
+  );
+});
+
+test("detectSourceKind classifies reference sources and ArticleReferences renders inline icons", async () => {
+  assert.equal(
+    detectSourceKind({ url: "https://github.com/volcano-sh/volcano" }),
+    "github",
+  );
+  assert.equal(
+    detectSourceKind({ url: "https://gist.github.com/user/123" }),
+    "github",
+  );
+  assert.equal(
+    detectSourceKind({ url: "https://arxiv.org/abs/2401.00001" }),
+    "arxiv",
+  );
+  assert.equal(
+    detectSourceKind({
+      url: "https://example.org/paper",
+      doi: "10.1000/test",
+    }),
+    "paper",
+  );
+  assert.equal(
+    detectSourceKind({
+      url: "https://kubernetes.io/docs/concepts/scheduling/",
+    }),
+    "docs",
+  );
+  assert.equal(
+    detectSourceKind({ url: "https://www.youtube.com/watch?v=abc" }),
+    "video",
+  );
+  assert.equal(detectSourceKind({ url: "https://example.org/post" }), "web");
+
+  const { createElement } = await import("react");
+  const { renderToStaticMarkup } = await import("react-dom/server");
+  const { ArticleReferences } =
+    await import("../src/components/blog/article-references");
+  const html = renderToStaticMarkup(
+    createElement(ArticleReferences, {
+      lang: "zh",
+      references: [
+        {
+          id: "gh",
+          title: "Volcano Repo",
+          url: "https://github.com/volcano-sh/volcano",
+          venue: "release v1.16.1",
+          version: "v1.16.1",
+        },
+      ],
+    }),
+  );
+  assert.match(html, /reference-icon--github/);
+  assert.match(html, /aria-hidden="true"/);
+  assert.match(html, /GitHub 仓库或源码/);
+  assert.equal(html.includes("release v1.16.1 · v1.16.1"), false);
+  assert.match(html, /release v1.16.1/);
 });
 
 test("content validation rejects legacy frontmatter references metadata", async (t) => {

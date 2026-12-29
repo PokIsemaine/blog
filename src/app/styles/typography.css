@@ -1,0 +1,180 @@
+/* Typography tokens and optical tuning grounded in cuvii.dev/notes/zh/typography/
+ * and its cited references (Butterick Practical Typography, W3C clreq, CSS Text Level 4).
+ * Uses local system font stacks only — zero remote font requests. */
+
+:root {
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei",
+    sans-serif;
+  --font-serif-display:
+    "Iowan Old Style", "Palatino Linotype", Georgia, "Songti SC",
+    "Noto Serif CJK SC", serif;
+  --font-mono:
+    ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, Monaco, Consolas,
+    "Liberation Mono", monospace;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-kerning: normal;
+  text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: 16.5px;
+  line-height: 1.7;
+}
+
+/* Keep the language switcher on system sans without triggering webfont subset loads. */
+.lang-switch-link {
+  font-family: var(--font-sans);
+}
+.lang-switch-link[aria-current="true"] {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* Display title: tighten tracking at large size; avoid Georgia->SimSun clash in zh. */
+.page-title {
+  font-family: var(--font-serif-display);
+  font-weight: 500;
+  font-size: clamp(34px, 4.6vw, 56px);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  margin: 12px 0 18px;
+}
+:lang(zh) .page-title {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: clamp(28px, 3.8vw, 44px);
+  line-height: 1.24;
+  letter-spacing: -0.015em;
+}
+
+.card h2 {
+  font-family: var(--font-serif-display);
+  font-size: 25px;
+  font-weight: 500;
+  line-height: 1.26;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  margin: 10px 0;
+}
+:lang(zh) .card h2 {
+  font-family: var(--font-sans);
+  font-weight: 650;
+  font-size: 22px;
+  line-height: 1.32;
+  letter-spacing: -0.01em;
+}
+
+.eyebrow {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+}
+:lang(zh) .eyebrow {
+  letter-spacing: 0.05em;
+}
+
+.lead {
+  font-size: 19px;
+  line-height: 1.6;
+  color: var(--muted);
+  max-width: 100%;
+  text-wrap: balance;
+}
+:lang(zh) .lead {
+  font-size: 18px;
+  line-height: 1.72;
+  max-width: 100%;
+}
+
+/* Prose rhythm: proximity spacing (more space above heading than below). */
+.prose {
+  font-size: 16.5px;
+  line-height: 1.68;
+  font-kerning: normal;
+}
+:lang(zh) .prose {
+  line-height: 1.85;
+  text-autospace: normal;
+  hanging-punctuation: first allow-end last;
+}
+
+.prose h2 {
+  margin-top: 2.35em;
+  margin-bottom: 0.65em;
+  line-height: 1.28;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+:lang(zh) .prose h2 {
+  letter-spacing: -0.01em;
+}
+.prose h3 {
+  margin-top: 1.7em;
+  margin-bottom: 0.5em;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.prose h4 {
+  margin-top: 1.35em;
+  margin-bottom: 0.4em;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+/* Comfortable reading measure aligned cleanly with the 820px column. */
+.prose > p,
+.prose > ul,
+.prose > ol,
+.prose > blockquote {
+  max-width: min(100%, 72ch);
+  text-wrap: pretty;
+}
+:lang(zh) .prose > p,
+:lang(zh) .prose > ul,
+:lang(zh) .prose > ol,
+:lang(zh) .prose > blockquote {
+  max-width: min(100%, 47ic);
+}
+
+/* Inline code optical calibration (smaller than body so mono stroke weight matches). */
+.prose :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  padding: 0.12em 0.36em;
+  border-radius: 4px;
+  background: var(--soft);
+  color: var(--ink);
+}
+.prose :where(pre) {
+  font-family: var(--font-mono);
+}
+
+/* Tabular numerals for aligned counts, dates, tables, and ordered lists. */
+.prose ol > li::marker,
+.prose table,
+.article-meta,
+.card-sub,
+.series-nav__order,
+.series-nav__count,
+.reference-number {
+  font-variant-numeric: tabular-nums;
+}
+
+/* List readability & bold lead-in subheadings (Issue #191 Item 4). */
+.prose li::marker {
+  color: var(--muted);
+}
+.prose li > strong:first-child {
+  font-weight: 650;
+  color: var(--ink);
+}

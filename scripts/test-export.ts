@@ -117,3 +117,52 @@ console.log(
 
 const index = JSON.parse(await read("search-index.json"));
 assert.ok(index.type, "Fumadocs static search export missing");
+
+// Verify per-language <html lang>, OG/Twitter metadata, sitemap, robots, and RSS.
+const enHome = await read("en/index.html");
+const zhHome = await read("zh/index.html");
+assert.match(enHome, /<html[^>]*lang="en"/i, "en/index.html missing lang=en");
+assert.match(zhHome, /<html[^>]*lang="zh"/i, "zh/index.html missing lang=zh");
+
+const sitemapXml = await read("sitemap.xml");
+assert.ok(
+  sitemapXml.includes(`${origin}${base}/en/`),
+  "sitemap.xml missing /en/",
+);
+assert.ok(
+  sitemapXml.includes(`${origin}${base}/zh/`),
+  "sitemap.xml missing /zh/",
+);
+const robotsTxt = await read("robots.txt");
+assert.ok(
+  robotsTxt.includes(`${origin}${base}/sitemap.xml`),
+  "robots.txt missing sitemap URL",
+);
+const enRss = await read("en/rss.xml");
+const zhRss = await read("zh/rss.xml");
+assert.match(enRss, /<rss version="2\.0"/);
+assert.match(zhRss, /<rss version="2\.0"/);
+
+for (const a of pages) {
+  const fullUrl = `${origin}${base}/${a.lang}/blog/${a.slug}/`;
+  const feed = a.lang === "zh" ? zhRss : enRss;
+  if (a.status === "draft") {
+    assert.ok(!sitemapXml.includes(fullUrl), `sitemap leaked draft ${a.slug}`);
+    assert.ok(!feed.includes(fullUrl), `RSS leaked draft ${a.slug}`);
+  } else {
+    assert.ok(sitemapXml.includes(fullUrl), `sitemap missing ${fullUrl}`);
+    assert.ok(feed.includes(fullUrl), `RSS missing ${fullUrl}`);
+    const html = await read(`${a.lang}/blog/${a.slug}/index.html`);
+    assert.match(
+      html,
+      new RegExp(`<html[^>]*lang="${a.lang}"`, "i"),
+      `${a.slug}: html lang mismatch`,
+    );
+    assert.match(html, /property="og:title"/, `${a.slug}: missing og:title`);
+    assert.match(
+      html,
+      /name="twitter:card"/,
+      `${a.slug}: missing twitter:card`,
+    );
+  }
+}

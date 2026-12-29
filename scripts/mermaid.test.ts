@@ -6,6 +6,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
   buildMermaidConfig,
+  estimateMermaidHeight,
   extractSvgWidth,
   MermaidDiagram,
 } from "../src/components/blog/mermaid-diagram";
@@ -251,6 +252,7 @@ test("MermaidDiagram SSR emits semantic figure, placeholder, and noscript code f
   );
   assert.match(full, /^<figure class="mermaid-diagram">/);
   assert.match(full, /class="mermaid-diagram__placeholder"/);
+  assert.match(full, /style="min-height:\d+px"/);
   assert.match(full, /aria-busy="true"/);
   assert.match(full, /role="img"/);
   assert.match(full, /aria-label="调度架构"/);
@@ -284,6 +286,16 @@ test("MermaidDiagram SSR emits semantic figure, placeholder, and noscript code f
   assert.match(bare, /^<div class="mermaid-diagram">/);
   assert.match(bare, /class="mermaid-diagram__placeholder"/);
   assert.doesNotMatch(bare, /<figure|role="img"|<figcaption>/);
+});
+
+test("estimateMermaidHeight returns bounded deterministic heights by diagram shape", () => {
+  const shortLr = estimateMermaidHeight("flowchart LR\n  A --> B");
+  const tallTb = estimateMermaidHeight(
+    `flowchart TB\n${Array.from({ length: 14 }, (_, i) => `  N${i} --> N${i + 1}`).join("\n")}`,
+  );
+  assert.ok(shortLr >= 180 && shortLr <= 560);
+  assert.ok(tallTb > shortLr);
+  assert.ok(tallTb <= 560);
 });
 
 test("remarkMermaid outputs MermaidDiagram code props, keeps other blocks intact, and excludes source from search", async () => {

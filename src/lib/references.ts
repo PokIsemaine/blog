@@ -3,8 +3,65 @@ import { join } from "node:path";
 import { parseBibtex } from "./bibtex";
 import { referenceSchema, type ArticleReference } from "./schema";
 
+const LBRACE_PLACEHOLDER = "\uE000";
+const RBRACE_PLACEHOLDER = "\uE001";
+const TILDE_PLACEHOLDER = "\uE002";
+
+const LATEX_ESCAPES: Record<string, string> = {
+  _: "_",
+  "&": "&",
+  "%": "%",
+  $: "$",
+  "#": "#",
+  "~": TILDE_PLACEHOLDER,
+};
+
+/**
+ * Decode common LaTeX escapes in display-only BibTeX fields (title, author,
+ * venue, version). Never apply this to url or doi fields.
+ */
+export function unescapeLatex(raw: string): string {
+  return raw
+    .replace(/\\\{/g, LBRACE_PLACEHOLDER)
+    .replace(/\\\}/g, RBRACE_PLACEHOLDER)
+    .replace(/\\textbackslash(?:\{\}|\b)/g, "\\")
+    .replace(/\\textasciitilde(?:\{\}|\b)/g, TILDE_PLACEHOLDER)
+    .replace(/\\([_&%$#~])/g, (_, ch: string) => LATEX_ESCAPES[ch] ?? ch)
+    .replace(/[{}]/g, "")
+    .replace(/---/g, "—")
+    .replace(/--/g, "–")
+    .replace(/~/g, "\u00A0")
+    .replaceAll(LBRACE_PLACEHOLDER, "{")
+    .replaceAll(RBRACE_PLACEHOLDER, "}")
+    .replaceAll(TILDE_PLACEHOLDER, "~")
+    .replace(/[ \t\r\n]+/g, " ")
+    .trim();
+}
+
 const clean = (value: string | undefined) =>
-  value?.replace(/[{}]/g, "").replace(/\s+/g, " ").trim() || undefined;
+  value ? unescapeLatex(value) || undefined : undefined;
+
+/**
+ * Join bibliography metadata for display, omitting a redundant version
+ * when the venue string already contains it (case-insensitively).
+ */
+export function formatReferenceMeta(
+  reference: Pick<ArticleReference, "authors" | "venue" | "year" | "version">,
+): string {
+  const venueIncludesVersion = Boolean(
+    reference.venue &&
+    reference.version &&
+    reference.venue.toLowerCase().includes(reference.version.toLowerCase()),
+  );
+  return [
+    reference.authors,
+    reference.venue,
+    reference.year,
+    venueIncludesVersion ? undefined : reference.version,
+  ]
+    .filter((value) => value !== undefined && value !== "")
+    .join(" · ");
+}
 
 /** Map BibTeX entries onto the display schema, failing on missing key data. */
 export function referencesFromBibtex(

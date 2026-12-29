@@ -115,17 +115,25 @@ test("resolveArticleSeries merges visible articles and planned entries with prev
   assert.equal(resolved.title, "模型算力平台");
   assert.equal(resolved.items.length, 3);
   assert.equal(resolved.currentIndex, 1);
+  assert.equal(resolved.publishedCount, 1);
   assert.equal(resolved.prev?.slug, "gpu-sharing");
   assert.equal(resolved.next, undefined);
+  assert.equal(resolved.prevEntry?.slug, "gpu-sharing");
+  assert.equal(resolved.nextEntry?.slug, "training-recovery");
   assert.equal(resolved.items[2].planned, true);
   assert.equal(resolved.items[2].href, undefined);
 
   const navHtml = renderToStaticMarkup(
     createElement(SeriesNav, { series: resolved, lang: "zh" }),
   );
+  assert.match(navHtml, /id="series-nav"/);
+  assert.match(navHtml, /series-nav not-prose/);
+  assert.match(navHtml, /series-nav__chevron/);
+  assert.match(navHtml, /已发布 1 \/ 共 3 篇/);
   assert.match(navHtml, /<details[^>]*class="series-nav__box"[^>]*>/);
   assert.doesNotMatch(navHtml, /<details[^>]*open/);
   assert.match(navHtml, /aria-current="page"/);
+  assert.match(navHtml, /当前/);
   assert.match(navHtml, /href="\/zh\/blog\/gpu-sharing\/"/);
   assert.match(navHtml, /待发布/);
   assert.match(navHtml, /草稿/);
@@ -134,11 +142,44 @@ test("resolveArticleSeries merges visible articles and planned entries with prev
     createElement(SeriesPager, {
       prev: resolved.prev,
       next: resolved.next,
+      prevEntry: resolved.prevEntry,
+      nextEntry: resolved.nextEntry,
+      seriesTitle: resolved.title,
+      currentOrder: 2,
+      totalCount: 3,
       lang: "zh",
     }),
   );
   assert.match(pagerHtml, /上一篇/);
   assert.match(pagerHtml, /href="\/zh\/blog\/gpu-sharing\/"/);
+  assert.match(pagerHtml, /下一篇（待发布）/);
+  assert.match(pagerHtml, /训练重启与恢复/);
+  assert.doesNotMatch(pagerHtml, /返回系列目录/);
+
+  // First article where all subsequent parts are planned: teaser + back link.
+  const firstResolved = resolveArticleSeries(visible[0], visible, catalog);
+  assert.ok(firstResolved);
+  const firstPagerHtml = renderToStaticMarkup(
+    createElement(SeriesPager, {
+      prev: firstResolved.prev,
+      next: undefined,
+      prevEntry: firstResolved.prevEntry,
+      nextEntry: {
+        slug: "gpu-scheduler",
+        order: 2,
+        title: "GPU 集群调度器",
+        isCurrent: false,
+        planned: true,
+      },
+      seriesTitle: firstResolved.title,
+      currentOrder: 1,
+      totalCount: 3,
+      lang: "zh",
+    }),
+  );
+  assert.match(firstPagerHtml, /series-pager__teaser/);
+  assert.match(firstPagerHtml, /href="#series-nav"/);
+  assert.match(firstPagerHtml, /返回系列目录/);
 });
 
 test("loadSeriesCatalog returns empty catalog when missing", async (t) => {
