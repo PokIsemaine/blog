@@ -47,6 +47,8 @@
   .dedup-table table {
     display: block;
     width: 100%;
+    overflow: visible;
+    background-image: none;
   }
 
   .dedup-table thead {
