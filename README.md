@@ -295,12 +295,15 @@ The centralized `src/components/blog/mdx.tsx` mapping extends `fumadocs-ui/mdx`.
 - Tables: native responsive overflow wrapper.
 - `Callout`: `title` and `type` (`info`, `warn`, `error`, `success`, `idea`). TL;DR reuses this component.
 - `Note`: collapsible secondary note block (native `<details>`, default collapsed, zero client JS) for pinned system versions, environment scope, or caveats that should not clutter the prose, e.g. `<Note title="核验基线">...</Note>`. Accepts nested `<Cite id="..." />` markers.
+- `mermaid` fenced blocks: validated at build time and rendered on demand client-side with light/dark support and click-to-zoom dialog; pass optional fence meta ` ```mermaid title="..." caption="..." ` (`title` for accessible label and zoom heading, `caption` for takeaway, legend, and simplification scope).
+- Images (`ArticleImage`): wrapped in `fumadocs-ui` `ImageZoom` for click-to-zoom while preserving `withBase` and static `<img>` output.
+- Highlights toggle: optional `<mark>key sentence</mark>` tags power the TOC card's 「重点 / Highlights」 reading switch (clean by default; articles without `<mark>` automatically fall back to body `<strong>`).
 - `Tabs` / `Tab`: `items={["SQL", "Python"]}` with a `<Tab>` per item.
 - `Steps` / `Step`: numbered workflows.
 - `Accordions` / `Accordion`: expandable details.
 - `Cards` / `Card` and code-block tabs are also included in the default MDX mapping.
 
-Create the Chinese draft in `content/blog/<slug>/zh.mdx` first, then add `en.mdx` after the Chinese draft is settled; the repository starts with no published articles. **Keep blank lines between JSX tags and Markdown blocks** (headings, paragraphs, fenced code), including inside Tabs and Steps.
+Create the Chinese draft in `content/blog/<slug>/article-zh.mdx` first, then add `article-en.mdx` after the Chinese draft is settled; the repository starts with no published articles. **Keep blank lines between JSX tags and Markdown blocks** (headings, paragraphs, fenced code), including inside Tabs and Steps.
 
 The article page uses Fumadocs `DocsBody`, `EditOnGitHub`, its scroll-aware TOC primitives for desktop, and `InlineTOC` on mobile. A Fumadocs root provider manages search hotkeys, focus handling, localized UI, and persistent light/dark themes. The theme button toggles colors; `D` is the built-in theme shortcut. giscus follows the selected theme. The published blog homepage, translation identity and missing-translation behavior remain specific to this writing system.
 

@@ -32,9 +32,34 @@ export type ResolvedSeries = {
   description?: string;
   items: ResolvedSeriesItem[];
   currentIndex: number;
+  publishedCount: number;
   prev?: ResolvedSeriesItem;
   next?: ResolvedSeriesItem;
+  prevEntry?: ResolvedSeriesItem;
+  nextEntry?: ResolvedSeriesItem;
 };
+
+export type SeriesBadge = {
+  id: string;
+  title: string;
+  order: number;
+  total?: number;
+};
+
+/** Resolve lightweight series label metadata for homepage article cards. */
+export function resolveSeriesBadge(
+  article: Pick<SeriesArticleLike, "lang" | "series">,
+  catalog: SeriesCatalog = { series: [] },
+): SeriesBadge | undefined {
+  if (!article.series) return undefined;
+  const decl = catalog.series.find((entry) => entry.id === article.series?.id);
+  return {
+    id: article.series.id,
+    title: pickLocalized(decl?.title, article.lang) ?? article.series.id,
+    order: article.series.order,
+    total: decl?.items.length ? decl.items.length : undefined,
+  };
+}
 
 function pickLocalized(
   text: { zh?: string; en?: string } | undefined,
@@ -148,6 +173,14 @@ export function resolveArticleSeries(
     (a, b) => a.order - b.order || a.slug.localeCompare(b.slug),
   );
   const currentIndex = items.findIndex((item) => item.slug === article.slug);
+  const publishedCount = items.filter(
+    (item) => !item.planned && item.status === "published",
+  ).length;
+  const prevEntry = currentIndex > 0 ? items[currentIndex - 1] : undefined;
+  const nextEntry =
+    currentIndex >= 0 && currentIndex < items.length - 1
+      ? items[currentIndex + 1]
+      : undefined;
 
   let prev: ResolvedSeriesItem | undefined;
   for (let i = currentIndex - 1; i >= 0; i--) {
@@ -172,7 +205,10 @@ export function resolveArticleSeries(
     description: pickLocalized(decl?.description, article.lang),
     items,
     currentIndex,
+    publishedCount,
     prev,
     next,
+    prevEntry,
+    nextEntry,
   };
 }

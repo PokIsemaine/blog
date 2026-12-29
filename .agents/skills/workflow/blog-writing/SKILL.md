@@ -25,10 +25,10 @@ description: Use when writing, revising, translating, or publishing article arti
 1. **类型与信息增量。** 按[原创贡献](../../../../review-rules/01-article/general.md)核对 `argument` 或 `practice`。模糊方向调 [brainstorming](../../capabilities/brainstorming/SKILL.md)，主线争议调 [grilling](../../capabilities/grilling/SKILL.md)。
 2. **讨论与大纲收敛（取消独立 `flow.md`）。** 在 `content/blog/<slug>/discussion.md` 用[讨论模板](../../../../example/discussion-log-template.md)记录资料（需要补证调 [research](../research/SKILL.md)）、假设、反例与拟定大纲小节 `## Flow`（核心、读者、workload、章节、证据与范围）。
 3. **[Human-in-the-Loop] 确认大纲。** 作者确认 `discussion.md` 中的 `## Flow` 并标为 `confirmed` 后才展开正文；主线或范围变化只重确认差异。
-4. **中文正文由作者落笔。** 作者按[正文模板](../../../../example/body-writing-template.md)写入 `article-zh.mdx`（`lang: zh`、`status: draft`）；agent 至多在 `discussion.md` 提供未应用草案。
-5. **校验、预览与 [Human-in-the-Loop] 中文定稿。** 运行 `npm run validate`、构建与开发预览 `/zh/blog/<slug>/`；审阅须由独立并行审稿 agent 执行（`reviewer-structure` / `reviewer-evidence` / `reviewer-expression` / `reviewer-presentation` / `reviewer-occam`），作者自审无效。
+4. **中文正文由作者落笔。** 作者按[正文模板](../../../../example/body-writing-template.md)（含组件速查、`mermaid` 的 `title`/`caption` 写法与可选 `<mark>` 重点标注）写入 `article-zh.mdx`（`lang: zh`、`status: draft`）；agent 至多在 `discussion.md` 提供未应用草案。
+5. **校验、预览与 [Human-in-the-Loop] 中文定稿。** 运行 `npm run validate`、构建与开发预览 `/zh/blog/<slug>/`，并在 review 报告保留网页预览 URL（未启动须标明）；审阅须由独立并行审稿 agent 执行（`reviewer-structure` / `reviewer-evidence` / `reviewer-expression` / `reviewer-presentation` / `reviewer-occam`），作者自审无效。
 6. **翻译。** 中文稿 settled 后，agent 提交英文提案，作者创建 `article-en.mdx`（同 slug、`lang: en`、`status: draft`）并复验。
-7. **[Human-in-the-Loop] 发布授权。** 仅在明确授权对应版本与语言时改状态并执行构建与 `test:export`；发布授权不蕴含 merge。
+7. **[Human-in-the-Loop] 发布授权。** 仅在明确授权对应版本与语言时执行发布清单（将 `status: draft` 改为 `status: published`、确认 `date` 是否更新为发布日、若属系列则核对 `series.yaml`）并跑 `npm run build && npm run test:export` 核验产出；发布授权不蕴含 merge。
 
 ## [Human-in-the-Loop] 介入点
 

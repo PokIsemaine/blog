@@ -4,6 +4,20 @@
 
 正文只承接 `## Flow` 中已确认的核心主张和支持材料；证据型来源统一写入同目录 `references.bib` 并以 `<Cite id="..." />` 引用；系统版本基线与次要环境限定放入可折叠 `<Note>`。
 
+## 常用组件速查
+
+| 组件 / 语法                        | 何时使用                                         | 需否 import                                     | 示例                                                                                                      |
+| ---------------------------------- | ------------------------------------------------ | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `<TLDR>`                           | 首节前自包含摘要                                 | 需 import `@/components/blog/tldr`              | `<TLDR>...</TLDR>`                                                                                        |
+| `<Note title="...">`               | 版本基线、环境范围、次要限定（默认折叠）         | 免 import                                       | `<Note title="核验基线">...</Note>`                                                                       |
+| `<Cite id="..." />`                | 引用 `references.bib` 证据来源（自动带类型图标） | 免 import                                       | `<Cite id="k8s-dra" />`                                                                                   |
+| `mermaid` fence                    | 架构/流程/状态/时序图（支持点击放大）            | 免 import                                       | ` ```mermaid title="短主题" caption="图 1：结论、图例与简化范围。" `                                      |
+| `<ScrollableFigure>`               | 宽静态图或需横向滚动的本地图片                   | 需 import `@/components/blog/scrollable-figure` | `<ScrollableFigure src="/blog-assets/<slug>/fig.svg" alt="..." width={960} height={540} caption="..." />` |
+| `<AnimatedImage>`                  | 短循环 GIF（必须配首帧 `poster`）                | 免 import                                       | `<AnimatedImage src="/..." poster="/..." alt="..." width={640} height={360} caption="..." />`             |
+| `<Callout>` / `<Tabs>` / `<Steps>` | 提示框、多语言/命令切换、编号步骤                | 免 import                                       | 详见 `README.md`；JSX 标签与 Markdown 块之间留空行                                                        |
+| frontmatter `series`               | 系列文章自动渲染 `<SeriesNav>` / `<SeriesPager>` | frontmatter 配置                                | `series: { id: "...", order: 1 }`（配合 `content/blog/series.yaml`）                                      |
+| `<mark>`                           | 可选：指定目录「重点」开关的高亮句               | 免 import（原生标签）                           | `<mark>关键结论</mark>`；平时无底色，未标 `<mark>` 时自动回退高亮正文 `<strong>`                          |
+
 ## 写前检查
 
 开始写 `article-zh.mdx` 前，逐项确认：

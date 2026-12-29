@@ -20,6 +20,7 @@ export function SearchDialogStatic(props: SharedProps) {
   const search = useStaticSearch({
     from: `${basePath}/search-index.json`,
     locale: lang,
+    search: { threshold: 0 },
   });
   return (
     <SearchDialog

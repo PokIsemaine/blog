@@ -26,7 +26,7 @@ jobs:
           cache: npm
       - uses: actions/configure-pages@v5
       - run: npm ci
-      - run: npm run format:check && npm run lint && npm test && npm run typecheck && npm run build && npm run test:export
+      - run: npm run format:check && npm run lint && npm run validate && npm test && npm run typecheck && npm run build && npm run test:export
       - name: Custom domain
         if: vars.CUSTOM_DOMAIN != ''
         env:

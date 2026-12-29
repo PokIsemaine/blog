@@ -1,4 +1,7 @@
 import type { ArticleReference } from "@/lib/schema";
+import { formatReferenceMeta } from "@/lib/references";
+import { detectSourceKind } from "@/lib/source-kind";
+import { SourceIcon } from "./source-icon";
 
 const anchor = (id: string) => `article-ref-${id}`;
 
@@ -47,17 +50,11 @@ export function ArticleReferences({
               [{index + 1}]
             </span>
             <div>
-              <a href={reference.url}>{reference.title}</a>
-              <p className="reference-meta">
-                {[
-                  reference.authors,
-                  reference.venue,
-                  reference.year,
-                  reference.version,
-                ]
-                  .filter((value) => value !== undefined)
-                  .join(" · ")}
-              </p>
+              <a className="reference-title-link" href={reference.url}>
+                <SourceIcon kind={detectSourceKind(reference)} lang={lang} />
+                <span>{reference.title}</span>
+              </a>
+              <p className="reference-meta">{formatReferenceMeta(reference)}</p>
               {reference.doi && (
                 <a
                   className="reference-doi"

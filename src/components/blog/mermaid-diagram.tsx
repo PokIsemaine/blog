@@ -3,6 +3,7 @@
 import {
   useEffect,
   useId,
+  useRef,
   useState,
   useSyncExternalStore,
   type CSSProperties,
@@ -77,6 +78,38 @@ function getDarkModeSnapshot(): boolean {
 
 function getDarkModeServerSnapshot(): boolean {
   return false;
+}
+
+/**
+ * Deterministic SSR-safe height estimate for Mermaid placeholders to minimize
+ * layout shift while mermaid.js loads and renders on the client.
+ */
+export function estimateMermaidHeight(code: string): number {
+  const lines = code
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line && !line.startsWith("%%") && line !== "---");
+  const header = lines[0] ?? "";
+  const bodyLines = lines.slice(1);
+  const subgraphs = bodyLines.filter((line) =>
+    /^subgraph\b/i.test(line),
+  ).length;
+  const contentLines = Math.max(1, bodyLines.length);
+
+  let estimate = 220;
+  if (/^(?:flowchart|graph)\s+(?:LR|RL)\b/i.test(header)) {
+    estimate = 180 + Math.min(contentLines, 16) * 14 + subgraphs * 38;
+  } else if (/^(?:flowchart|graph)\b/i.test(header)) {
+    estimate = 200 + Math.min(contentLines, 18) * 24 + subgraphs * 42;
+  } else if (/^sequenceDiagram\b/i.test(header)) {
+    estimate = 180 + Math.min(contentLines, 20) * 32;
+  } else if (/^(?:stateDiagram|classDiagram|erDiagram)\b/i.test(header)) {
+    estimate = 200 + Math.min(contentLines, 18) * 22;
+  } else {
+    estimate = 200 + Math.min(contentLines, 16) * 18;
+  }
+
+  return Math.max(180, Math.min(560, Math.round(estimate)));
 }
 
 export function extractSvgWidth(svg: string): number | undefined {
@@ -156,31 +189,51 @@ export function buildMermaidConfig(isDark: boolean): MermaidConfig {
   };
 }
 
+const ZOOM_LEVELS = [1, 1.5, 2] as const;
+
 export function MermaidDiagram({ code, title, caption }: Props) {
   const rawId = useId();
   const idBase = `mmd-${rawId.replace(/[^a-zA-Z0-9_-]/g, "") || "diagram"}`;
+  const containerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const isDark = useSyncExternalStore(
     subscribeDarkMode,
     getDarkModeSnapshot,
     getDarkModeServerSnapshot,
   );
-  const [{ svg, error }, setResult] = useState<{
+  const [{ svg, renderedDark, error }, setResult] = useState<{
     svg: string | null;
+    renderedDark: boolean | null;
     error: string | null;
-  }>({ svg: null, error: null });
+  }>({ svg: null, renderedDark: null, error: null });
+  const [zoomOpen, setZoomOpen] = useState(false);
+  const [zoomScale, setZoomScale] = useState<(typeof ZOOM_LEVELS)[number]>(1);
+  const [isZh, setIsZh] = useState(false);
+
+  useEffect(() => {
+    const langAttr =
+      containerRef.current?.closest("[lang]")?.getAttribute("lang") ??
+      document.documentElement.lang;
+    setIsZh(langAttr.toLowerCase().startsWith("zh"));
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
     renderQueued(code, idBase, isDark, () => cancelled)
       .then((renderedSvg) => {
         if (!cancelled && renderedSvg !== null) {
-          setResult({ svg: renderedSvg, error: null });
+          setResult({ svg: renderedSvg, renderedDark: isDark, error: null });
         }
       })
       .catch((err) => {
         if (!cancelled) {
           const message = err instanceof Error ? err.message : String(err);
-          setResult({ svg: null, error: message });
+          setResult((prev) => ({
+            svg: prev.svg,
+            renderedDark: prev.renderedDark,
+            error: message,
+          }));
         }
       });
 
@@ -189,6 +242,17 @@ export function MermaidDiagram({ code, title, caption }: Props) {
     };
   }, [code, idBase, isDark]);
 
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (zoomOpen && !dialog.open) {
+      dialog.showModal();
+    } else if (!zoomOpen && dialog.open) {
+      dialog.close();
+      triggerRef.current?.focus();
+    }
+  }, [zoomOpen]);
+
   const cleanTitle = title?.trim() || undefined;
   const cleanCaption = caption?.trim() || undefined;
   const ariaLabel = cleanTitle ?? cleanCaption;
@@ -196,12 +260,30 @@ export function MermaidDiagram({ code, title, caption }: Props) {
   const viewportStyle = width
     ? ({ "--mermaid-width": `${Math.ceil(width)}px` } as CSSProperties)
     : undefined;
+  const estimatedHeight = estimateMermaidHeight(code);
+  const isUpdating = Boolean(svg && renderedDark !== isDark);
+  const enlargeText = isZh ? "放大查看" : "Enlarge";
+  const closeText = isZh ? "关闭" : "Close";
+  const zoomAriaLabel = ariaLabel
+    ? `${enlargeText}: ${ariaLabel}`
+    : enlargeText;
+
+  const openZoom = () => {
+    setZoomScale(1);
+    setZoomOpen(true);
+  };
+
+  const handleCanvasClick = (event: React.MouseEvent<HTMLDivElement>) => {
+    if ((event.target as Element | null)?.closest("a")) return;
+    openZoom();
+  };
 
   const body = svg ? (
     <div
-      className="mermaid-diagram__canvas"
+      className={`mermaid-diagram__canvas${isUpdating ? " is-updating" : ""}`}
       role={ariaLabel ? "img" : undefined}
       aria-label={ariaLabel}
+      onClick={handleCanvasClick}
       dangerouslySetInnerHTML={{ __html: svg }}
     />
   ) : error ? (
@@ -216,10 +298,12 @@ export function MermaidDiagram({ code, title, caption }: Props) {
   ) : (
     <div
       className="mermaid-diagram__placeholder"
+      style={{ minHeight: `${estimatedHeight}px` }}
       role={ariaLabel ? "img" : undefined}
       aria-label={ariaLabel}
       aria-busy="true"
     >
+      <span className="mermaid-diagram__skeleton" aria-hidden="true" />
       <noscript>
         <pre className="mermaid-diagram__fallback">
           <code>{code}</code>
@@ -228,22 +312,106 @@ export function MermaidDiagram({ code, title, caption }: Props) {
     </div>
   );
 
+  const stage = (
+    <div className="mermaid-diagram__stage" ref={containerRef}>
+      {svg ? (
+        <button
+          ref={triggerRef}
+          type="button"
+          className="mermaid-diagram__zoom-btn"
+          aria-label={zoomAriaLabel}
+          onClick={openZoom}
+        >
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+          <span>{enlargeText}</span>
+        </button>
+      ) : null}
+      <div className="mermaid-diagram__viewport" style={viewportStyle}>
+        {body}
+      </div>
+      {svg ? (
+        <dialog
+          ref={dialogRef}
+          className="mermaid-zoom-dialog"
+          aria-label={ariaLabel ?? enlargeText}
+          onClose={() => {
+            setZoomOpen(false);
+            triggerRef.current?.focus();
+          }}
+          onClick={(event) => {
+            if (event.target === dialogRef.current) setZoomOpen(false);
+          }}
+        >
+          <div className="mermaid-zoom-dialog__panel">
+            <div className="mermaid-zoom-dialog__header">
+              <strong className="mermaid-zoom-dialog__title">
+                {cleanTitle ?? enlargeText}
+              </strong>
+              <div className="mermaid-zoom-dialog__controls">
+                {ZOOM_LEVELS.map((level) => (
+                  <button
+                    key={level}
+                    type="button"
+                    className={`mermaid-zoom-dialog__scale${zoomScale === level ? " is-active" : ""}`}
+                    aria-pressed={zoomScale === level}
+                    onClick={() => setZoomScale(level)}
+                  >
+                    {Math.round(level * 100)}%
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  className="mermaid-zoom-dialog__close"
+                  onClick={() => setZoomOpen(false)}
+                >
+                  {closeText}
+                </button>
+              </div>
+            </div>
+            <div className="mermaid-zoom-dialog__body">
+              <div
+                className="mermaid-zoom-dialog__canvas"
+                style={
+                  {
+                    width: width
+                      ? `${Math.ceil(width * zoomScale)}px`
+                      : `${zoomScale * 100}%`,
+                  } as CSSProperties
+                }
+                dangerouslySetInnerHTML={{ __html: svg }}
+              />
+            </div>
+            {cleanCaption ? (
+              <p className="mermaid-zoom-dialog__caption">{cleanCaption}</p>
+            ) : null}
+          </div>
+        </dialog>
+      ) : null}
+    </div>
+  );
+
   if (ariaLabel) {
     return (
       <figure className="mermaid-diagram">
-        <div className="mermaid-diagram__viewport" style={viewportStyle}>
-          {body}
-        </div>
+        {stage}
         {cleanCaption ? <figcaption>{cleanCaption}</figcaption> : null}
       </figure>
     );
   }
 
-  return (
-    <div className="mermaid-diagram">
-      <div className="mermaid-diagram__viewport" style={viewportStyle}>
-        {body}
-      </div>
-    </div>
-  );
+  return <div className="mermaid-diagram">{stage}</div>;
 }
