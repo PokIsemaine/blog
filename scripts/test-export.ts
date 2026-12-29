@@ -11,9 +11,9 @@ const origin = (
 const read = (p: string) => readFile(`out/${p}`, "utf8");
 const pages = [];
 const documents = [];
-for (const dir of (await readdir("content/blog")).filter(
-  (name) => name !== ".gitkeep",
-))
+for (const entry of await readdir("content/blog", { withFileTypes: true })) {
+  if (!entry.isDirectory()) continue;
+  const dir = entry.name;
   for (const file of await readdir(`content/blog/${dir}`, {
     withFileTypes: true,
   })) {
@@ -23,6 +23,7 @@ for (const dir of (await readdir("content/blog")).filter(
     pages.push(a);
     documents.push({ a, source });
   }
+}
 assert.ok((await read("index.html")).includes(`${base}/en/`));
 const routes = ["en/index.html", "zh/index.html"];
 for (const a of pages) {

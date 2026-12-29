@@ -1,0 +1,34 @@
+series:
+  - id: gpu-cluster-sre
+    title:
+      zh: "GPU 集群 SRE"
+      en: "GPU Cluster SRE"
+    description:
+      zh: "围绕度量口径、灰故障分级、观测开销边界、自动换机自愈与同步维护升级，重构面向大规模 GPU 集群的 SRE 方法论。"
+      en: "Rebuilding SRE methodology for GPU clusters across goodput measurement, gray-failure grading, observability cost walls, self-healing spare pools, and synchronized upgrades."
+    items:
+      - slug: gpu-sre-sli-goodput
+        order: 1
+        title:
+          zh: "GPU 集群 SRE：先用有效产出重写度量目标"
+          en: "GPU Cluster SRE: Rewriting Metrics Around Goodput"
+      - slug: gpu-sre-fault-routing
+        order: 2
+        title:
+          zh: "GPU 故障不能见错就隔离：识别灰故障与分级响应"
+          en: "Grading GPU Faults: Gray Failures and Tiered Alert Routing"
+      - slug: gpu-sre-profiling-ladder
+        order: 3
+        title:
+          zh: "GPU 可观测的开销边界：把常驻监控和深度剖析分层"
+          en: "The Cost Wall of GPU Observability: Separating Telemetry from Profiling"
+      - slug: gpu-sre-self-healing
+        order: 4
+        title:
+          zh: "GPU 集群自愈的关键：管住备机池，拦住坏卡回流"
+          en: "Self-Healing GPU Fleets: Spare Pools and Re-Admission Gates"
+      - slug: gpu-sre-change-maintenance
+        order: 5
+        title:
+          zh: "GPU 集群升级：用同步维护替代滚动更新"
+          en: "Upgrading GPU Clusters: Synchronized Maintenance Over Rolling Updates"
