@@ -17,7 +17,7 @@ description: Use when writing, revising, translating, or publishing article arti
 
 ## 准备与写前目标
 
-读 [README](../../../../README.md) 的写作与组件章节及适用 [review-rules](../../../../review-rules/README.md)。每次写大纲、正文或图表前，按[生成前的验收目标](../../README.md#生成前的验收目标)把适用 `RR-*` 规则落实到 `discussion.md` 或编辑说明；版本基线与次要限定优先放入可折叠 `<Note>`，证据型来源统一写入 `references.bib` 并用 `<Cite id="..." />`。
+读 [README](../../../../README.md) 的写作与组件章节及适用 [review-rules](../../../../review-rules/README.md)。每次写大纲、正文或图表前，按[生成前的验收目标](../../README.md#生成前的验收目标)把适用 `RR-*` 规则落实到 `discussion.md` 或编辑说明；`<Note>` 少用且每条只讲一件事，次要内容优先删除，证据型来源统一写入 `references.bib` 并用 `<Cite id="..." />`。
 
 ## 阶段与确认节点
 

@@ -13,6 +13,7 @@ import {
 } from "../src/lib/series";
 import { SeriesNav, SeriesPager } from "../src/components/blog/series-nav";
 import { validateContent } from "./validate-content";
+import { basePath } from "../src/lib/site";
 
 const catalogYaml = `series:
   - id: gpu-platform
@@ -134,7 +135,7 @@ test("resolveArticleSeries merges visible articles and planned entries with prev
   assert.doesNotMatch(navHtml, /<details[^>]*open/);
   assert.match(navHtml, /aria-current="page"/);
   assert.match(navHtml, /当前/);
-  assert.match(navHtml, /href="\/zh\/blog\/gpu-sharing\/"/);
+  assert.ok(navHtml.includes(`href="${basePath}/zh/blog/gpu-sharing/"`));
   assert.match(navHtml, /待发布/);
   assert.match(navHtml, /草稿/);
 
@@ -151,7 +152,7 @@ test("resolveArticleSeries merges visible articles and planned entries with prev
     }),
   );
   assert.match(pagerHtml, /上一篇/);
-  assert.match(pagerHtml, /href="\/zh\/blog\/gpu-sharing\/"/);
+  assert.ok(pagerHtml.includes(`href="${basePath}/zh/blog/gpu-sharing/"`));
   assert.match(pagerHtml, /下一篇（待发布）/);
   assert.match(pagerHtml, /训练重启与恢复/);
   assert.doesNotMatch(pagerHtml, /返回系列目录/);

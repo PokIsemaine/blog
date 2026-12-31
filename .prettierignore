@@ -5,3 +5,5 @@ out
 package-lock.json
 next-env.d.ts
 ai-review.md
+.agents/skills/capabilities/html-explainer/references
+.agents/skills/capabilities/html-explainer/scripts

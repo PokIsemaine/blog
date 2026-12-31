@@ -26,7 +26,7 @@ export async function checkSingleUrl(
 ): Promise<LinkCheckResult> {
   const headers = {
     "User-Agent":
-      "SystemsNotebookLinkCheck/1.0 (+https://github.com/PokIsemaine/blog)",
+      "PokIsemaineBlogLinkCheck/1.0 (+https://github.com/PokIsemaine/blog)",
   };
   for (const method of ["HEAD", "GET"] as const) {
     try {

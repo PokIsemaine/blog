@@ -151,7 +151,7 @@ export function ArticleList({
               {a.tags.length > 0 ? `${a.tags.join(" / ")} · ` : ""}
               {a.date}
             </small>
-            <h2>{a.title} ↗</h2>
+            <h2>{a.title}</h2>
             <p>{a.description}</p>
           </Link>
         ))}

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { absolute, articleUrl } from "./site";
 
-export const SITE_NAME = "Systems Notebook";
+export const SITE_NAME = "PokIsemaine's Blog";
 
 export function feedUrl(lang: string): string {
   return `/${lang}/rss.xml`;

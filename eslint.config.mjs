@@ -4,5 +4,11 @@ import ts from "eslint-config-next/typescript";
 export default defineConfig([
   ...next,
   ...ts,
-  globalIgnores([".source/**", "out/**", ".next/**", "next-env.d.ts"]),
+  globalIgnores([
+    ".agents/skills/capabilities/html-explainer/scripts/**",
+    ".source/**",
+    "out/**",
+    ".next/**",
+    "next-env.d.ts",
+  ]),
 ]);
