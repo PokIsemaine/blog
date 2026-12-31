@@ -58,6 +58,7 @@ Review 规则也用于确定首稿目标。在生成或修改 flow、正文、�
 | [brainstorming](capabilities/brainstorming/SKILL.md)                             | 模糊选题或设计 → 2–3 个方向卡、推荐与缺口                           | 只做方向发散；确认沿用调用方已有门             |
 | [topic-intake](capabilities/topic-intake/SKILL.md)                               | 低信息/少资料 issue → 一手来源、认知诊断题与分流结论                | 不写正文；不依赖 issue 模板；不熟悉转学习      |
 | [guided-learning](capabilities/guided-learning/SKILL.md)                         | 认知缺口 + 一手资料 → `discussion.md` 学习路径与掌握度退出判断      | 只带学与检验；不修改正文 `article-{zh,en}.mdx` |
+| [html-explainer](capabilities/html-explainer/SKILL.md)                           | 具体问题 + 一手来源 → 本地 HTML 讲解页                              | 只辅助学习；不进正文；内置第三方 CLI（MIT）    |
 | [content-expression-ablation](capabilities/content-expression-ablation/SKILL.md) | 稳定文本、受保护信息 → 保真编辑及检查                               | 只处理表达；完整实验交回 workflow              |
 | [grilling](capabilities/grilling/SKILL.md)                                       | 待压测对象与已知事实 → 决策清单、未定缺口与下一步                   | 只追问；事实自己查，不替作者决策               |
 | [knowledge-gap-issue](capabilities/knowledge-gap-issue/SKILL.md)                 | 陌生概念与上下文 → 解释、归位、草稿或 issue                         | 不因“不懂”自动授权外部写入；不跨讨论阶段改正文 |
@@ -65,7 +66,7 @@ Review 规则也用于确定首稿目标。在生成或修改 flow、正文、�
 | [source-read](capabilities/source-read/SKILL.md)                                 | 选定 URL/ID 与读取预算 → `sources.md` 来源单元、读取凭据和外链关系  | 读取文本/媒体/评论/代码；不做总体判断          |
 | [myskills](capabilities/myskills/SKILL.md)                                       | 能力需求 → 已核验并读取的共享 skill 或依赖缺口                      | 定位与路由，不接管原任务或复制私有内容         |
 
-CI reviewer 由 `.github/ai-review.json` 配置，自动加载 `review-rules/`，不另维护一份内容规则。
+本地 AI reviewer（`npm run ai-review`）由 `.github/ai-review.json` 配置，自动加载 `review-rules/`，不另维护一份内容规则。
 
 ## 安装共享 skill（按需）
 

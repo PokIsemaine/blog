@@ -28,9 +28,11 @@ First decide if a short text chain or table is clearer; if so, deliver that and 
 2. **Brief & caption.** Tag every component/arrow/data series and record source, target, direction,
    meaning, and label; draft the caption. Ask one sentence only if main claim/boundary is unclear.
 3. **Type & source mode.** Pick semantic type from [types.md](references/types.md) (layout hints in
-   [systems-and-ai.md](references/systems-and-ai.md)). Escalate source modes in order: `reuse` →
-   `reference-redraw` → `original`; log provenance/license per
-   [source-modes-and-provenance.md](references/source-modes-and-provenance.md).
+   [systems-and-ai.md](references/systems-and-ai.md)). Follow this order, stepping down only when the
+   previous route cannot work: (1) a good figure already in the sources: use it (`reuse`, license
+   permitting); (2) otherwise redraw with it as reference (`reference-redraw`); (3) only then create
+   your own (`original`: SVG/Mermaid, or an image model). Record why earlier routes were rejected,
+   with provenance/license per [source-modes-and-provenance.md](references/source-modes-and-provenance.md).
 4. **Method & routing.** Keep one reading direction and visual grammar; color never carries meaning
    alone. When connectors exist, follow [connector-routing.md](references/connector-routing.md).
 5. **Tool route.** Follow [tools-and-assets.md](references/tools-and-assets.md) (local asset,

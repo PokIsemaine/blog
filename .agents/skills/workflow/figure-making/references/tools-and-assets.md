@@ -12,6 +12,11 @@ data, generation command, and tool/version record with the figure when practical
 | Interactive figure             | React/SVG/Canvas/D3/Vega-Lite with deterministic data/model                     | static figure, short animation, or video with a readable first frame   |
 | Raster illustration            | local source image or a documented generator, then inspect and caption          | simple vector schematic; do not use generated text/numbers as evidence |
 
+Image-model generation: last resort, after reuse and redraw cannot work and SVG/Mermaid cannot
+express the figure. Record model, prompt, date and terms in the
+source ledger (`source_mode: original`), label the caption as AI-generated, and check every label and
+relation against sources. Never use one as data or evidence; redraw as SVG/Mermaid if text is wrong.
+
 Use the semantic systems and AI vocabulary in `systems-and-ai.md`; do not add an icon unless the
 article or source gives it a meaning.
 

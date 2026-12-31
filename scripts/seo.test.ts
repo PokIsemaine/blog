@@ -1,13 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { articleMetadata, siteMetadata } from "../src/lib/seo";
+import { absolute } from "../src/lib/site";
 
 test("siteMetadata and articleMetadata emit OpenGraph, Twitter, and RSS alternates", () => {
   const site = siteMetadata("zh");
   assert.equal(site.openGraph?.locale, "zh_CN");
   assert.equal(
     (site.alternates?.types as Record<string, string>)["application/rss+xml"],
-    "https://example.github.io/zh/rss.xml",
+    absolute("/zh/rss.xml"),
   );
   assert.equal(
     (site.twitter as { card?: string } | undefined)?.card,

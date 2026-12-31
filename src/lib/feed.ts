@@ -44,10 +44,12 @@ export function buildRssXml({
   basePath?: string;
 }): string {
   const isZh = lang === "zh";
-  const channelTitle = isZh ? "Systems Notebook（中文）" : "Systems Notebook";
+  const channelTitle = isZh
+    ? "PokIsemaine's Blog（中文）"
+    : "PokIsemaine's Blog";
   const channelDescription = isZh
-    ? "关于数据库、基础设施与 AI 系统的技术文章与实验记录。"
-    : "Technical essays, small experiments, and notes on how systems work.";
+    ? "PokIsemaine 的个人博客。"
+    : "PokIsemaine's personal blog.";
   const homeUrl = absoluteWith(siteOrigin, basePath, `/${lang}/`);
   const selfUrl = absoluteWith(siteOrigin, basePath, `/${lang}/rss.xml`);
 

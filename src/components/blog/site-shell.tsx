@@ -50,13 +50,8 @@ export function SiteShell({
         <Providers>
           <header className="site-header">
             <Link href={`/${lang}/`} className="brand">
-              Systems / Notebook
+              PokIsemaine&apos;s Blog
             </Link>
-            <span>
-              {lang === "zh"
-                ? "记录系统如何工作。"
-                : "Notes on how things work."}
-            </span>
             <nav>
               <Search />
               <ThemeToggle />
@@ -65,7 +60,7 @@ export function SiteShell({
           </header>
           <main className="site-main">{children}</main>
           <footer className="site-footer">
-            <span>Built with curiosity. Published from Git.</span>
+            <span>© PokIsemaine</span>
             <a className="footer-rss" href={`${basePath}${feedUrl(lang)}`}>
               RSS
             </a>

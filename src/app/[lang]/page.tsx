@@ -1,4 +1,3 @@
-import Link from "@/components/blog/site-link";
 import { notFound } from "next/navigation";
 import { articles } from "@/lib/articles";
 import { articleUrl } from "@/lib/site";
@@ -34,6 +33,7 @@ export default async function Index({
   const catalog = await loadSeriesCatalog();
   const items: ArticleCardItem[] = articles
     .filter((a) => a.lang === lang)
+    .sort((a, b) => b.date.localeCompare(a.date))
     .map((a) => ({
       slug: a.slug,
       title: a.title,
@@ -48,15 +48,7 @@ export default async function Index({
 
   return (
     <section lang={lang}>
-      <p className="eyebrow">FIELD NOTES · DATABASES &amp; INFRASTRUCTURE</p>
-      <h1 className="page-title">
-        {lang === "en" ? "Understand the machinery." : "理解系统背后的机制。"}
-      </h1>
-      <p className="lead">
-        {lang === "en"
-          ? "Technical essays, small experiments, and ideas you can take apart."
-          : "技术文章、交互实验，以及可以拆解的想法。"}
-      </p>
+      <h1 className="home-intro">{lang === "en" ? "Articles" : "文章"}</h1>
       {items.length === 0 ? (
         <p>
           {lang === "en"
@@ -66,12 +58,6 @@ export default async function Index({
       ) : (
         <ArticleList items={items} lang={lang} />
       )}
-      <p className="index-lang-switch">
-        {lang === "zh" ? "切换语言：" : "Looking for another language?"}{" "}
-        <Link href={lang === "en" ? "/zh/" : "/en/"}>
-          {lang === "zh" ? "浏览英文文章 →" : "浏览中文文章 →"}
-        </Link>
-      </p>
     </section>
   );
 }
