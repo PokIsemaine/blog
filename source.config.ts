@@ -4,7 +4,7 @@ import { articleSchema } from "./src/lib/schema";
 export const blog = defineCollections({
   type: "doc",
   dir: "content/blog",
-  files: ["**/*.mdx"],
+  files: ["**/*.mdx", "!**/drafts/**"],
   schema: articleSchema,
 });
 export default defineConfig({

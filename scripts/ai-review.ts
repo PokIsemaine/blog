@@ -45,6 +45,7 @@ import {
   type RuleCheck,
   type RuleResult,
 } from "./review-rules";
+import { inspectStructure, SCRIPT_HEADING_CHECKS } from "./structure-policy";
 import { siblingArticleCandidates } from "../src/lib/article-paths";
 
 const env = process.env;
@@ -59,10 +60,16 @@ const configSchema = z.strictObject({
 let activeChecks: RuleCheck[] | undefined;
 let hasRejectedBatch = false;
 let reviewScope = "本次 PR 的文章和直接交互依赖。";
-function scriptResult(path: string, result: RuleResult, detail: string) {
-  // These two script groups each own exactly one executable check.
+function scriptResult(
+  path: string,
+  result: RuleResult,
+  detail: string,
+  code?: string,
+) {
+  // Without an explicit code the rule owns exactly one scripted check (.001).
   const check = activeChecks?.find(
-    (c) => c.path === path && c.code.endsWith(".001"),
+    (c) =>
+      c.path === path && (code ? c.code === code : c.code.endsWith(".001")),
   );
   if (check) {
     check.result = result;
@@ -392,13 +399,14 @@ async function deterministicReport(issues: ReviewIssue[], core: string) {
       issue.rule,
       "未通过",
       `${issue.file}:${issue.line}；${clean(issue.issue)}`,
+      issue.code,
     );
   return renderStatusReport("reject", {
     core: clean(core),
     prohibitions: issues
       .map(
         (issue) =>
-          `- 【严格禁止】\`${issue.file}:${issue.line}\` · ${activeChecks?.find((c) => c.path === issue.rule)?.code ?? "编码未知"} · \`${issue.rule}\`\n  - 问题：${clean(issue.issue)}\n  - 修改：${clean(issue.fix)}`,
+          `- 【严格禁止】\`${issue.file}:${issue.line}\` · ${issue.code ?? activeChecks?.find((c) => c.path === issue.rule)?.code ?? "编码未知"} · \`${issue.rule}\`\n  - 问题：${clean(issue.issue)}\n  - 修改：${clean(issue.fix)}`,
       )
       .join("\n\n"),
     limitations: "确定性检查未通过，未调用模型。",
@@ -493,7 +501,9 @@ async function run() {
     .trim()
     .split("\n")
     .filter(isSafeReviewPath);
-  const selected = new Set(changed.filter((file) => file.endsWith(".mdx")));
+  const selected = new Set(
+    changed.filter((file) => isSafeReviewPath(file) && file.endsWith(".mdx")),
+  );
   // Component-only edits also review articles that import the changed module.
   const all = git("ls-tree", "-r", "--name-only", head, "--", "content/blog")
     .trim()
@@ -568,6 +578,37 @@ async function run() {
       commentState,
     );
     return;
+  }
+  const headingIssues = [...selected].flatMap((file) =>
+    inspectStructure(git("show", `${head}:${file}`)).headings.map(
+      (problem) => ({
+        severity: "blocking" as const,
+        rule: "review-rules/02-section/headings.md",
+        code: problem.code,
+        file,
+        line: problem.line,
+        action: "rewrite" as const,
+        scope: "article" as const,
+        issue: problem.message,
+        fix: "从 ## 开始并逐级使用标题。",
+      }),
+    ),
+  );
+  if (headingIssues.length) {
+    await publish(
+      await deterministicReport(headingIssues, "正文标题层级未通过脚本检查。"),
+      commentState,
+    );
+    return;
+  }
+  for (const check of activeChecks) {
+    if (
+      !Object.values<string>(SCRIPT_HEADING_CHECKS).includes(check.code) ||
+      !check.scope.length
+    )
+      continue;
+    check.result = "通过";
+    check.detail = "脚本已核对标题层级。";
   }
   scriptResult(
     issueLinkRule,
@@ -728,7 +769,7 @@ Acceptance contract:
 - accept means the review is complete with no established unresolved strict prohibition. Recommendations alone do not prevent acceptance.
 - reject means an explicit, applicable strict prohibition is violated, supported by supplied evidence. Cite the rule and exact file/line, explain the evidence and a concrete correction. Do not turn a recommendation into a prohibition or report reviewer-only instructions as article defects.
 - incomplete means essential evidence could not be checked; state the limitation instead of pretending acceptance. Do not output skipped; the trusted script owns no-article skips.
-- The article core is one paragraph within 600 characters: reader, scenario, problem, contribution, evidence and boundary. For practice, focus on the artifact/practice and evaluation; for argument, its main conclusion.
+- The article core is one paragraph within 600 characters: reader, scenario, problem, contribution, evidence and boundary. For practice, focus on the artifact/practice and evaluation; for argument, its main conclusion; for tutorial, the method and when it applies.
 - The experiment chapter uses three groups: RR-SEC-EXPERIMENTS (body and evidence), RR-SEC-EXPERIMENT-MATERIALS (materials and run entry), and RR-SEC-EXPERIMENT-ABLATION (variant evidence). For each article use REVIEW_FACTS.files[].experimentReviewSections: ordinary practice evaluation checks body and materials, not evidence order or ablation. Do not force controlled-experiment order merely because a report is applicable.
 - The structure and expression review covers section purpose/material/prerequisites/order, paragraph purpose/material/organization, and sentence meaning/syntax/wording/connections. Use the common rule for each text level plus applicable specialized rules; notation belongs to the sentence reporting category. Summarize the checks; give local detail where there is a problem, without repeating one issue at multiple levels.
 - Check sentence/table/figure presentation by purpose and check citations, evidence and experiment delivery alongside the relevant claim. Recommendations can be declined with a reason.

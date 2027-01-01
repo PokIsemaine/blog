@@ -1,5 +1,6 @@
 import { mdxComponents } from "@/components/blog/mdx";
 import { ArticleTOC } from "@/components/blog/article-toc";
+import { ArticleRepos } from "@/components/blog/article-repos";
 import { DocsBody, EditOnGitHub } from "fumadocs-ui/layouts/docs/page";
 import Link from "@/components/blog/site-link";
 import { notFound } from "next/navigation";
@@ -144,6 +145,11 @@ export default async function Article({ params }: Props) {
       <ArticleTOC
         toc={a.toc}
         lang={lang}
+        repos={
+          a.repos.length ? (
+            <ArticleRepos repos={a.repos} lang={lang} />
+          ) : undefined
+        }
         references={
           references.length ? (
             <ArticleReferences references={references} lang={lang} />

@@ -1,3 +1,5 @@
+import type { ArticleType } from "./schema";
+
 const CJK_CHARS_PER_MINUTE = 350;
 const LATIN_WORDS_PER_MINUTE = 220;
 const CODE_WORDS_PER_MINUTE = 100;
@@ -59,12 +61,12 @@ export function formatReadingTime(minutes: number, lang: string): string {
   return lang === "zh" ? `预计阅读 ${minutes} 分钟` : `${minutes} min read`;
 }
 
-export function formatArticleType(
-  type: "argument" | "practice",
-  lang: string,
-): string {
-  if (lang === "zh") {
-    return type === "practice" ? "工程实践" : "观点论证";
-  }
-  return type === "practice" ? "Practice" : "Argument";
+const ARTICLE_TYPE_LABELS: Record<ArticleType, { zh: string; en: string }> = {
+  argument: { zh: "观点论证", en: "Argument" },
+  practice: { zh: "工程实践", en: "Practice" },
+  tutorial: { zh: "方法论教程", en: "Tutorial" },
+};
+
+export function formatArticleType(type: ArticleType, lang: string): string {
+  return ARTICLE_TYPE_LABELS[type][lang === "zh" ? "zh" : "en"];
 }

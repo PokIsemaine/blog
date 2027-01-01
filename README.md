@@ -37,7 +37,9 @@ The slug is the URL and comment identity, so treat it as permanent.
 ---
 title: "缓冲池如何工作"
 description: "跟随一个页面穿过内存缓存。"
-type: argument # argument | practice
+type: argument # argument | practice | tutorial
+repos: # optional, listed under the table of contents
+  - url: https://github.com/owner/repo
 slug: buffer-pool
 lang: zh
 status: draft # drafts are excluded from production, but the repo is public
@@ -53,9 +55,9 @@ To group articles into a series, add `series: { id, order }`; titles and planned
 Available in MDX without imports:
 
 - `<Cite id="key" />`: cites a `references.bib` entry (`title` and `url` required).
-- `<Note title="...">`: collapsed side note; use sparingly.
+- `<Note title="...">`: collapsed side note; use sparingly. Code blocks and tables inside it fail validation.
 - `Callout`, `Tabs`, `Steps`, `Accordions`, `Cards`: Fumadocs components. Keep blank lines between JSX tags and Markdown.
-- ` ```mermaid title="..." caption="..." `: diagrams.
+- ` ```mermaid `: diagrams; set `%% title: ...` and `%% caption: ...` comment lines inside the block (fence `title="..."` still works, but Orca cannot preview it).
 - `<mark>`: key sentences for the highlight toggle.
 
 `<AnimatedImage>` (no import) shows a GIF: at most 960 px and 2 MiB, with a poster.

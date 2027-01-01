@@ -29,7 +29,7 @@
 - 方法与布局：<阅读方向、面板/泳道/阶段、主路径、视觉编码和图例语义>
 - 连线计划：<每条连线的源、目标、端口、方向、含义和标签；主路径与次要/反馈路径的区分>
 - 分叉与汇合：<主干、分支、汇合点、连接点标记；采用曲线还是一条带圆角的汇流线>
-- 连线几何：<按 [connector-routing](../.agents/skills/workflow/figure-making/references/connector-routing.md) 的统一语法记录直线/曲线/汇流线、源端与目标端余量、块间距和标签偏移；不要另定一套数值>
+- 连线几何：<按 [connector routing](../.agents/skills/workflow/figure-making/references/validation.md#connector-routing) 的统一语法记录直线/曲线/汇流线、源端与目标端余量、块间距和标签偏移；不要另定一套数值>
 
 ## 交互设计
 

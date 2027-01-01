@@ -79,3 +79,22 @@ test("validateContent still rejects unknown files in an article directory", asyn
     /Unexpected file: notes\.txt/,
   );
 });
+
+test("drafts are allowed until the same language is published", async (t) => {
+  const root = await mkdtemp(join(tmpdir(), "drafts-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const dir = join(root, "working-files");
+  await mkdir(join(dir, "drafts"), { recursive: true });
+  await writeFile(join(dir, "drafts", "article-en.v1.mdx"), "draft\n");
+  await writeFile(join(dir, "article-en.mdx"), article);
+  assert.equal(await validateContent(root, () => {}), 1);
+
+  await writeFile(
+    join(dir, "article-en.mdx"),
+    article.replace("status: draft", "status: published"),
+  );
+  await assert.rejects(
+    () => validateContent(root, () => {}),
+    /remove drafts\/article-en\.v1\.mdx/,
+  );
+});

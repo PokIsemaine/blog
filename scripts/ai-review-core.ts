@@ -1,3 +1,4 @@
+import { articleSchema, type ArticleType } from "../src/lib/schema";
 import {
   countTldrUnits,
   extractTldrBlocks,
@@ -21,12 +22,19 @@ const reviewPathPattern =
   /^(?:content\/blog\/|src\/components\/interactive\/)[a-zA-Z0-9_./-]+\.(?:mdx|tsx?|jsx?)$/;
 
 export function isSafeReviewPath(path: string) {
-  return reviewPathPattern.test(path) && !path.split("/").includes("..");
+  const parts = path.split("/");
+  return (
+    reviewPathPattern.test(path) &&
+    !parts.includes("..") &&
+    !parts.includes("drafts")
+  );
 }
 
 export interface ReviewIssue {
   severity: "blocking";
   rule: string;
+  /** Exact leaf check, for rules with more than one scripted check. */
+  code?: string;
   file: string;
   line: number;
   endLine?: number;
@@ -64,7 +72,7 @@ export interface ReviewFileFacts {
   hasExperimentSignals: boolean;
   hasDataClaims: boolean;
   declaresNoExperiment: boolean;
-  articleType: "argument" | "practice";
+  articleType: ArticleType;
   hasControlledComparison: boolean;
   hasAttributionClaim: boolean;
 }
@@ -141,13 +149,13 @@ const prose = (source: string) =>
     .replace(/~~~[\s\S]*?~~~/g, " ")
     .replace(/`[^`\n]*`/g, " ");
 
-function articleType(source: string): "argument" | "practice" {
+function articleType(source: string): ArticleType {
   try {
     const data = frontmatter(source);
-    if (data && typeof data === "object" && "type" in data)
-      return (data as { type?: unknown }).type === "practice"
-        ? "practice"
-        : "argument";
+    const parsed = articleSchema.shape.type.safeParse(
+      (data as { type?: unknown } | null | undefined)?.type,
+    );
+    if (parsed.success) return parsed.data;
   } catch {
     // Malformed frontmatter is a validation error; review falls back to argument.
   }
@@ -382,7 +390,9 @@ export function ruleApplicability(ruleId: string, facts: ReviewFileFacts) {
   if (ruleId.startsWith("review-rules/05-presentation/tables/"))
     return facts.hasTables;
   if (ruleId === "review-rules/01-article/argument.md")
-    return facts.articleType !== "practice";
+    return facts.articleType === "argument";
+  if (ruleId === "review-rules/01-article/tutorial.md")
+    return facts.articleType === "tutorial";
   if (ruleId === "review-rules/01-article/practice.md")
     return facts.articleType === "practice";
   if (facts.articleType === "practice" && PRACTICE_CONTROLLED_RULES.has(ruleId))

@@ -15,6 +15,8 @@ import { validateAnimatedImages } from "./gif-policy";
 import { validateCitations } from "./citation-policy";
 import { referencesFromBibtex } from "../src/lib/references";
 import { validateSkills } from "./skill-policy";
+import { validateNotes } from "./note-policy";
+import { inspectStructure } from "./structure-policy";
 
 const workingFiles = new Set(["discussion.md"]);
 const retiredWorkingFiles = new Set(["flow.md"]);
@@ -60,6 +62,7 @@ export async function validateContent(
         continue;
       }
       if (file.isDirectory() && file.name === "data") continue;
+      if (file.isDirectory() && file.name === "drafts") continue;
       if (file.isDirectory())
         throw new Error(`Unexpected directory: ${file.name}`);
       if (!file.name.endsWith(".mdx"))
@@ -130,6 +133,14 @@ export async function validateContent(
             `${path}: TLDR is ${units} semantic units; maximum is ${TLDR_MAX_UNITS}`,
           );
       }
+      validateNotes(source, path);
+      const structure = inspectStructure(source);
+      if (structure.headings.length) {
+        const [first] = structure.headings;
+        throw new Error(`${path}:${first.line}: ${first.message}`);
+      }
+      for (const warning of structure.warnings)
+        onWarning(`${path}:${warning.line}: ${warning.message}`);
       await validateAnimatedImages(source, path);
       await validateArticleImages(source, path);
       const metrics = await inspectArticleFigureMetrics(source, path);
@@ -143,6 +154,18 @@ export async function validateContent(
       if (seen.has(key)) throw new Error(`Duplicate ${key}`);
       seen.add(key);
       count++;
+      if (
+        a.status === "published" &&
+        entries.some((e) => e.name === "drafts")
+      ) {
+        const left = (await readdir(`${root}/${dir.name}/drafts`)).filter(
+          (name) => name.startsWith(`article-${a.lang}.`),
+        );
+        if (left.length)
+          throw new Error(
+            `${path}: remove drafts/${left[0]} before publishing`,
+          );
+      }
     }
     for (const reference of references)
       if (!cited.has(reference.id))

@@ -31,8 +31,9 @@ def main():
         reason = (
             "Blocked by the blog authoring boundary (#162/#181): agents must not "
             "create or modify content/blog/<slug>/article-{zh,en}.mdx (or legacy "
-            "flow.md, zh.mdx, en.mdx). Put research, outlines, proposals, and review "
-            "findings in discussion.md (plus references.bib / data/) instead."
+            "flow.md, zh.mdx, en.mdx). Put research, outlines, and review "
+            "findings in discussion.md, draft or replacement text in "
+            "drafts/article-<lang>.v<N>.mdx (plus references.bib / data/) instead."
         )
         print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": reason}}))
     else:
