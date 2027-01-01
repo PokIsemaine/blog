@@ -53,3 +53,16 @@ Use precise relationships:
 
 Do not imply that an original schematic is an empirical observation or that a reference image is the
 article's own result.
+
+## Source-mode order
+
+Stop as soon as evidence and rights are sufficient:
+
+| Source mode        | Use when                                                                                    | Required treatment                                                                                                                |
+| ------------------ | ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `reuse`            | The original image itself is evidence and license allows local redistribution               | Preserve meaning; record URL, author, version, license, access date, third-party elements, and every crop/translation/annotation. |
+| `reference-redraw` | Source structure/facts are useful but direct reuse is unsuitable, unavailable, or too dense | Reconstruct only verifiable semantics; label adapted/redrawn; record what was preserved, merged, omitted, or newly drawn.         |
+| `original`         | The article's own system, method, argument, or data needs a new visual synthesis            | Start from claim and evidence; do not invent components, numbers, samples, or unsupported structure.                              |
+
+Citation does not grant image rights; open access does not guarantee modification rights. Never
+trace pixels or estimate values from a reference image — replot from original data/tables.

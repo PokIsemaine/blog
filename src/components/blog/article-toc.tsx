@@ -96,7 +96,9 @@ function DesktopTOC({
   highlightsOn,
   highlightedSections,
   onToggleHighlights,
+  repos,
 }: {
+  repos?: React.ReactNode;
   toc: TOCItemType[];
   lang: string;
   title: string;
@@ -316,6 +318,7 @@ function DesktopTOC({
             })}
           </TOCItems>
         </div>
+        {repos}
         {highlightKind ? (
           <HighlightsToggle
             checked={highlightsOn}
@@ -334,7 +337,9 @@ export function ArticleTOC({
   children,
   references,
   footer,
+  repos,
 }: {
+  repos?: React.ReactNode;
   toc: TOCItemType[];
   lang: string;
   children: React.ReactNode;
@@ -425,6 +430,7 @@ export function ArticleTOC({
     <TOCProvider toc={toc}>
       <div className="mobile-toc">
         <InlineTOC items={toc}>{title}</InlineTOC>
+        {repos}
         {highlightKind ? (
           <div className="mobile-toc__highlights">
             <HighlightsToggle
@@ -447,6 +453,7 @@ export function ArticleTOC({
           highlightsOn={highlightsOn}
           highlightedSections={highlightedSections}
           onToggleHighlights={toggle}
+          repos={repos}
         />
         {children}
         {references}

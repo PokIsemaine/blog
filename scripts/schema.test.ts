@@ -17,7 +17,7 @@ test("rejects ambiguous identifiers, unsupported locales, missing status and imp
     { lang: "fr" },
     { status: undefined },
     { type: undefined },
-    { type: "tutorial" },
+    { type: "essay" },
     { date: "2026-02-30" },
     { title: "" },
   ])

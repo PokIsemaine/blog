@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { imageSize } from "image-size";
-import { parseMermaidMeta, type MermaidMeta } from "../src/lib/remark-mermaid";
+import { readMermaidMeta, type MermaidMeta } from "../src/lib/remark-mermaid";
 import { extractArticleImages } from "./article-image-policy";
 
 export type MermaidBlock = {
@@ -138,7 +138,7 @@ export function extractMermaidBlocks(source: string): MermaidBlock[] {
         blocks.push({
           line: fenceStartLine,
           code: fenceContent.join("\n").trim(),
-          meta: parseMermaidMeta(fenceMeta),
+          meta: readMermaidMeta(fenceContent.join("\n"), fenceMeta),
         });
       }
       fenceChar = null;

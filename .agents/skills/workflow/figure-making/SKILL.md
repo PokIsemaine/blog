@@ -24,19 +24,18 @@ First decide if a short text chain or table is clearer; if so, deliver that and 
 1. **Design card & targets.** Read applicable `review-rules/05-presentation/figures/` rules
    (including `mermaid.md` for Mermaid). Fill `example/figure-design-template.md` in `discussion.md`
    before drawing; record `RR-FIG-*` targets, evidence, forbidden inventions, and desktop/390px
-   checks. Details: [workflow-details.md](references/workflow-details.md).
+   checks. Details: [selection.md](references/selection.md).
 2. **Brief & caption.** Tag every component/arrow/data series and record source, target, direction,
    meaning, and label; draft the caption. Ask one sentence only if main claim/boundary is unclear.
-3. **Type & source mode.** Pick semantic type from [types.md](references/types.md) (layout hints in
-   [systems-and-ai.md](references/systems-and-ai.md)). Follow this order, stepping down only when the
-   previous route cannot work: (1) a good figure already in the sources: use it (`reuse`, license
-   permitting); (2) otherwise redraw with it as reference (`reference-redraw`); (3) only then create
-   your own (`original`: SVG/Mermaid, or an image model). Record why earlier routes were rejected,
-   with provenance/license per [source-modes-and-provenance.md](references/source-modes-and-provenance.md).
-4. **Method & routing.** Keep one reading direction and visual grammar; color never carries meaning
-   alone. When connectors exist, follow [connector-routing.md](references/connector-routing.md).
-5. **Tool route.** Follow [tools-and-assets.md](references/tools-and-assets.md) (local asset,
-   Mermaid/SVG, versioned plot script, or interactive component); state any tool substitution.
+3. **Type & source mode.** Pick the semantic type from [selection.md](references/selection.md).
+   Follow this order, stepping down only when the previous route cannot work: (1) a good figure
+   already in the sources: use it (`reuse`, license permitting); (2) otherwise redraw with it as
+   reference (`reference-redraw`); (3) only then create your own (`original`). Record why earlier
+   routes were rejected, with provenance/license per [provenance.md](references/provenance.md).
+4. **Method.** Keep one reading direction and visual grammar; color never carries meaning alone.
+   When connectors exist, follow [connector routing](references/validation.md#connector-routing).
+5. **Renderer.** Choose from the table in [selection.md](references/selection.md#choose-the-renderer)
+   (Mermaid, SVG, plot script, React, Canvas); state any substitution.
 6. **Verify & hand off.** Run `npm run validate` (includes `scripts/figure-metrics.ts`) and inspect
    the actual rendered output at desktop and 390px mobile (plus light/dark for Mermaid) against
    [validation.md](references/validation.md). Hand asset path, caption, alt, metrics, and gaps to

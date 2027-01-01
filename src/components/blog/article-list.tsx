@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "./site-link";
 import { formatArticleType } from "@/lib/reading-time";
+import type { ArticleType } from "@/lib/schema";
 import type { SeriesBadge } from "@/lib/series";
 
 export type ArticleCardItem = {
@@ -12,25 +13,25 @@ export type ArticleCardItem = {
   date: string;
   tags: string[];
   status: "draft" | "published";
-  type: "argument" | "practice";
+  type: ArticleType;
   href: string;
   series?: SeriesBadge;
 };
 
 export function ArticleList({
   items,
+  tags,
   lang,
 }: {
   items: ArticleCardItem[];
+  /** Sorted on the server: Node and browser collation can differ. */
+  tags: string[];
   lang: string;
 }) {
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [selectedSeries, setSelectedSeries] = useState<string | null>(null);
   const isZh = lang === "zh";
 
-  const tags = Array.from(new Set(items.flatMap((item) => item.tags))).sort(
-    (a, b) => a.localeCompare(b),
-  );
   const seriesOptions = Array.from(
     new Map(
       items

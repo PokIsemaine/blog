@@ -3,6 +3,7 @@ import { articles } from "@/lib/articles";
 import { articleUrl } from "@/lib/site";
 import { loadSeriesCatalog, resolveSeriesBadge } from "@/lib/series";
 import { siteMetadata } from "@/lib/seo";
+import Link from "@/components/blog/site-link";
 import {
   ArticleList,
   type ArticleCardItem,
@@ -46,17 +47,26 @@ export default async function Index({
       series: resolveSeriesBadge(a, catalog),
     }));
 
+  const tags = Array.from(new Set(items.flatMap((item) => item.tags))).sort(
+    (a, b) => a.localeCompare(b, lang),
+  );
+
   return (
     <section lang={lang}>
       <h1 className="home-intro">{lang === "en" ? "Articles" : "文章"}</h1>
       {items.length === 0 ? (
         <p>
-          {lang === "en"
-            ? "No articles published yet."
-            : "\u6682\u65e0\u5df2\u53d1\u5e03\u6587\u7ae0\u3002"}
+          {lang === "en" ? (
+            <>
+              No English articles yet.{" "}
+              <Link href="/zh/">Read the Chinese articles →</Link>
+            </>
+          ) : (
+            "暂无已发布文章。"
+          )}
         </p>
       ) : (
-        <ArticleList items={items} lang={lang} />
+        <ArticleList items={items} tags={tags} lang={lang} />
       )}
     </section>
   );

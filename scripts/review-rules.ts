@@ -8,6 +8,7 @@ import {
   experimentReviewSections,
   type ReviewFactsEntry,
 } from "./ai-review-core";
+import { SCRIPT_HEADING_CHECKS } from "./structure-policy";
 import { readReviewStatus, replaceReviewStatus } from "./review-markdown";
 
 export const RULE_CATEGORIES: Record<string, string> = {
@@ -180,12 +181,15 @@ export function createRuleChecks(
   entries: ReviewFactsEntry[],
 ): RuleCheck[] {
   return rules.map((rule) => {
-    const script = SCRIPT_ONLY_RULE_IDS.has(rule.path);
+    const always = SCRIPT_ONLY_RULE_IDS.has(rule.path);
+    const script =
+      always ||
+      Object.values<string>(SCRIPT_HEADING_CHECKS).includes(rule.code);
     const scope = entries
       .filter(
         (e) =>
           e.file.endsWith(".mdx") &&
-          (script ||
+          (always ||
             (ruleApplicability(rule.path, e.facts) &&
               (rule.path !== EXPERIMENT_GENERAL_RULE ||
                 experimentReviewSections(e.facts).some((section) =>

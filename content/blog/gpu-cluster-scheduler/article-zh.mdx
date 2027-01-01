@@ -50,7 +50,9 @@ Kubernetes 原生调度器（`kube-scheduler`）是为无状态微服务设计�
 | **K8s 控制面（本文聚焦）** | `kube-scheduler`、Kueue、Volcano | 决定作业能不能准入、按什么顺序跑、放哪台机、资源不够时抢占谁 |
 | **K8s 数据面** | `kubelet`、Device Plugin / MIG（多实例 GPU）切分、NCCL（多卡集合通信）、DCGM（GPU 监控遥测） | 负责节点侧设备挂载与切分、多卡通信和健康遥测，把分配决定变成真实算力 |
 
-```mermaid title="原生 Kubernetes GPU 集群调度三层架构" caption="图 1：原生 Kubernetes 三层架构，实线为作业提交、调度绑定与节点拉起主链路，虚线为数据面向控制面上报节点 GPU 容量。"
+```mermaid
+%% title: 原生 Kubernetes GPU 集群调度三层架构
+%% caption: 图 1：原生 Kubernetes 三层架构，实线为作业提交、调度绑定与节点拉起主链路，虚线为数据面向控制面上报节点 GPU 容量。
 flowchart TB
     subgraph L1["业务语义"]
         Plat["训练 / 推理平台<br/>(Kubeflow / Ray / 网关)"]
@@ -90,7 +92,9 @@ flowchart TB
 
 在 **K8s 控制面**这一层，原生 `kube-scheduler` 每次只从队列取出单个 Pod，逐个同步过滤、打分后异步绑定到节点 <Cite id="k8s-schedule-one" /> <Cite id="k8s-scheduling-algorithm" />：
 
-```mermaid title="原生 kube-scheduler 单 Pod 调度流程" caption="图 2：原生调度器每次只取单个 Pod 过滤、打分并绑定；放不下时仅在单个候选节点内寻找受害 Pod（不做跨节点抢占）。"
+```mermaid
+%% title: 原生 kube-scheduler 单 Pod 调度流程
+%% caption: 图 2：原生调度器每次只取单个 Pod 过滤、打分并绑定；放不下时仅在单个候选节点内寻找受害 Pod（不做跨节点抢占）。
 flowchart LR
     Q["待调度队列<br/>(单个 Pod)"] --> F["过滤节点<br/>(Filter)"]
     F -->|有可行节点| S["节点打分<br/>(Score)"]
@@ -122,7 +126,9 @@ flowchart LR
 
 为了让多卡任务的多个 Pod 作为一个整体参与调度，Volcano 引入了 **`PodGroup`**（成组调度的 Pod 集合），并通过指定调度器名称与原生 `kube-scheduler` 并存分流 <Cite id="volcano-architecture" />：
 
-```mermaid title="Volcano 控制面与 Kubernetes 组件协作架构" caption="图 3：VolcanoJob 调度路径；原生 Job 仍由 kube-controller-manager 创建 Pod。"
+```mermaid
+%% title: Volcano 控制面与 Kubernetes 组件协作架构
+%% caption: 图 3：VolcanoJob 调度路径；原生 Job 仍由 kube-controller-manager 创建 Pod。
 flowchart LR
     User["用户 / 作业提交"] -->|提交 VolcanoJob| API["API Server<br/>(VolcanoJob / PodGroup<br/>/ Queue / Pod)"]
 
@@ -150,7 +156,9 @@ flowchart LR
 
 每个调度周期按流水线依次执行若干顶层阶段（Action），默认只做入队、主分配与回填，抢占与回收按需开启 <Cite id="volcano-scheduler-cycle" />：
 
-```mermaid title="Volcano 单周期 Session 与 Action 流水线" caption="图 4：每个 Session 按顺序执行顶层 Action（默认包含 enqueue、allocate、backfill）；虚线表示按需开启的抢占与回收，驱逐请求发往 API Server 异步释放，在下个调度周期生效。"
+```mermaid
+%% title: Volcano 单周期 Session 与 Action 流水线
+%% caption: 图 4：每个 Session 按顺序执行顶层 Action（默认包含 enqueue、allocate、backfill）；虚线表示按需开启的抢占与回收，驱逐请求发往 API Server 异步释放，在下个调度周期生效。
 flowchart LR
     Cache["Cache 快照<br/>(Session)"] --> Enq["enqueue<br/>入队过滤"]
     Enq --> Alloc["allocate<br/>主分配"]
@@ -298,7 +306,9 @@ Action 搭出调度周期骨架，每一步具体如何按配额、设备与拓�
 
 前面拆了流水线和五类插件，下面把它们串进最核心的 `allocate` 主分配阶段，看一个多卡任务如何依次经过五类插件完成整组分配 <Cite id="volcano-allocate-statement" />：
 
-```mermaid title="Volcano allocate 阶段五类插件协同流程" caption="图 5：一次 allocate 中五类插件按顺序接力；先在临时账本中为组内各 Pod 试分配，满足 gang 最小门槛与拓扑域要求才统一提交绑定，否则整组回滚。"
+```mermaid
+%% title: Volcano allocate 阶段五类插件协同流程
+%% caption: 图 5：一次 allocate 中五类插件按顺序接力；先在临时账本中为组内各 Pod 试分配，满足 gang 最小门槛与拓扑域要求才统一提交绑定，否则整组回滚。
 flowchart TB
     S1["1. 队列配额<br/>proportion / capacity"] --> S2["2. 作业排序<br/>priority / drf / fairshare"]
     S2 --> S3["3. 过滤与设备<br/>predicates / deviceshare"]
@@ -319,7 +329,9 @@ flowchart TB
 
 在 Volcano 中，队列、节点池和全局调度策略都是调度器读取的治理规则，而非串在调度器前面的独立网关，整体协作如下：
 
-```mermaid title="多团队共用一套 Volcano GPU 集群的分层治理示意" caption="图 6：多团队同集群混部治理示意（以 3 个典型团队为例，省略 API Server 与 kubelet 中转细节）。胶囊形为角色，双竖线框为平台静态规则，圆角框为负载队列，直角矩形为平台入口与统一调度器，圆柱为物理节点池；实线为运行时作业流与调度绑定，虚线为静态规则下发与落池约束。"
+```mermaid
+%% title: 多团队共用一套 Volcano GPU 集群的分层治理示意
+%% caption: 图 6：多团队同集群混部治理示意（以 3 个典型团队为例，省略 API Server 与 kubelet 中转细节）。胶囊形为角色，双竖线框为平台静态规则，圆角框为负载队列，直角矩形为平台入口与统一调度器，圆柱为物理节点池；实线为运行时作业流与调度绑定，虚线为静态规则下发与落池约束。
 flowchart TB
     Admin(["  算力平台管理员  "])
     T1(["  模型研发团队  "])

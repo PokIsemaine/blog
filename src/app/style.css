@@ -152,6 +152,18 @@ a {
   display: block;
   margin: 10px 0;
 }
+.article-repos {
+  list-style: none;
+  margin: 12px 0;
+  padding: 0;
+}
+.article-repos li a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0;
+  overflow-wrap: anywhere;
+}
 .prose h2 {
   margin-top: 45px;
 }

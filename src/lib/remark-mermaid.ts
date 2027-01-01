@@ -48,6 +48,24 @@ export function parseMermaidMeta(meta?: string | null): MermaidMeta {
   return result;
 }
 
+/**
+ * Fence meta plus `%% title:` / `%% caption:` comment lines. Comments keep the
+ * fence info a bare `mermaid`, which editors that treat the whole info string as
+ * the language (e.g. Orca rich mode) need to draw the diagram. Meta wins.
+ */
+export function readMermaidMeta(
+  code: string,
+  meta?: string | null,
+): MermaidMeta {
+  const result: MermaidMeta = {};
+  for (const [, key, value] of code.matchAll(
+    /^[ \t]*%%[ \t]*(title|caption):[ \t]*(\S.*?)[ \t]*$/gm,
+  )) {
+    result[key as keyof MermaidMeta] = value;
+  }
+  return { ...result, ...parseMermaidMeta(meta) };
+}
+
 function makeMermaidElement(code: string, meta?: MermaidMeta): MdastNode {
   const attributes: Array<{
     type: "mdxJsxAttribute";
@@ -109,7 +127,7 @@ export function remarkMermaid(options: RemarkMermaidOptions = {}) {
           });
           node.children[i] = makeMermaidElement(
             code,
-            parseMermaidMeta(child.meta),
+            readMermaidMeta(code, child.meta),
           );
           continue;
         }

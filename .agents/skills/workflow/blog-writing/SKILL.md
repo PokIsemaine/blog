@@ -12,7 +12,7 @@ description: Use when writing, revising, translating, or publishing article arti
 - 输入：issue 或主题、目标读者、现有文章与证据、当前阶段和已有授权。
 - 输出：讨论与大纲（`discussion.md`）、已校验的正文预览，或获授权的发布结果。
 - 默认中文先行、`status: draft`；中文稿确认后才翻译，发布需明确授权。
-- **Agent 创作边界：** `content/blog/<slug>/article-{zh,en}.mdx`（及存量 `{zh,en}.mdx` / `flow.md`）由人落笔；agent 只写 `discussion.md`、`references.bib` 与 `data/`，并在 `discussion.md` 或对话提供未应用提案。例外仅限当前任务显式指名文件授权。
+- **Agent 创作边界：** `content/blog/<slug>/article-{zh,en}.mdx`（及存量 `{zh,en}.mdx` / `flow.md`）由人落笔；agent 只写 `discussion.md`、`references.bib` 与 `data/`，正文草稿与替换提案放 `drafts/article-<lang>.v<N>.mdx`（不放 `discussion.md`）。例外仅限当前任务显式指名文件授权。
 - 只改表达走 `content-expression-ablation`；不改文章而只改规则/skill/文档时不进入本流程。
 
 ## 准备与写前目标
@@ -22,13 +22,13 @@ description: Use when writing, revising, translating, or publishing article arti
 ## 阶段与确认节点
 
 0. **选题接入与认知诊断（无模板 issue）。** issue 信息稀少或缺少参考资料时，调用 [topic-intake](../../capabilities/topic-intake/SKILL.md) 主动提问并补一手来源；作者不熟则先走 [guided-learning](../../capabilities/guided-learning/SKILL.md)，掌握后再继续。
-1. **类型与信息增量。** 按[原创贡献](../../../../review-rules/01-article/general.md)核对 `argument` 或 `practice`。模糊方向调 [brainstorming](../../capabilities/brainstorming/SKILL.md)，主线争议调 [grilling](../../capabilities/grilling/SKILL.md)。
+1. **类型与信息增量。** 按[原创贡献](../../../../review-rules/01-article/general.md)核对 `argument`、`practice` 或 `tutorial`（[教程规则](../../../../review-rules/01-article/tutorial.md)）。模糊方向调 [brainstorming](../../capabilities/brainstorming/SKILL.md)，主线争议调 [grilling](../../capabilities/grilling/SKILL.md)。
 2. **讨论与大纲收敛（取消独立 `flow.md`）。** 在 `content/blog/<slug>/discussion.md` 用[讨论模板](../../../../example/discussion-log-template.md)记录资料（需要补证调 [research](../research/SKILL.md)）、假设、反例与拟定大纲小节 `## Flow`（核心、读者、workload、章节、证据与范围）。
 3. **[Human-in-the-Loop] 确认大纲。** 作者确认 `discussion.md` 中的 `## Flow` 并标为 `confirmed` 后才展开正文；主线或范围变化只重确认差异。
-4. **中文正文由作者落笔。** 作者按[正文模板](../../../../example/body-writing-template.md)（含组件速查、`mermaid` 的 `title`/`caption` 写法与可选 `<mark>` 重点标注）写入 `article-zh.mdx`（`lang: zh`、`status: draft`）；agent 至多在 `discussion.md` 提供未应用草案。
+4. **中文正文由作者落笔。** 作者按[正文模板](../../../../example/body-writing-template.md)（含组件速查、`mermaid` 的 `title`/`caption` 写法与可选 `<mark>` 重点标注）写入 `article-zh.mdx`（`lang: zh`、`status: draft`）；agent 至多在 `content/blog/<slug>/drafts/article-<lang>.v<N>.mdx` 提供未应用草案。
 5. **校验、预览与 [Human-in-the-Loop] 中文定稿。** 运行 `npm run validate`、构建与开发预览 `/zh/blog/<slug>/`，并在 review 报告保留网页预览 URL（未启动须标明）；审阅须由独立并行审稿 agent 执行（`reviewer-structure` / `reviewer-evidence` / `reviewer-expression` / `reviewer-presentation` / `reviewer-occam`），作者自审无效。
 6. **翻译。** 中文稿 settled 后，agent 提交英文提案，作者创建 `article-en.mdx`（同 slug、`lang: en`、`status: draft`）并复验。
-7. **[Human-in-the-Loop] 发布授权。** 仅在明确授权对应版本与语言时执行发布清单（将 `status: draft` 改为 `status: published`、确认 `date` 是否更新为发布日、若属系列则核对 `series.yaml`）并跑 `npm run build && npm run test:export` 核验产出；发布授权不蕴含 merge。
+7. **[Human-in-the-Loop] 发布授权。** 仅在明确授权对应版本与语言时执行发布清单（将 `status: draft` 改为 `status: published`、删除该语言的 `drafts/` 文件、确认 `date` 是否更新为发布日、若属系列则核对 `series.yaml`）并跑 `npm run build && npm run test:export` 核验产出；发布授权不蕴含 merge。
 
 ## [Human-in-the-Loop] 介入点
 

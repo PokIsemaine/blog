@@ -24,7 +24,7 @@ for (const entry of await readdir("content/blog", { withFileTypes: true })) {
     documents.push({ a, source });
   }
 }
-assert.ok((await read("index.html")).includes(`${base}/en/`));
+assert.ok((await read("index.html")).includes(`${base}/zh/`));
 const routes = ["en/index.html", "zh/index.html"];
 for (const a of pages) {
   const route = `${a.lang}/blog/${a.slug}/index.html`;

@@ -58,7 +58,7 @@ export type SeriesDeclaration = z.infer<typeof seriesDeclSchema>;
 export const articleSchema = z.object({
   title: z.string().min(1),
   description: z.string().min(1),
-  type: z.enum(["argument", "practice"]),
+  type: z.enum(["argument", "practice", "tutorial"]),
   slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
   lang: z.enum(["en", "zh"]),
   status: z.enum(["draft", "published"]),
@@ -73,4 +73,14 @@ export const articleSchema = z.object({
     ),
   tags: z.array(z.string()).default([]),
   series: seriesRefSchema.optional(),
+  repos: z
+    .array(
+      z.object({
+        url: referenceSchema.shape.url,
+        label: z.string().trim().min(1).optional(),
+      }),
+    )
+    .default([]),
 });
+export type ArticleType = z.infer<typeof articleSchema>["type"];
+export type ArticleRepo = z.infer<typeof articleSchema>["repos"][number];
