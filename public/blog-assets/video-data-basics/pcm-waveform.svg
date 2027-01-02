@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="364" viewBox="0 0 720 364" font-family="system-ui,'PingFang SC','Noto Sans CJK SC',sans-serif" fill="#18181b">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 1 L9 5 L0 9 L2.5 5 z" fill="#3f3f46"/>
+    </marker>
+  </defs>
+  <rect x="0.5" y="0.5" width="719" height="363" rx="10" fill="#f4f4f5" stroke="#d4d4d8" stroke-width="1"/>
+  <text x="24" y="30" font-size="15" font-weight="700" fill="#18181b">声音如何变成线性 PCM：按固定间隔采样，把振幅记成数字</text>
+
+  <!-- Plot panel -->
+  <rect x="24" y="44" width="672" height="226" rx="8" fill="#ffffff" stroke="#d4d4d8" stroke-width="1"/>
+
+  <!-- Continuous time window highlight (spans 5 samples: x=322..564) -->
+  <rect x="322" y="60" width="242" height="170" rx="6" fill="#dcfce7" stroke="#86efac" stroke-width="1.2"/>
+  <text x="443" y="80" text-anchor="middle" font-size="13" font-weight="600" fill="#14532d">连续时间窗（如 20 ms–数秒）<tspan x="443" dy="18" font-weight="400">语音 / 频谱分析的最小单元</tspan></text>
+
+  <!-- Zero baseline -->
+  <line x1="44" y1="168" x2="676" y2="168" stroke="#a1a1aa" stroke-width="1" stroke-dasharray="4 3"/>
+
+  <!-- Continuous analog wave (dashed) -->
+  <path d="M52 168 C 96 96, 152 96, 196 168 C 240 240, 296 240, 340 168 C 384 96, 440 96, 484 168 C 528 240, 584 240, 628 168 C 646 138, 660 124, 672 118" fill="none" stroke="#71717a" stroke-width="1.8" stroke-dasharray="5 4"/>
+
+  <!-- 12 discrete sample stems combined into ONE path (step = 52px from x=76) -->
+  <!-- y values sampled roughly along wave:
+       76:132, 128:114, 180:144, 232:212, 284:224, 336:174, 388:118, 440:120, 492:181, 544:222, 596:208, 648:138 -->
+  <path d="M76 168 V132 M128 168 V114 M180 168 V144 M232 168 V212 M284 168 V224 M336 168 V174 M388 168 V118 M440 168 V120 M492 168 V181 M544 168 V222 M596 168 V208 M648 168 V138" fill="none" stroke="#15803d" stroke-width="2"/>
+
+  <!-- 12 sample dots -->
+  <circle cx="76" cy="132" r="4.5" fill="#15803d"/>
+  <circle cx="128" cy="114" r="4.5" fill="#15803d"/>
+  <circle cx="180" cy="144" r="4.5" fill="#15803d"/>
+  <circle cx="232" cy="212" r="4.5" fill="#15803d"/>
+  <circle cx="284" cy="224" r="4.5" fill="#15803d"/>
+  <circle cx="336" cy="174" r="4.5" fill="#15803d"/>
+  <circle cx="388" cy="118" r="4.5" fill="#15803d"/>
+  <circle cx="440" cy="120" r="4.5" fill="#15803d"/>
+  <circle cx="492" cy="181" r="4.5" fill="#15803d"/>
+  <circle cx="544" cy="222" r="4.5" fill="#15803d"/>
+  <circle cx="596" cy="208" r="4.5" fill="#15803d"/>
+  <circle cx="648" cy="138" r="4.5" fill="#15803d"/>
+
+  <!-- Isolated sample callout -->
+  <line x1="128" y1="90" x2="128" y2="103" stroke="#3f3f46" stroke-width="1.3" marker-end="url(#arrow)"/>
+  <text x="42" y="66" font-size="13" fill="#27272a">振幅精度 → 位深（如 16-bit）<tspan x="42" dy="18" fill="#9a3412">单点 = 1 个数字（无语义）</tspan></text>
+
+  <!-- Sample interval callout -->
+  <path d="M180 242 V248 H232 V242" fill="none" stroke="#3f3f46" stroke-width="1.4"/>
+  <text x="206" y="263" text-anchor="middle" font-size="13" fill="#52525b">采样间隔 → 采样率（如 48 kHz = 48,000 点/秒）</text>
+
+  <!-- Legend inside bottom-right of plot -->
+  <text x="676" y="263" text-anchor="end" font-size="13" fill="#52525b">虚线：原始声波　圆点：PCM 采样</text>
+
+  <!-- Bottom formula pills -->
+  <rect x="24" y="286" width="286" height="56" rx="8" fill="#ffffff" stroke="#a1a1aa" stroke-width="1.2"/>
+  <text x="167" y="309" text-anchor="middle" font-size="13" font-weight="700" fill="#18181b">声道数<tspan x="167" dy="20" font-weight="400" fill="#52525b">单声道 1 轨 · 双声道（左 + 右）2 轨</tspan></text>
+
+  <rect x="324" y="286" width="372" height="56" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.2"/>
+  <text x="510" y="309" text-anchor="middle" font-size="13" font-weight="700" fill="#14532d">数据率 = 采样率 × 位深 × 声道数<tspan x="510" dy="20" font-weight="400" fill="#14532d">48,000 × 16 × 2 = 1.54 Mbit/s（约 691.2 MB/h）</tspan></text>
+</svg>

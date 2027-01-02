@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="360" viewBox="0 0 720 360" font-family="system-ui,'PingFang SC','Noto Sans CJK SC',sans-serif" fill="#18181b">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 1 L9 5 L0 9 L2.5 5 z" fill="#3f3f46"/>
+    </marker>
+  </defs>
+  <rect x="0.5" y="0.5" width="719" height="359" rx="10" fill="#f4f4f5" stroke="#d4d4d8" stroke-width="1"/>
+
+  <!-- Outer container file -->
+  <rect x="24" y="18" width="672" height="142" rx="8" fill="#ffffff" stroke="#71717a" stroke-width="1.5"/>
+  <text x="40" y="38" font-size="14" font-weight="700" fill="#18181b">MP4 / MKV 容器文件内部</text>
+
+  <!-- File header + Index bar -->
+  <rect x="40" y="48" width="124" height="30" rx="5" fill="#e4e4e7" stroke="#71717a" stroke-width="1.3"/>
+  <text x="102" y="68" text-anchor="middle" font-size="13" font-weight="600" fill="#27272a">文件头（如 ftyp）</text>
+  <rect x="172" y="48" width="508" height="30" rx="5" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.3"/>
+  <text x="426" y="68" text-anchor="middle" font-size="13" font-weight="600" fill="#1e3a8a">索引与元数据区：轨道清单 + 「PTS 时间 → 文件字节偏移」</text>
+
+  <!-- Index pointers to V2 and A2 -->
+  <line x1="335" y1="83" x2="335" y2="95" stroke="#3f3f46" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+  <line x1="413" y1="83" x2="413" y2="95" stroke="#3f3f46" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+
+  <!-- Physical interleaved packets -->
+  <text x="40" y="124" font-size="13" font-weight="600" fill="#52525b">物理存放<tspan x="40" dy="17" font-weight="400">按时间交错</tspan></text>
+
+  <rect x="142" y="108" width="74" height="38" rx="5" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.2"/>
+  <text x="179" y="132" text-anchor="middle" font-size="13" fill="#1e3a8a">V₁ · 0s</text>
+  <rect x="220" y="108" width="74" height="38" rx="5" fill="#dcfce7" stroke="#15803d" stroke-width="1.2"/>
+  <text x="257" y="132" text-anchor="middle" font-size="13" fill="#14532d">A₁ · 0s</text>
+  <rect x="298" y="108" width="74" height="38" rx="5" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.2"/>
+  <text x="335" y="132" text-anchor="middle" font-size="13" fill="#1e3a8a">V₂ · 1s</text>
+  <rect x="376" y="108" width="74" height="38" rx="5" fill="#dcfce7" stroke="#15803d" stroke-width="1.2"/>
+  <text x="413" y="132" text-anchor="middle" font-size="13" fill="#14532d">A₂ · 1s</text>
+  <rect x="454" y="108" width="66" height="38" rx="5" fill="#e4e4e7" stroke="#71717a" stroke-width="1.2"/>
+  <text x="487" y="132" text-anchor="middle" font-size="13" fill="#27272a">字幕 0–2s</text>
+  <rect x="524" y="108" width="74" height="38" rx="5" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.2"/>
+  <text x="561" y="132" text-anchor="middle" font-size="13" fill="#1e3a8a">V₃ · 2s</text>
+  <rect x="602" y="108" width="74" height="38" rx="5" fill="#dcfce7" stroke="#15803d" stroke-width="1.2"/>
+  <text x="639" y="132" text-anchor="middle" font-size="13" fill="#14532d">A₃ · 2s</text>
+
+  <!-- Demux arrow -->
+  <line x1="360" y1="165" x2="360" y2="192" stroke="#3f3f46" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <text x="374" y="186" font-size="13" fill="#27272a">解复用：拆成平行轨道，按 PTS 时间轴对齐</text>
+
+  <!-- Logical parallel tracks -->
+  <rect x="24" y="204" width="672" height="138" rx="8" fill="#ffffff" stroke="#71717a" stroke-width="1.5"/>
+  <text x="40" y="226" font-size="14" font-weight="700" fill="#18181b">逻辑视图：三条平行轨道按 PTS 同步</text>
+
+  <!-- Single path for 3 vertical PTS alignment guides -->
+  <path d="M220 236 V332 M386 236 V332 M552 236 V332" fill="none" stroke="#d4d4d8" stroke-width="1.2" stroke-dasharray="4 3"/>
+
+  <!-- Video track -->
+  <text x="40" y="259" font-size="13" font-weight="600" fill="#1e3a8a">视频轨</text>
+  <rect x="160" y="241" width="120" height="26" rx="5" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.2"/>
+  <text x="220" y="259" text-anchor="middle" font-size="13" fill="#1e3a8a">V₁ · PTS 0s</text>
+  <rect x="326" y="241" width="120" height="26" rx="5" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.2"/>
+  <text x="386" y="259" text-anchor="middle" font-size="13" fill="#1e3a8a">V₂ · PTS 1s</text>
+  <rect x="492" y="241" width="120" height="26" rx="5" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.2"/>
+  <text x="552" y="259" text-anchor="middle" font-size="13" fill="#1e3a8a">V₃ · PTS 2s</text>
+
+  <!-- Audio track -->
+  <text x="40" y="291" font-size="13" font-weight="600" fill="#14532d">音频轨</text>
+  <rect x="160" y="273" width="120" height="26" rx="5" fill="#dcfce7" stroke="#15803d" stroke-width="1.2"/>
+  <text x="220" y="291" text-anchor="middle" font-size="13" fill="#14532d">A₁ · PTS 0s</text>
+  <rect x="326" y="273" width="120" height="26" rx="5" fill="#dcfce7" stroke="#15803d" stroke-width="1.2"/>
+  <text x="386" y="291" text-anchor="middle" font-size="13" fill="#14532d">A₂ · PTS 1s</text>
+  <rect x="492" y="273" width="120" height="26" rx="5" fill="#dcfce7" stroke="#15803d" stroke-width="1.2"/>
+  <text x="552" y="291" text-anchor="middle" font-size="13" fill="#14532d">A₃ · PTS 2s</text>
+
+  <!-- Subtitle / metadata track -->
+  <text x="40" y="323" font-size="13" font-weight="600" fill="#52525b">字幕 / 元数据</text>
+  <rect x="160" y="305" width="452" height="24" rx="5" fill="#e4e4e7" stroke="#71717a" stroke-width="1.2"/>
+  <text x="386" y="322" text-anchor="middle" font-size="13" fill="#27272a">字幕片段 · PTS 0–2s（按相同时间基准对齐）</text>
+</svg>

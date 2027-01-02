@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="500" viewBox="0 0 720 500" font-family="system-ui,'PingFang SC','Noto Sans CJK SC',sans-serif" fill="#18181b">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 1 L9 5 L0 9 L2.5 5 z" fill="#3f3f46"/>
+    </marker>
+  </defs>
+  <rect x="0.5" y="0.5" width="719" height="499" rx="10" fill="#f4f4f5" stroke="#d4d4d8" stroke-width="1"/>
+
+  <!-- Step 1: Coordinate transform RGB -> Y + U/V -->
+  <text x="24" y="29" font-size="15" font-weight="700" fill="#18181b">第一步：同一张画面换坐标系——把 RGB 拆成「亮度 Y + 色度 U/V」</text>
+
+  <rect x="24" y="46" width="222" height="68" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.4"/>
+  <text x="135" y="74" text-anchor="middle" font-size="14" font-weight="700" fill="#7f1d1d">RGB（红绿蓝三通道）<tspan x="135" dy="22" font-size="13" font-weight="400" fill="#7f1d1d">明暗混在三通道里，难以单独减半</tspan></text>
+
+  <line x1="252" y1="80" x2="298" y2="80" stroke="#3f3f46" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <text x="278" y="69" text-anchor="middle" font-size="13" fill="#52525b">换算</text>
+
+  <rect x="306" y="46" width="180" height="68" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.4"/>
+  <text x="396" y="74" text-anchor="middle" font-size="14" font-weight="700" fill="#1e3a8a">Y · 亮度（黑白明暗）<tspan x="396" dy="22" font-size="13" font-weight="400" fill="#1e3a8a">人眼敏感，保留 100%</tspan></text>
+
+  <text x="501" y="86" text-anchor="middle" font-size="18" font-weight="700" fill="#52525b">+</text>
+
+  <rect x="516" y="46" width="180" height="68" rx="8" fill="#ffedd5" stroke="#c2410c" stroke-width="1.4"/>
+  <text x="606" y="74" text-anchor="middle" font-size="14" font-weight="700" fill="#9a3412">U/V · 色度（偏色）<tspan x="606" dy="22" font-size="13" font-weight="400" fill="#9a3412">人眼迟钝，宽高可减半</tspan></text>
+
+  <line x1="24" y1="134" x2="696" y2="134" stroke="#d4d4d8" stroke-width="1"/>
+
+  <!-- Step 2: 2x2 pixel block subsampling -->
+  <text x="24" y="162" font-size="15" font-weight="700" fill="#18181b">第二步：4:2:0 子采样——2×2 像素块数据量砍半</text>
+
+  <!-- Left: RGB 4:4:4 -->
+  <text x="134" y="188" text-anchor="middle" font-size="14" font-weight="700" fill="#18181b">RGB 4:4:4 · 24 bit/像素</text>
+  <rect x="64" y="200" width="66" height="48" rx="6" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.4"/>
+  <text x="97" y="229" text-anchor="middle" font-size="13" fill="#7f1d1d">R G B</text>
+  <rect x="138" y="200" width="66" height="48" rx="6" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.4"/>
+  <text x="171" y="229" text-anchor="middle" font-size="13" fill="#7f1d1d">R G B</text>
+  <rect x="64" y="254" width="66" height="48" rx="6" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.4"/>
+  <text x="97" y="283" text-anchor="middle" font-size="13" fill="#7f1d1d">R G B</text>
+  <rect x="138" y="254" width="66" height="48" rx="6" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.4"/>
+  <text x="171" y="283" text-anchor="middle" font-size="13" fill="#7f1d1d">R G B</text>
+  <text x="134" y="326" text-anchor="middle" font-size="13" fill="#27272a">4 像素 = 4 × 24 = 96 bit</text>
+
+  <!-- Center arrow -->
+  <line x1="226" y1="251" x2="294" y2="251" stroke="#3f3f46" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <text x="260" y="240" text-anchor="middle" font-size="13" fill="#52525b">换算 + 4:2:0</text>
+
+  <!-- Right: YCbCr / YUV 4:2:0 -->
+  <text x="502" y="188" text-anchor="middle" font-size="14" font-weight="700" fill="#18181b">YCbCr / YUV 4:2:0 · 12 bit/像素</text>
+  <rect x="330" y="200" width="62" height="48" rx="6" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.4"/>
+  <text x="361" y="229" text-anchor="middle" font-size="13" fill="#1e3a8a">Y（8b）</text>
+  <rect x="398" y="200" width="62" height="48" rx="6" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.4"/>
+  <text x="429" y="229" text-anchor="middle" font-size="13" fill="#1e3a8a">Y（8b）</text>
+  <rect x="330" y="254" width="62" height="48" rx="6" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.4"/>
+  <text x="361" y="283" text-anchor="middle" font-size="13" fill="#1e3a8a">Y（8b）</text>
+  <rect x="398" y="254" width="62" height="48" rx="6" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.4"/>
+  <text x="429" y="283" text-anchor="middle" font-size="13" fill="#1e3a8a">Y（8b）</text>
+
+  <text x="479" y="257" text-anchor="middle" font-size="18" font-weight="700" fill="#52525b">+</text>
+
+  <rect x="498" y="222" width="88" height="58" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.4"/>
+  <text x="542" y="248" text-anchor="middle" font-size="13" font-weight="600" fill="#9a3412">U（8b）<tspan x="542" dy="18" font-weight="400">4 像素共用</tspan></text>
+
+  <rect x="596" y="222" width="88" height="58" rx="6" fill="#dcfce7" stroke="#15803d" stroke-width="1.4"/>
+  <text x="640" y="248" text-anchor="middle" font-size="13" font-weight="600" fill="#14532d">V（8b）<tspan x="640" dy="18" font-weight="400">4 像素共用</tspan></text>
+
+  <text x="502" y="326" text-anchor="middle" font-size="13" fill="#27272a">4 像素 = 48 bit（平均 8 + 2 + 2 = 12 bit/像素）</text>
+
+  <line x1="24" y1="346" x2="696" y2="346" stroke="#d4d4d8" stroke-width="1"/>
+
+  <!-- Step 3: Memory plane layouts -->
+  <text x="24" y="374" font-size="15" font-weight="700" fill="#18181b">第三步：解码后常见 4:2:0 内存排布（宽度按 4 : 1 : 1 比例）</text>
+
+  <text x="24" y="414" font-size="13" font-weight="700" fill="#18181b">yuv420p<tspan x="24" dy="18" font-weight="400" fill="#52525b">三平面 · 软件解码常见</tspan></text>
+  <rect x="200" y="394" width="320" height="40" rx="6" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.4"/>
+  <text x="360" y="419" text-anchor="middle" font-size="13" font-weight="600" fill="#1e3a8a">Y 亮度平面（4 份）</text>
+  <rect x="526" y="394" width="80" height="40" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.4"/>
+  <text x="566" y="419" text-anchor="middle" font-size="13" fill="#9a3412">U（1 份）</text>
+  <rect x="612" y="394" width="80" height="40" rx="6" fill="#dcfce7" stroke="#15803d" stroke-width="1.4"/>
+  <text x="652" y="419" text-anchor="middle" font-size="13" fill="#14532d">V（1 份）</text>
+
+  <text x="24" y="468" font-size="13" font-weight="700" fill="#18181b">NV12<tspan x="24" dy="18" font-weight="400" fill="#52525b">双平面 · 硬件解码常见</tspan></text>
+  <rect x="200" y="448" width="320" height="40" rx="6" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.4"/>
+  <text x="360" y="473" text-anchor="middle" font-size="13" font-weight="600" fill="#1e3a8a">Y 亮度平面（4 份）</text>
+  <rect x="526" y="448" width="166" height="40" rx="6" fill="#e4e4e7" stroke="#52525b" stroke-width="1.4"/>
+  <text x="609" y="473" text-anchor="middle" font-size="13" fill="#27272a">UV 交错平面（2 份）</text>
+</svg>
