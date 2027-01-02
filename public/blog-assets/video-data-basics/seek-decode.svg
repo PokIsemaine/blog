@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="278" viewBox="0 0 720 278" font-family="system-ui,'PingFang SC','Noto Sans CJK SC',sans-serif" fill="#18181b">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 1 L9 5 L0 9 L2.5 5 z" fill="#3f3f46"/>
+    </marker>
+  </defs>
+  <rect x="0.5" y="0.5" width="719" height="277" rx="10" fill="#f4f4f5" stroke="#d4d4d8" stroke-width="1"/>
+
+  <!-- Target callout (clean thin leader, no T-junction) -->
+  <text x="329" y="30" text-anchor="middle" font-size="15" font-weight="700" fill="#b91c1c">目标：第 9 秒</text>
+  <line x1="329" y1="38" x2="329" y2="110" stroke="#b91c1c" stroke-width="1.4"/>
+
+  <!-- Rollback dashed arc clearly below text and starting from dot top -->
+  <text x="174" y="64" text-anchor="middle" font-size="14" fill="#27272a">① 先退回前面最近的关键帧</text>
+  <path d="M320 109 C 260 66, 124 66, 58 102" fill="none" stroke="#3f3f46" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+
+  <!-- Timeline bars (proportional: 31 px/s; 0s=50, 9s=329, 10s=360, 20s=670) -->
+  <rect x="50" y="114" width="279" height="46" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+  <text x="189.5" y="142" text-anchor="middle" font-size="14" fill="#9a3412">需解码并丢弃中间帧</text>
+
+  <rect x="329" y="114" width="341" height="46" rx="6" fill="#ffffff" stroke="#71717a" stroke-width="1.5"/>
+  <text x="499.5" y="142" text-anchor="middle" font-size="14" fill="#52525b">后续画面与下一个 GOP（无需解码）</text>
+
+  <!-- Keyframes -->
+  <rect x="45" y="106" width="10" height="62" fill="#1d4ed8"/>
+  <text x="50" y="188" text-anchor="middle" font-size="14" fill="#27272a">0 秒</text>
+  <text x="50" y="206" text-anchor="middle" font-size="14" font-weight="700" fill="#1d4ed8">关键帧</text>
+
+  <rect x="355" y="106" width="10" height="62" fill="#1d4ed8"/>
+  <text x="360" y="188" text-anchor="middle" font-size="14" fill="#27272a">10 秒</text>
+  <text x="360" y="206" text-anchor="middle" font-size="14" font-weight="700" fill="#1d4ed8">关键帧</text>
+
+  <rect x="665" y="106" width="10" height="62" fill="#1d4ed8"/>
+  <text x="670" y="188" text-anchor="middle" font-size="14" fill="#27272a">20 秒</text>
+  <text x="670" y="206" text-anchor="middle" font-size="14" font-weight="700" fill="#1d4ed8">关键帧</text>
+
+  <!-- Target dot -->
+  <circle cx="329" cy="137" r="9" fill="#dc2626"/>
+
+  <!-- Step 2 forward decode arrow & Step 3 target badge -->
+  <line x1="60" y1="226" x2="314" y2="226" stroke="#3f3f46" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <circle cx="329" cy="226" r="10" fill="#dc2626"/>
+  <text x="329" y="231" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">3</text>
+  <text x="187" y="256" text-anchor="middle" font-size="14" fill="#27272a">② 解码 30 fps × 9 s ≈ 270 帧</text>
+  <text x="348" y="231" font-size="14" font-weight="700" fill="#b91c1c">拿到目标帧</text>
+</svg>

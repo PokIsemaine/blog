@@ -32,3 +32,31 @@ series:
         title:
           zh: "GPU 集群升级：用同步维护替代滚动更新"
           en: "Upgrading GPU Clusters: Synchronized Maintenance Over Rolling Updates"
+  - id: video-data-curation
+    title:
+      zh: "视频数据 Data Curation"
+      en: "Video Data Curation"
+    description:
+      zh: "面向多模态视频训练数据，从文件与编码的底层四层结构出发，系统梳理镜头切分与抽帧采样、质量过滤与去重、以及多模态标注与训练分片存储的数据工程方法。"
+      en: "End-to-end engineering for multimodal video training data: from the four-layer representation foundation through shot splitting and frame sampling, quality filtering and deduplication, to multimodal captioning and sharded training storage."
+    items:
+      - slug: video-data-basics
+        order: 1
+        title:
+          zh: "视频训练数据的四层结构：看懂入库、切分、抽帧与预处理的底层机制"
+          en: "The Four-Layer Structure of Video Training Data: Storage, Containers, Codecs, and Uncompressed Representations"
+      - slug: video-curation-splitting-sampling
+        order: 2
+        title:
+          zh: "视频切分与抽帧采样：镜头检测、片段重切与帧预算权衡"
+          en: "Video Splitting and Frame Sampling: Shot Detection, Clip Boundaries, and Frame Budgets"
+      - slug: video-curation-filtering-dedup
+        order: 3
+        title:
+          zh: "视频质量过滤与去重：美学、运动、水印检测与近似重复清除"
+          en: "Video Filtering and Deduplication: Aesthetics, Motion, Watermarks, and Near-Duplicate Removal"
+      - slug: video-curation-captioning-sharding
+        order: 4
+        title:
+          zh: "多模态标注与训练分片存储：Caption 生成、跨模态对齐与大规模落盘"
+          en: "Multimodal Captioning and Sharded Training Storage: Alignment and At-Scale Packaging"
